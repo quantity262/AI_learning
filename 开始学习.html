@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知微 AI · 互动学习实验室</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fafafc;--ink:#242438;--muted:#747486;--line:#e8e7ef;--main:#6645db;--soft:#f1edff;--ok:#187858;--bad:#a4412c}
+body{font:16px/1.65 "Microsoft YaHei UI","PingFang SC","Microsoft Yahei",sans-serif;color:var(--ink);background:var(--paper);margin:0}
+h1,h2,h3,h4,p{margin:0}h1,h2,h3,h4{line-height:1.4;letter-spacing:-.02em}h1{font-size:32px}h2{font-size:25px}h3{font-size:19px}h4{font-size:16px}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}svg{display:block}.icon{flex:none}small,.hint{color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid #8668ea;outline-offset:3px}
+.wrap{width:min(1192px,91%);margin-inline:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.nav,nav,.brand,nav a,.profile,.btn,.back,.meta,.progress,.sectionhead,.filters,.eyebrow,.actions,.plain,.go,.part,.example h4,.stats{display:flex;align-items:center}
+.nav{height:78px;justify-content:space-between;gap:24px}.brand{font-size:24px;letter-spacing:-.045em;gap:9px;white-space:nowrap}.brand span{color:var(--main)}.brand>svg{width:45px}
+nav{gap:34px;height:100%}nav a,.profile{font-size:15px;color:#65667a;gap:8px;font-weight:600}
+nav a{height:100%;position:relative}nav a.active:after{content:'';height:3px;position:absolute;inset:auto 0 0;border-radius:4px;background:var(--main)}
+nav a:hover,.active,.profile:hover,.back:hover,.plain,.go{color:var(--main)}
+.avatar{height:38px;width:38px;background:#f5e7be;border-radius:50%;margin-left:8px;display:grid;place-items:center}.avatar svg{width:29px}
+main{min-height:75vh;padding-top:32px}footer{padding:50px 0;text-align:center;font-size:13px;color:#838096}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:39px 5%;min-height:282px;background:linear-gradient(105deg,#efebff,#e5dffd 70%,#ded8fa);border-radius:24px;display:flex;align-items:center}
+.hero:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#fff6 1px,transparent 1px),linear-gradient(90deg,#fff6 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(90deg,transparent 22%,#000 90%);z-index:-1}
+.heroart{width:46%;position:absolute;right:2%;height:100%;top:0;pointer-events:none;z-index:-1}.heroart svg{width:100%;height:100%;animation:floatin .55s ease-out}
+@keyframes floatin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.copy{width:58%}.eyebrow,.kicker{font-size:14px;letter-spacing:.05em;font-weight:600;color:#6748c9}.eyebrow i{width:8px;height:8px;background:#7756e6;box-shadow:0 0 0 5px #dcd3ff;border-radius:50%;margin:0 12px 0 4px}
+.hero h1{font-size:clamp(31px,3.2vw,46px);margin:10px 0 6px;font-weight:800;letter-spacing:-.04em}
+.copy p,.title p{color:#64617b}.copy .btn{margin-top:25px;min-width:158px;gap:20px}
+.btn,.plain,.back,.go{display:inline-flex;gap:8px;justify-content:center;font-weight:600}
+.btn{padding:11px 19px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:#fff;transition:.18s}.btn:hover{border-color:var(--main);color:var(--main)}.primary{background:var(--main);border-color:transparent;color:white;box-shadow:0 4px 10px #5f3eda20}.primary:hover{background:#5231c5;color:white;transform:translateY(-1px)}.light{background:var(--soft);color:var(--main);border-color:#e5ddff}
+.sectionhead{margin:35px 0 20px;justify-content:space-between;gap:10px}.sectionhead small{font-size:14px;font-weight:400;margin-left:10px;letter-spacing:0}
+.filters{gap:4px}.filters button{font-size:14px;font-weight:500;color:var(--muted);padding:7px 16px;border-radius:20px}.filters button:hover,.filters .chosen{background:#ece7ff;color:#5a3acc;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.card,.paper,.side{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 3px 8px #28214304}
+.card{transition:transform .2s,box-shadow .2s}.card:hover{transform:translateY(-4px);box-shadow:0 10px 22px #30256212}.cover{height:139px;display:grid;place-items:center;position:relative;background:var(--wash);overflow:hidden}.cover:before{position:absolute;inset:0;content:'';background-image:radial-gradient(#54447923 1px,transparent 1.25px);background-size:13px 13px;mask-image:linear-gradient(120deg,transparent 20%,#000)}
+.cover span{font:600 14px/1.3 Consolas,monospace;background:#ffffffba;position:absolute;left:14px;top:14px;border-radius:7px;padding:4px 8px;color:#504b68}
+.cover>svg{position:relative;width:75%;max-width:196px;max-height:92%;transition:transform .3s}.card:hover .cover>svg{transform:scale(1.04) rotate(-2deg)}
+.cardbody{padding:18px 20px}.cardbody h3{font-size:20px}.cardbody p{font-size:14px;color:var(--muted);margin:3px 0 14px}.meta{font-size:13px;color:#66677c;gap:5px;white-space:nowrap}.meta i{height:3px;width:3px;background:#bbb8c9;border-radius:5px;margin:0 3px}
+.progress{gap:10px;margin-top:11px}.progress small{font:13px/1.3 Consolas,monospace}.meter{height:6px;border-radius:10px;background:#eeedf4;flex:1;overflow:hidden}.meter i{height:100%;display:block;background:var(--main);border-radius:10px}.title{margin:9px 0 27px}.title p{margin-top:7px}.labgrid .cardbody p{min-height:70px;margin-top:8px}.go{font-size:14px}
+.layout{display:grid;grid-template-columns:265px minmax(0,1fr);gap:30px;align-items:start;max-width:1110px;margin:auto}
+aside{position:sticky;top:25px}.back{font-size:15px;color:#6a687d}aside>.back{margin:6px 0 20px}
+.side{padding-bottom:14px}.sidehead{padding:19px 22px;margin-bottom:12px}.sidehead h3{margin:4px 0 14px}.sidehead .meter{background:#fffc}.sidehead small{color:#4f4969}.part{gap:10px;padding:12px 9px;font-size:14px;margin:3px 10px;border-radius:9px;color:#535167}
+.part.current,.part:hover{background:var(--soft);color:var(--main)}.current{font-weight:600}.step{font:14px/1.5 Consolas,monospace;display:grid;place-items:center;border:1px solid #dbd8e8;background:white;border-radius:50%;width:26px;height:26px;flex:none}.complete{color:var(--ok);background:#dbf7ec;border:none}
+.paper{padding:clamp(24px,3.4vw,48px);overflow-wrap:anywhere}.paper h1{margin:10px 0 18px}.paper p{line-height:1.95;margin:10px 0 20px;color:#46465b}.paper .lead{font-size:18px;color:#56526d;margin-bottom:25px}.paper h3{margin-top:24px}.paper h4{margin:17px 0 9px}.paper h3:first-child,.paper h4:first-child{margin-top:0}
+.example,.math,.score,blockquote{background:#f4f2fc;border-radius:12px;padding:18px 22px;margin:22px 0;line-height:1.9;overflow-wrap:anywhere}.example h4{color:var(--main);gap:8px}.example p,.paper .hint{margin-bottom:0}details{background:#f8f8fb;border-radius:10px;padding:14px 16px;margin:16px 0}summary{color:#6042c3;cursor:pointer;font-weight:600}details p:last-child{margin-bottom:0}.actions{gap:12px;flex-wrap:wrap;justify-content:space-between;margin-top:26px}.plain,.back{font-size:14px}.plain:hover{text-decoration:underline}
+.panel{border:1px solid #dedcea;border-radius:15px;padding:22px}.controls{display:flex;gap:16px;align-items:end;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}.controls label{display:block;flex:1 1 120px;min-width:0;font-size:14px;font-weight:600}.controls select,.controls input{display:block;width:100%;margin:9px 0 0;accent-color:var(--main);cursor:pointer}.controls output{float:right;color:var(--main)}select,textarea{background:white;border:1px solid #d6d3e5;border-radius:8px;padding:9px;max-width:100%}textarea{width:100%;margin-top:14px;resize:vertical}
+.samples{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}.sample{border-radius:10px;padding:10px;text-align:center;font-size:14px}.sample small,.sample b,.match small{display:block;font-size:13px}.sample.good,.yes{background:#e5f7f0;color:var(--ok)}.bad,.no{background:#fff0e9;color:var(--bad)}
+.bar{display:flex;gap:12px;align-items:center;font-size:14px;margin:8px 0}.bar b{width:48px}.bar>div{height:14px;background:#f0eef7;border-radius:5px;flex:1;overflow:hidden}.bar span{display:block;height:100%;border-radius:5px}.bar strong{width:64px;text-align:right}
+.result{color:#543db2}.plot{max-width:525px;margin:auto}.plot svg{width:100%}.math{font-size:15px;letter-spacing:.01em}.match{border:1px solid var(--line);padding:11px 15px;border-radius:10px;margin:10px 0;font-size:14px}.match b{color:#6442c1}.match small{margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:center}th,td{padding:10px 3px;border-bottom:1px solid var(--line)}.select,.picked{background:#eee8ff;color:#5336bb}
+.q{border-top:1px solid var(--line);margin-top:23px;padding:22px 0 4px}.q h3{margin:6px 0 14px;font-size:17px;line-height:1.7}.option{width:100%;display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:10px;padding:11px 16px;margin:9px 0;text-align:left;font-size:15px}.option:hover{border-color:#ad97f0}.option span{font-weight:600}.feedback{font-size:15px;line-height:1.8;padding-top:7px}.feedback b{color:var(--main)}.score{margin-bottom:0}
+.narrow{max-width:835px;margin:auto}.narrow>h2{margin:30px 0 18px}.narrow .paper{margin-bottom:18px}.narrow .q:first-child{border:none;margin:0;padding:0}.empty{text-align:center}.empty svg:not(.icon){width:145px;margin:auto}.empty h3{margin:10px 0 25px}.stats{justify-content:space-around;text-align:center;padding-bottom:20px;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px}.stats b{display:block;font-size:26px;color:var(--main)}
+#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,20px);background:#26213f;color:white;border-radius:12px;padding:12px 21px;z-index:10;font-size:14px;opacity:0;transition:.2s;pointer-events:none;max-width:90%;width:max-content}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1100px){.wrap{width:93%}.grid{gap:14px}.cardbody{padding:15px}.meta{gap:4px;font-size:12px}.cover{height:122px}.layout{grid-template-columns:230px minmax(0,1fr);gap:18px}nav{gap:20px}.profile>.icon{display:none}.copy{width:56%}}
+@media(max-width:960px){.grid{grid-template-columns:1fr 1fr;gap:18px}.hero{min-height:252px}.cover{height:146px}.layout{display:block}aside{position:static}.side{display:flex;align-items:center;overflow-x:auto;margin-bottom:17px;padding:7px}.part{white-space:nowrap;padding:7px;margin:0 3px}.sidehead{display:none}nav{gap:16px}.nav{gap:12px}.nav a{font-size:14px}.nav .brand{font-size:21px}.avatar{margin:0}}
+@media(max-width:760px){.wrap{width:91%}.nav{flex-wrap:wrap;height:auto;padding-top:10px;gap:5px}.nav nav{order:3;width:100%;justify-content:space-between;height:44px;gap:3px}nav a{gap:4px}.brand>svg{width:39px}.profile{font-size:13px}.avatar{height:32px;width:32px}.avatar svg{width:26px}main{padding-top:18px}.hero{padding:24px;min-height:230px}.copy{width:62%}.heroart{right:-6%;width:51%}.copy p{font-size:14px}.hero h1{font-size:26px}.sectionhead{margin:23px 0 15px;flex-wrap:wrap}.sectionhead h2{font-size:22px}.filters button{font-size:13px;padding:6px 12px}.grid{gap:12px}.cover{height:117px}.cover span{font-size:11px;top:8px;left:8px;padding:2px 5px}.cardbody{padding:13px}.cardbody h3{font-size:17px}.cardbody p{font-size:13px}.meta .icon{display:none}.paper{padding:20px}.paper h1,.title h1{font-size:25px}.paper .lead{font-size:16px}.paper p{font-size:15px}.panel{padding:13px}.math,.example,.score{padding:14px}.sample{padding:7px}.actions .btn{font-size:14px;padding:10px 14px}.samples{grid-template-columns:repeat(2,1fr)}.stats b{font-size:21px}}
+@media(max-width:530px){.hero{padding:21px 19px;min-height:227px}.heroart{width:55%;height:55%;bottom:3px;top:auto;right:-4%}.copy{width:100%}.copy p{max-width:63%;font-size:13px;line-height:1.7}.copy .btn{min-width:0;font-size:14px;padding:9px 16px;gap:8px;margin-top:18px}.eyebrow{font-size:12px}.hero h1{font-size:24px;margin:9px 0}.sectionhead{display:block}.filters{margin-top:11px}.sectionhead small{font-size:12px}.cover{height:100px}.meta{font-size:11px;gap:1px}.meta i{margin:0 3px}.cardbody{padding:11px}.cardbody p{font-size:12px;min-height:40px;margin:3px 0 7px}.cardbody h3{font-size:16px}.progress small{font-size:11px}.labgrid .cardbody p{min-height:80px}.nav nav a{font-size:13px}.nav nav .icon{width:15px}.paper{padding:17px}.paper h3{font-size:17px}.actions{gap:9px}.hint{font-size:13px}.panel .actions .btn{font-size:13px;padding:9px}.math{font-size:13px}.controls{gap:10px}.controls label{flex-basis:100%}.sample small{font-size:11px}.bar{font-size:12px;gap:6px}.stats{font-size:12px}.q .option{font-size:14px}.example p{font-size:14px}}
+@media(max-width:385px){.nav nav .icon,.meta{display:none}.hero h1{font-size:21px}.copy p{max-width:68%}.heroart{width:51%;bottom:-8px}.grid{gap:9px}.cardbody{padding:9px}.cardbody h3{font-size:15px}.cover{height:85px}.actions .btn{padding:8px 11px;font-size:13px}.stats b{font-size:18px}}
+pre{font:14px/1.8 Consolas,monospace;padding:17px;border-radius:12px;overflow:auto;background:#26233e;color:#f1eeff;tab-size:4}
+.option:disabled{cursor:default;opacity:1}.option:disabled:hover{border-color:var(--line)}
+@media(min-width:961px) and (max-width:1060px){.meta{gap:3px}.meta i{margin:0 1px}}
+@media(max-width:760px){.heroart{right:0;width:46%}.copy p{max-width:96%}}
+@media(max-width:530px){.heroart{width:51%;right:0}.copy p{max-width:56%}.copy .btn{padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* 专题与课程库 */
+.strip,.deepstart,.deepstart strong,.findlink,.librow,.studytools,.notes h4,.mini>div:first-of-type,.matrow{display:flex;align-items:center}
+.strip{background:white;margin-top:19px;border:1px solid #e4deef;border-radius:15px;gap:24px;padding:15px 22px}.deepstart{flex:1;gap:14px}.stripicon{padding:10px;border-radius:12px;background:var(--soft);color:var(--main)}
+.deepstart strong{font-size:14px;color:var(--main);gap:8px;margin-left:auto}.deepstart small{display:inline-block;margin-left:20px}.findlink{font-size:14px;color:#665c7e;padding-left:20px;border-left:1px solid var(--line)}.findlink:hover,.librow:hover{color:var(--main)}
+.studytools{gap:22px;margin:14px 0 19px}.transfer{margin:28px 0 0;padding:24px 0 8px;border-top:1px solid var(--line)}.transfer h3{margin-top:9px}
+.notes{margin-top:23px}.notes h4{gap:9px}.notes textarea{margin:0}.notes small{font-size:12px}
+.library input,.mini input{width:100%;min-width:0;background:#fff;border:1px solid #d8d3e7;border-radius:10px;padding:11px 13px}
+.library .filters{margin:16px 0 8px;flex-wrap:wrap}.librow{padding:16px 0;gap:15px;justify-content:space-between;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.librow b,.preview{display:block}.preview{font-size:14px;color:#5e5b72;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.goal{padding:14px 17px;border-left:4px solid #9c83ed;color:#44435b;background:#f6f4fc;line-height:1.8;margin:22px 0}.goal a{margin-top:5px}
+.badge{background:#e9e1ff;border-radius:9px;display:inline-grid;place-items:center;margin-right:11px;color:#5531c3;font-size:15px;width:28px;height:28px}
+.formula,.calc{font:16px/1.95 Consolas,"Microsoft Yahei",monospace;background:#f5f4fa;color:#332655;border-radius:10px;padding:15px 20px;overflow-wrap:anywhere}
+.workbench{border:1px solid #d8d1ed;border-radius:15px;padding:20px 24px;margin:26px 0 32px}.workbench .actions{margin:0}.workbench h4{margin:0}.workbench p{font-size:15px}.workbench .controls{margin-bottom:15px}.workbench svg:not(.icon){width:min(100%,480px);margin:auto}.calc{margin-top:18px;background:#eaf7f3;color:#155e56;font-size:15px}.calc strong{font-size:18px}
+.matrow{justify-content:center;gap:13px;overflow:auto;padding:8px 1px;font-weight:bold}.matrix{display:grid;grid-template-columns:repeat(var(--cols),minmax(30px,1fr));gap:4px;padding:3px 7px;border-inline:2px solid #aca3c6;border-radius:7px}
+.matrix>*,.heat>*{text-align:center;min-width:0;padding:6px;border-radius:6px;font:15px/1.6 Consolas,monospace}.matrix button{border:1px solid #d0c7ee}.matrix button:hover{border-color:var(--main)}.hot{background:#e3d8ff;color:#4d25c3}.heat{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.heat b{font-weight:bold}.heat span{padding:14px 0}
+.band{display:flex;height:23px;position:relative;margin:22px 0 17px}.band b{position:absolute;width:3px;background:#141926;top:-5px;bottom:-5px;border:1px solid white;outline:1px solid #141926}
+.mini{padding:18px 0;border-bottom:1px solid var(--line)}.mini label{font-weight:600}.mini>div:first-of-type{margin-top:12px;gap:10px}.mini input{width:200px}.mini button{flex:none}.response:not(:empty){padding:10px 15px;border-radius:10px;margin-top:13px;font-size:15px}
+@media(max-width:1050px){nav{gap:13px}.nav nav .icon{display:none}.deepstart small{display:block;margin-left:0}}
+@media(max-width:760px){.strip{padding:13px;gap:10px}.findlink{display:none}.stripicon{padding:7px}.deepstart{gap:10px}.deepstart strong{font-size:13px}.deepstart small{font-size:12px}.workbench{padding:13px}.matrix{padding:3px;gap:2px;grid-template-columns:repeat(var(--cols),minmax(18px,1fr))}.matrow{gap:6px}.matrix>*,.heat>*{font-size:12px;padding:5px 2px}.formula,.calc{padding:12px;font-size:14px}.studytools{gap:14px}.studytools a,.studytools button{font-size:13px}.library .filters button{padding-inline:10px}}
+@media(max-width:450px){.stripicon{display:none}.deepstart strong svg{display:none}.nav nav a{font-size:12px}.deepstart small{font-size:11px}.matrow{font-size:12px;gap:4px;justify-content:safe center}.matrix>*{font-size:11px}.workbench .controls label{flex-basis:90px}.heat b{font-size:12px}.deeparticle .workbench .controls label{font-size:12px}.deeparticle .workbench .controls{align-items:start}.deeparticle .controls select{padding:7px 3px}.deeparticle .workbench{margin-inline:-6px}.deeparticle .controls output{margin-left:6px}.deeparticle h3{font-size:17px}}
+
+</style>
+</head>
+<body>
+<header id="header"></header>
+<main id="app"></main>
+<footer>知微 AI　·　离线学习实验室</footer>
+<div id="toast" role="status"></div>
+<noscript>请在浏览器中启用 JavaScript 以运行课程与实验。</noscript>
+<script>
+// 各课依次为标题、引入、原理、算例、思考、答案。题目中 * 标注唯一正确项。
+const units=[
+{
+ title:"AI 是如何做判断的？",tag:"人工智能入门",lab:"求助帖分类器",intro:"从一条求助帖出发，认识模型、数据和预测背后的取舍。",color:"#e9e3ff",
+ lessons:[
+ ["从规则到机器学习","同学发帖说“代码又跑不起来了”。你能看出他在求助，电脑该怎样判断？最直接的做法是列一张关键词表。可这句话没有“求助”两个字，规则会漏掉它。","人工智能（AI）是让机器完成感知、推理、决策等任务的研究领域。机器学习是其中一条路线。人提供数据、学习目标和算法，算法调整模型内部的参数，让它在例子上少犯错。深度学习使用多层神经网络，许多大语言模型就属于这一类。","训练时，把“运行报错，怎么办”标成求助，把“报错问题已经解决”标成非求助。模型可以学到“怎么办”和“已解决”等线索。推理时固定学到的参数，给一条没见过的帖子打分。","收集一万条没有标注的帖子，能直接按上面的方法训练吗？","这套监督学习方法需要目标标签。可以先标注一批，也可以设计其他学习任务，例如先用原文构造下一个词的预测目标。"],
+ ["样本、特征与标签","把每条帖子当成一行数据。要预测的事情叫目标。输入中可供判断的线索叫特征，事后确认的真实结果叫标签。","分类器可以先给出一个分数，再由应用程序做决定。例如约定分数达到 0.60 就提醒助教。0.73 是模型输出，提醒是决策，帖子是否真的需要帮助由人工标注确认。分数越高通常表示越倾向正类，但未校准的分数不能直接解读为真实概率。","帖子 C 得分 0.73，实际无需帮助。在阈值 0.60 下会误报，在 0.75 下会正确忽略。同一条数据、同一个模型，只改决策规则，结果就会变化。","如果把“助教事后是否回复”放进特征，会有什么问题？","新帖子到来时还没有这个信息。训练时用了预测时得不到的线索，离线成绩可能虚高，这是一种数据泄漏。"],
+ ["误报、漏报和两种比例","分类结果只有提醒或忽略，真实情况也只有求助或非求助。把这两个维度交叉起来，就得到混淆矩阵。","真正求助并提醒叫命中（TP），无需帮助却提醒叫误报（FP），需要帮助却忽略叫漏报（FN），其余是正确忽略（TN）。精确率回答“提醒中有多少是真的”，召回率回答“真求助找回了多少”。","精确率 = TP ÷ (TP + FP)　　召回率 = TP ÷ (TP + FN)\n发出 5 条提醒，3 条是真的；一共有 4 条真求助。精确率是 3/5，召回率是 3/4。没有发出提醒时，精确率的分母为零。","把阈值提高，召回率和精确率一定分别下降和上升吗？","固定分数时，提高阈值只会移除提醒，召回率不会上升，也可能不变。若被移除的恰好是真求助，精确率反而可能下降。"]
+ ],
+ quiz:[
+ "哪项体现了监督学习？|只匹配问号|*用标注过的帖子调整分类参数|按时间给帖子排序|监督学习从输入和目标标签之间学习映射。",
+ "真实标签是哪一项？|0.82 分|是否发出提醒|*人工确认需要帮助|标签用来核对模型的判断。",
+ "已知一条真求助得分 0.43，阈值 0.50。结果是？|误报|*漏报|命中|它需要帮助但没有达到提醒门槛。",
+ "发出 8 次提醒，其中 6 条是真求助。精确率是多少？|*75%|60%|无法判断|精确率以全部提醒为分母，6 ÷ 8 = 75%。",
+ "新数据中真求助得分 0.80、0.55，非求助得分 0.70。要求一个求助也不能漏，哪个候选阈值最高？|0.70|0.80|*0.55|等于门槛也提醒。超过 0.55 就会漏掉第二条真求助。"]
+},
+{
+ title:"模型怎样学习？",tag:"数学与优化",lab:"梯度下降模拟器",intro:"从一条直线开始，亲手调整学习率，观察误差怎样变化。",color:"#d9f2ed",
+ lessons:[
+ ["把线索写成向量","怎样根据文章长度估计阅读时间？先把字数换成千字为单位，记作 x。模型暂时只做一件事，用每千字耗时 w 乘上 x。","数字按固定顺序排成的列表叫向量。多特征线性模型把每个特征与对应权重相乘并相加，这叫点积。再加上偏置 b，就可以表示没有这些特征时的基准值。多个样本的向量逐行叠起来就是矩阵。","预测值 = w₁x₁ + w₂x₂ + b\n一篇 2 千字、含 3 张图的文章，假设每千字 4 分钟、每张图 0.5 分钟、准备 1 分钟，预测为 8 + 1.5 + 1 = 10.5 分钟。","交换字数和图片数的位置，预测会保持不变吗？","通常会变。每个权重对应固定特征，数据顺序和单位都要与训练时一致。"],
+ ["用损失衡量差距","你预测两篇文章都需要 5 分钟，实际分别用了 3 分钟和 7 分钟。直接把带符号的误差相加得到零，会给人完全正确的错觉。","均方误差（MSE）先对每个误差平方，再求平均。平方消除了正负抵消，也会让大误差占据更大的权重。训练就是寻找能把指定损失降下来的参数。","MSE = [(5 − 3)² + (5 − 7)²] ÷ 2 = 4\n实验里采用两个样本 (1, 3)、(2, 6)，固定偏置为零。展开得到 L(w) = 2.5(w − 3)²，最低点在 w = 3。","给所有样本都精确预测，MSE 会是多少？","每个误差都是零，因此平均也是零。训练集误差为零不保证新样本也准确。"],
+ ["沿负梯度走一步","想象你在一条碗形曲线上。当前位置的斜率告诉你向右走一小步，损失会增大还是减小。对一个参数，这个斜率就是导数。","导数衡量输入微小变化带来的输出变化率。多个参数的偏导数排成梯度。用原参数减去学习率乘以梯度，就是一次梯度下降。学习率控制步长，太小会慢，太大可能反复跨过最低点。","L′(w) = 5(w − 3)　　新 w = w − η × L′(w)\n从 w = 1 出发，梯度为 −10。学习率 η = 0.1 时走到 2，损失从 10 降至 2.5。","同样从 1 出发，如果学习率是 0.5 呢？","新权重是 6，距最优点从 2 变为 3，损失升到 22.5。方向对了，步子却迈得太大。"]
+ ],quiz:[
+ "向量 [2,3] 和 [4,1] 的点积是多少？|9|*11|10|对应元素相乘再求和，8 + 3 = 11。",
+ "误差为 −2 和 2，均方误差为多少？|0|2|*4|平方后分别为 4 和 4，再取平均。",
+ "梯度是负数，正学习率下梯度下降会怎样调整参数？|*增大|减小|不变|减去负数等于加上正数。",
+ "w = 1，梯度 −10，学习率 0.1，更新后是多少？|0|*2|11|1 − 0.1 × (−10) = 2。",
+ "新任务中参数在最优点两侧振荡，损失持续变大。首先尝试什么？|增大学习率|固定增大权重|*减小学习率|大步跨过谷底可能导致发散，先减小步长重新观察。"]
+},
+{
+ title:"模型真的学会了吗？",tag:"机器学习",lab:"近邻分类与泛化",intro:"切换邻居数量，看看为什么训练满分也可能答错新题。",color:"#ffead5",
+ lessons:[
+ ["让附近的点投票","假设把帖子画在平面上，横轴表示疑问词密度，纵轴表示报错词密度。新帖子附近如果多数都在求助，我们也把它归为求助。","K 近邻（KNN）保存训练样本。预测时，计算新点与各训练点的距离，取最近的 K 个邻居投票。两个坐标差的平方和开根号就是欧氏距离。若两轴的单位差很多，应先用训练集统计量缩放。","新点 (1, 1) 到 (4, 5) 的距离是 √(3² + 4²) = 5。取最近 3 个邻居，若 2 个属于 A 类、1 个属于 B 类，就预测 A 类。","为什么二分类常用奇数个邻居？","每人一票、只有两类时，奇数能避免票数平局。若候选点距离相同，仍需确定性的取舍规则。"],
+ ["训练、验证与测试","如果一边看期末试卷一边挑选练习策略，期末分数还适合估计下一届新题的成绩吗？机器学习也有相同问题。","训练集用来拟合参数或存储邻居，验证集用来比较 K 等超参数，测试集在方案固定之后使用。重复根据测试结果调参，会把测试信息间接带入模型。","100 个独立样本可先划为 70 个训练、15 个验证、15 个测试。若同一人发了多条重复帖子，还应考虑按用户分组，避免副本散落到不同集合。","标准化时可以提前用全部样本的均值吗？","要用训练集估计均值与尺度，再把同一变换应用于其他集合，以免泄漏评测数据的分布。"],
+ ["欠拟合与过拟合","当 K 等于 1，每个训练点的最近邻包含自己。如果坐标不重复，它可以拿到 100% 的训练准确率。孤立的错误标签却会改变周围一整块区域。","过拟合指模型把训练样本中的偶然细节也当成规律，在新数据上表现差。欠拟合指模型过于简单，训练表现本身也差。泛化能力要用未参与拟合的数据观察。","若 K = 1 训练 100%、验证 70%，K = 5 训练 92%、验证 88%，可以优先选择后者，再去独立测试集评估。","K 一直增大会更好吗？","当 K 等于整个训练集大小，所有新点都只会得到全局多数类，局部信息完全消失。"]
+ ],quiz:[
+ "KNN 中 K 表示？|特征总数|*参与投票的邻居数|迭代次数|按距离选出 K 个训练样本。",
+ "哪个集合最适合挑选 K？|训练集|测试集|*验证集|留出测试集用于方案固定后的评估。",
+ "训练 99%，验证 62%，首先警惕什么？|*过拟合|模型必然很好|没有学习|训练和新样本表现差距大，还应检查分布变化。",
+ "用全部样本均值做训练前标准化的主要问题？|计算太慢|*泄漏评测信息|特征一定变多|评测集参与了训练所需统计量的计算。",
+ "多个用户各发十条近似帖子。目标是预测新用户，怎样划分更合适？|随机拆句|同一帖子复制两份|*按用户分组划分|避免同一用户的近重复文本同时进入训练和评测。"]
+},
+{
+ title:"走进神经网络",tag:"深度学习",lab:"异或神经网络",intro:"从一个神经元出发，观察隐藏层如何组合简单的判断。",color:"#ffe0ea",
+ lessons:[
+ ["神经元为什么需要激活","让模型判断两个开关是否恰好一个开启，这就是异或（XOR）。把 00、01、10、11 画在正方形四角，同一类占据对角线，单条直线无法分开。","神经元先做加权求和，再经过激活函数。ReLU(z) 取 z 和 0 中较大的值。若移除非线性，层层线性变换加偏置仍可合并为一次仿射变换，无法解决这个问题。","令 s = x₁ + x₂，构造 h₁ = ReLU(s)，h₂ = ReLU(s − 1)。第一个单元累加输入，第二个只在两者都开启时产生正值。","两个输入都为 1，两个隐藏值是多少？","s = 2，因此 h₁ = 2，h₂ = 1。"],
+ ["前向传播与输出","前向传播指按顺序把输入传过每一层，直到得到预测。中间数值也可以保存起来，用于解释计算和后面的求导。","把上一节的隐藏值接入输出 y = h₁ − 2h₂。当两个开关同时开启，第二个隐藏单元恰好抵消第一个单元的输出。这里使用手工设计的权重演示表达能力。","输入 00 → 隐藏 (0,0) → 输出 0\n输入 01 或 10 → 隐藏 (1,0) → 输出 1\n输入 11 → 隐藏 (2,1) → 输出 0","去掉两个 ReLU，输入 00 会变成什么结果？","隐藏值变成 0 和 −1，输出变成 2。沿用原权重会分错，而且任何单条直线都分不开对角线上的异或类别。"],
+ ["反向传播与参数更新","前向传播给出预测，损失衡量它离目标多远。要改善结果，还要找出每个参数影响损失的程度。","反向传播从损失开始，沿计算图反向使用链式法则，把局部导数相乘，多条路径的贡献相加。它负责计算梯度，随后优化器使用这些梯度更新参数。","固定隐藏层，只学习系数 a。输入 11 时 y = 2 + a，目标 0，L = (2 + a)²。若 a = −1，梯度为 2，学习率 0.25，更新后 a = −1.5，损失从 1 降至 0.25。","为什么这次更新不改变输入 01 的结果？","因为此时 h₂ = 0，a 乘以零，输出始终是 1。完整网络也可以同时学习隐藏层参数。"]
+ ],quiz:[
+ "XOR 的正类输入是哪组？|00 和 11|*01 和 10|00 和 01|恰好一个输入为一。",
+ "ReLU(−3) 等于？|−3|3|*0|ReLU 取输入与零的较大值。",
+ "只堆叠线性层和偏置能表达 XOR 吗？|*不能|足够深就能|只要训练更久|整体仍是仿射变换。",
+ "反向传播直接计算什么？|样本标签|*损失对参数的梯度|训练集大小|优化器再用梯度调整参数。",
+ "固定 h₁ = 2，h₂ = 1，输出 h₁ + a h₂。希望输出 0，a 取多少？|2|0|*−2|2 + a = 0。"]
+},
+]
+
+</script>
+<script>
+// 后四个单元
+const languageUnits = [
+{
+ title:"语言模型怎样生成文本？",tag:"语言模型",lab:"下一个词预测器",intro:"用一小段语料做预测，改变温度，观察生成结果为何不同。",color:"#dff0ff",
+ lessons:[
+ ["文字如何变成 Token","输入“我学 AI”，模型看到的通常是一串整数。分词器把文字拆成基本单位 Token，再借助词表找到每个单位对应的编号。","Token 可以是一个字、一个词、词的一部分，甚至是字节片段。训练和推理必须使用相同的分词规则和编号。编号用于查表，两个相邻编号并不意味着语义相似。","假定词表是 [我, 学, AI, 数学]，从零编号。按空格切分，“我 学 AI”就得到 [0,1,2]。实验采用这个简化方式，真实分词器的切分可能不同。","能直接用中文字数推算所有模型的 Token 数吗？","不能，分词方式和词表会改变切分结果。精确计数应使用目标模型配套的分词器。"],
+ ["从相邻词频到条件概率","语料中“学习”后面 6 次出现“数学”，3 次出现“编程”，1 次出现“英语”。如果只知道前一个词，你会如何分配下一个词的概率？","二元语言模型用相邻词的计数估计条件概率。自回归生成每次选出一个 Token，追加到上下文，再预测下一个。现代大模型可以利用更长的上下文，内部也有大量可学习的参数。","P(数学 | 学习) = 6 ÷ (6 + 3 + 1) = 0.6\n训练时，句子“我 学 数学”可以构造“我 → 学”和“我 学 → 数学”这样的预测任务，目标来自原文。","一个词在小语料里没跟在“学习”后面出现过，就永远不可能出现吗？","朴素计数会给它零概率。这暴露了数据稀疏的问题，可以考虑平滑或能泛化的神经网络。"],
+ ["Softmax、温度与采样","模型输出的一组原始分数叫 logits。Softmax 把它们转换成非负且总和为 1 的概率，然后可以挑最大项，也可以按概率抽签。","先把每个分数除以正温度 T，再取指数并除以所有指数之和。温度低会拉大概率差距，温度高会让分布更均匀。在本实验中，用计数的自然对数作为原始分数。","pᵢ = exp(zᵢ / T) ÷ Σ exp(zⱼ / T)\n计数 [6,3,1] 在 T = 1 时概率为 [0.6,0.3,0.1]。T = 0.5 时权重变为 [36,9,1]，第一项概率约 78.3%。","提高温度能保证生成更正确吗？","温度改变抽样分布，没有提供新事实。即使总选概率最高的词，也可能得到错误答案。"]
+ ],quiz:[
+ "Token 的编号主要用来做什么？|衡量真实性|*在词表中确定对应项|表示词义大小|编号是索引。",
+ "6、3、1 三种后继计数，第一项的频率为？|*60%|30%|10%|6 除以总数 10。",
+ "自回归生成选出一个词后会怎样？|停止所有计算|忽略刚才的词|*把它加入上下文继续预测|新结果变成后续输入的一部分。",
+ "固定不同的 logits，提高正温度通常会？|只保留第一项|*让分布更平坦|把错误答案删除|除以较大的温度缩小了分数差异。",
+ "两个候选计数为 2、1，以对数计数为分数。温度 0.5 时第一项概率多少？|2/3|1/2|*4/5|权重变为 2² 和 1²，归一化后得到 4/5。"]
+},
+{
+ title:"拆解 Transformer",tag:"注意力机制",lab:"注意力计算台",intro:"跟踪三个词的向量，算出一行注意力，试试遮住未来位置。",color:"#ffefbd",
+ lessons:[
+ ["词向量与位置信息","“猫追鱼”和“鱼追猫”包含相同的字，意思却不同。模型既要区分词，也要感知顺序。","嵌入（Embedding）把离散编号映射为可学习的向量。训练会调整这些数值，使它们适应任务。位置信息可以加到表示里，也可以通过旋转查询和键等方式影响注意力计算。","假设“猫”的词向量为 [1,0]，位置向量是 [0,0.2]。若使用相加方式，结果为 [1,0.2]。在另一个位置，初始表示也会变。","词向量相似就能证明两个句子描述的是同一件事实吗？","相似度只表示在某种表示下接近。否定、时间和数量的差异都可能改变事实。"],
+ ["注意力里的 Q、K、V","读到一个词时，需要决定应该从其他位置取来哪些信息。每个位置的表示分别经过三个线性投影，得到查询 Q、键 K 和值 V。","把当前位置的查询与各位置的键做点积，除以键维度的平方根，加入掩码，再用 Softmax 得到权重。最后对各位置的值加权求和。因果掩码把未来位置的分数排除在归一化之外。","q = [1,0]，k₁ = [1,0]，k₂ = [0,1]。缩放后分数约为 [0.707,0]，权重约 [0.670,0.330]。若 v₁ = 2、v₂ = 4，结果约为 2.66。","为什么不能先算完 Softmax 再直接把未来权重改成零？","直接置零会让剩余权重之和可能小于 1。需在归一化之前屏蔽，或对剩余权重重新归一化。"],
+ ["从一个头到多层网络","单个注意力头完成一次信息汇总。多头注意力让若干组不同的投影并行工作，拼接结果后再做输出投影。","一个典型的 Transformer 块还包括逐位置的前馈神经网络、残差连接和归一化。注意力让位置之间交换信息，前馈层对每个位置做非线性变换。残差把子层输入和变换结果相加，帮助信息跨层传递。","简化的预归一化结构\nu = x + Attention(Norm(x))\ny = u + FFN(Norm(u))\n堆叠多层后，将最后位置的表示映射成词表分数，进入上一单元的采样过程。","某个词得到 90% 的注意力，等于模型有 90% 把握答对吗？","不等于。它是某一层某一头分配给某个位置的权重，不是事实可信度。"]
+ ],quiz:[
+ "位置信息主要帮助模型判断什么？|*词的顺序|训练设备|字的颜色|交换词序可能改变语义。",
+ "注意力权重直接用来加权哪一项？|Q|K|*V|Q 和 K 决定匹配分数，V 提供被汇总的内容。",
+ "键向量维度为 4，点积为 6。缩放后是多少？|1.5|*3|6|6 ÷ √4 = 3。",
+ "因果注意力为什么屏蔽未来位置？|删除词表|*防止训练时看到未来目标|提高采样温度|自回归预测只能使用当前位置及之前的信息。",
+ "两个可见位置的分数相同，值分别为 2 和 8。另一个未来位置值为 100。输出为？|*5|10|100|可见项各占一半，未来项权重为零。"]
+},
+{
+ title:"从预训练到指令对齐",tag:"大模型训练",lab:"提示词对照实验",intro:"辨别训练与提示的作用，亲手检查回答中的事实与依据。",color:"#e5edcf",
+ lessons:[
+ ["预训练在学什么","从大量文本中截取“今天下起了”，把后面实际出现的词当成目标。预测下一个 Token，就可以从原始语料自动构造海量学习样本。","常见的自回归预训练使用交叉熵。对单个正确目标，它等于目标概率的负对数。预测给正确词的概率越小，损失越大。用反向传播计算梯度，再更新大量模型参数。","目标词为“雨”。若模型给出 0.5 的概率，损失 −ln(0.5) ≈ 0.693；若给出 0.1，损失约 2.303。训练鼓励提高语料中实际后继的概率。","生成流畅就一定查到了最新资料吗？","训练目标鼓励生成符合上下文的文本。核实事实还需要合适的证据，训练结束后的新变化也未必包含在参数里。"],
+ ["指令微调与偏好对齐","一个擅长续写的模型可能把你的问题续写成第二个问题。为了让它按要求答题，可以继续用任务示范训练。","监督微调（SFT）常使用指令与示范回答。偏好对齐则利用同一输入下哪个回答更受偏好的信号来调整行为。偏好可能涉及清晰度、帮助程度或遵循约束。两者都会涉及训练，具体实现有多种。","指令是“用两句话概括这段资料”。示范回答提供目标文本。若另有一组过长和恰当长度的回答，标注哪个更好就构造了一条偏好数据。","只给一次对话贴上三个示例，模型就完成了微调吗？","这属于上下文示例。常规推理不会因为看到这几个示例就自动更新参数。"],
+ ["怎样写可检验的提示词","把“帮我回答一下”拆成任务、证据、限制和输出格式。尤其要说明当信息缺失时怎么办。","上下文窗口容纳当前请求可以使用的内容，包含指令、历史、资料等，还需考虑输出预算。把最相关的材料放进去，给每条资料编号。回答后分别核对结论、格式与引用，三者互不替代。","材料 R1 说“周五 18 点前提交”。可要求“只按材料回答，保留时间边界，注明条款编号，未提及的内容写未知”。把它改写成“周五全天都能提交”就改变了条件。","模型按要求输出了一个存在的编号，是否足以说明答案正确？","还要读该编号的原文，确认它支持回答中的每个关键结论。"]
+ ],quiz:[
+ "自回归预训练的目标常来自哪里？|*原文中后续的 Token|设备序列号|用户头像|原始文本就能提供预测目标。",
+ "正确目标的概率从 0.2 增至 0.8，负对数损失怎样？|上升|*下降|不变|负对数在正数区间单调递减。",
+ "指令和优质示范回答最适合用于什么？|调整浏览器|构造词表编号|*监督微调|用示范训练模型按指令回应。",
+ "比较同一问题的两个回答并选出更好的，产生了什么？|*偏好数据|位置编码|检索索引|排序提供相对偏好信号。",
+ "课程截止时间每周都变，最合适的做法是？|每周重新预训练|*提供最新规则并核验引用|调大采样温度|频繁变化的事实适合用可更新资料或工具提供。"]
+},
+{
+ title:"让 AI 有据可查",tag:"RAG 与工具调用",lab:"迷你知识库检索",intro:"亲手检索课程手册，判断何时该查文档、调用工具或说明未知。",color:"#e7e5ff",
+ lessons:[
+ ["把资料变成候选证据","问“哪天答疑”时，整本课程手册可能很长。检索的任务是找出少量可能支持回答的片段，再把它们交给生成模型。","先按主题切分资料，保留来源编号与日期。关键词检索靠文字重合，向量检索可以用嵌入表示查询和片段，再用余弦相似度比较方向。取分数最高的 K 个候选叫 Top-K。","余弦相似度 = 点积 ÷ 两个向量长度之积\n[1,1] 和 [1,0] 的相似度为 1/√2 ≈ 0.707。实验用相邻双字是否出现组成向量，方便手算，不能理解所有同义表达。","切得越短越好吗？","过短可能把条件与结论分开，过长又会带入无关内容。要根据有标准证据的问题集反复比较。"],
+ ["RAG 与引用核对","检索增强生成（RAG）把问题和检索出的资料一起送入生成环节。它使资料能够独立更新，但检索命中只是第一步。","评测时先查标准证据是否进入前 K 个候选，再看回答是否保留了证据中的对象、数字与限制词。对资料没有覆盖的问题，需要检查系统是否诚实说明了缺失。","10 道可回答问题中 8 道的标准片段进入前三名，Hit@3 为 80%。其中一题原文说“超过 15 分钟”，回答却说“达到 15 分钟”，属于已找到资料但表述错误。","如果增加 K 后检索命中率提高，最终答案就一定更好吗？","未必，更多候选也可能引入过期或不相关的片段，必须分别评估检索和生成。"],
+ ["查文档还是调工具","“选课上限是多少”是规则题，“此刻还剩几个名额”是实时状态题。昨天保存的文档无法保证今天的状态。","工具调用通常由模型提出工具名与参数，应用检查权限和参数后执行，将结果返回给模型。程序必须区分查到零条结果和查询失败。需要多步决策时，可以给流程设置最大步数、超时与停止条件。","问“还能报名吗，截止到哪天？”先查课程手册取得期限，再查余位工具得到带时间的结果。若工具超时，仍可以提供报名期限，同时说明暂时查不到余位。","既没有材料也没有可用工具时怎么办？","明确写出缺少的信息，不编造来源。可以具体说明还需要哪份资料或哪个查询结果。"]
+ ],quiz:[
+ "Top-K 里的 K 指什么？|生成的字数|*最多保留的候选片段数|模型层数|先排序，再取前 K 个候选。",
+ "10 道可答题中 7 道在前三条找到标准证据，Hit@3 是？|30%|*70%|3%|命中的题数除以可答题数。",
+ "证据已找到，但回答把“超过”改成“达到”。问题主要在哪？|*生成与核对|文档没有入库|训练集太大|证据已经命中，限制条件在回答中发生了改变。",
+ "查此刻余位最合适的来源是什么？|上学期手册|模型记忆|*实时查询工具|需要当前状态以及查询时间。",
+ "新场景中工具超时，文档只写了总容量 60。合理回答是？|还剩 60 个|*暂时无法确认剩余数量|已满|总容量不等于剩余名额，超时也不等于零。"]
+}
+]
+units.push(...languageUnits)
+
+</script>
+<script>
+const glyphs={
+ home:'M3 10 12 3l9 7v10H3z M9 20v-7h6v7',lab:'M9 3h6m-5 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M7 15h10',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',star:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z',arrow:'M4 12h16m-7-7 7 7-7 7',back:'M20 12H4m7-7-7 7 7 7',ok:'M4 12l5 5L20 6',play:'M8 5v14l11-7z',clock:'M12 7v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',chart:'M4 20v-7m7 7V4m7 16V9',edit:'M14 5l5 5M4 20l5-1L21 7l-5-5L4 14z',down:'M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4',refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',cup:'M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-5 1h10',note:'M6 3h14v18H6zM3 7h5M3 12h5M3 17h5M11 8h5m-5 4h3'
+}
+const icon=(name,size=19)=>`<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${glyphs[name]}"/></svg>`
+const ink='#282443',vio='#9275fa',yellow='#ffcd53',mint='#69d6c3',pink='#ff8ea2',blue='#73b8ff'
+const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+const box=(x,y,w,h,c,r=5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`
+const path=(d,c='none')=>`<path d="${d}" fill="${c}"/>`
+const group=(t,s)=>`<g transform="${t}">${s}</g>`
+const spark=(x,y,s,c=yellow)=>group('translate('+x+' '+y+') scale('+s+')',path('M0 -14Q2 -2 12 0Q2 2 0 14Q-2 2 -12 0Q-2 -2 0 -14Z',c))
+const svg=(body,v='0 0 200 130',sw=2.6)=>`<svg viewBox="${v}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
+function bot(){
+return path('M0 1v-18')+circle(0,-19,7,yellow)+box(-62,17,124,39,vio,13)+box(-55,0,110,75,'#fff',31)+path('M-51 46Q-53 72-17 75H23Q52 74 54 45Q47 66 22 66H-20Q-44 66-51 46','#ddd9ff')+box(-43,15,86,43,ink,20)+box(-24,26,8,17,'#c2f9ff',4)+box(14,26,8,17,'#c2f9ff',4)+'<path stroke="#fff" d="M-6 41q6 7 12 0"/><path stroke="#fd9ca9" stroke-width="4" d="M-32 42h5m46 0h5"/>'
+}
+const logo=svg(group('translate(25 14) scale(.37)',bot()),'0 0 50 46',5)
+function heroArt(){
+let book=path('M-108 3Q-45-2 0 29Q55-4 108 3L93 85Q44 80 0 106Q-55 79-94 85Z',ink)+path('M-110 0Q-53-3 0 26Q47-6 110 0L95 80Q44 75 0 101Q-48 74-95 80Z',vio)+path('M-100-9Q-52-10 0 22Q49-10 100-9L88 73Q46 71 0 95Q-42 70-88 73Z','#fff')+path('M-89-18Q-40-13 0 20Q40-13 89-18L79 67Q36 70 0 92Q-36 69-79 67Z','#ffdf83')+path('M0 20v72M-65 5l39 14m-38-2 45 18m-43-5 28 11M25 24l37-17m-41 29 39-17M27 46l29-13')+path('M52 57l14-5-2 35-7-5-8 11z',pink)
+let tag=box(-37,-25,74,50,ink,11)+box(-40,-29,74,50,'#fff',11)+path('M-17-13l-10 9 10 8m28-17 10 9-10 8M2-18-7 10')
+let atom=[0,60,120].map(d=>group('rotate('+d+')','<ellipse rx="39" ry="13"/>')).join('')+circle(0,0,7,vio)+circle(32,7,5,yellow)
+return svg('<ellipse cx="273" cy="261" rx="125" ry="10" stroke="none" fill="#bfb1ef" opacity=".5"/><path stroke-dasharray="6 9" stroke-width="2" stroke="#a692e7" d="M97 208C-30 188 309 -5 429 65S208 293 139 243"/>'+group('translate(258 44) rotate(-8) scale(1.49)',bot())+group('translate(267 155) rotate(4)',book)+group('translate(159 192) rotate(-18)',box(-13,-14,34,42,'white',15)+path('M-12-1h10m-10 11h10'))+group('translate(373 194) rotate(22)',box(-20,-14,34,42,'white',15)+path('M13-1H3m10 11H3'))+group('translate(110 90) rotate(-14)',tag)+group('translate(418 115) rotate(20)',atom)+spark(63,160,1.2)+spark(156,40,.8,'white')+spark(432,213,1.45)+spark(385,46,.8,'white')+circle(113,230,7,mint)+circle(471,163,4,pink),'0 0 515 286',3)
+}
+function artwork(n){
+let body=''
+if(n===0)body=group('translate(100 36) rotate(-5) scale(.97)',bot())
+if(n===1)body=group('translate(100 64) rotate(-6)',box(-53,-37,116,83,mint,8)+box(-59,-43,116,83,'white',8)+path('M-44-26v51h85 M-36-20Q-4 63 36-26')+circle(-29,-6,6,yellow)+circle(20,1,6,vio)+path('M-4-25V-6l-6-6m6 6 6-6'))
+if(n===2)body=path('M52 86l74-56 25 39-76 41z',yellow)+group('rotate(-12 100 60)',circle(90,55,38,ink)+circle(87,52,38,'white')+circle(87,52,30,'#cfeaff')+path('M68 37q10-12 22-8')+path('M108 81l14-11 33 29q5 8-6 14-5 3-10-1Z',vio)+circle(75,50,5,pink)+circle(89,62,5,pink)+circle(100,40,5,mint))
+if(n===3||n===5){let pts=n===3?[[49,41],[49,88],[100,22],[100,66],[100,108],[151,45],[151,87]]:[[56,39],[102,17],[149,40],[145,90],[100,111],[52,87],[100,62]];body=n===3?path('M49 41L100 22 151 45 100 66 49 41 100 108 151 87 100 66 49 88 100 108M49 88L100 22 151 87M100 108L151 45'):path('M56 39L102 17 149 40 145 90 100 111 52 87Z M56 39L145 90M102 17L100 111M149 40L52 87','#fff');body+=pts.map(([x,y],i)=>circle(x+2,y+3,10,ink)+circle(x,y,10,[yellow,pink,vio,'white',mint,blue,yellow][i])).join('')}
+if(n===4)body=group('rotate(7 110 55)',path('M65 21h79q13 0 13 13v28q0 12-13 12h-5l2 14-21-14H65Z',blue))+group('rotate(-7 90 68)',path('M55 38h62q14 0 14 14v26q0 13-14 13H78l-22 16 3-16h-4q-14 0-14-13V52q0-14 14-14Z','white')+[66,86,106].map(x=>circle(x,65,5,vio)).join(''))
+if(n===6)body=[86,64,42].map((y,i)=>group('translate(100 '+y+')',path('M-56-4v11L0 31 56 7V-4Z',ink)+path('M-56-4 0-28 56-4 0 20Z',[vio,mint,'white'][i]))).join('')+spark(100,34,1.35)
+if(n===7)body=group('rotate(-7 92 62)',box(49,22,85,86,vio,6)+box(42,15,85,86,'white',6)+path('M58 35h50M58 49h30M58 63h26M58 77h28'))+circle(128,71,26,mint)+path('M116 71l9 9 16-19')
+return svg('<ellipse cx="100" cy="116" rx="55" ry="5" stroke="none" fill="#372458" opacity=".09"/>'+body+spark(28,78,.64,'white')+spark(167,30,.86)+circle(161,96,3,'white')+circle(37,32,3,ink))
+}
+
+</script>
+<script>
+// 每个实验提供初始值、控制项、预测问题与纯计算函数。绘图来自当前参数。
+const fixed=(x,n=2)=>Number(x.toFixed(n))
+const pct=x=>Number.isFinite(x)?fixed(x*100,1)+'%':'无定义'
+const bars=(labels,values,c='#8160ed')=>values.map((x,i)=>`<div class="bar"><b>${labels[i]}</b><div><span style="width:${Math.min(100,Math.max(0,x*100))}%;background:${c}"></span></div><strong>${pct(x)}</strong></div>`).join('')
+const softmax=arr=>{const m=Math.max(...arr),ex=arr.map(x=>Math.exp(x-m)),sum=ex.reduce((a,b)=>a+b);return ex.map(e=>e/sum)}
+const result=(visual,summary,why)=>({visual,summary,why})
+function rankText(question,docs){
+ const grams=str=>new Set(Array.from({length:str.length-1},(_,i)=>str.slice(i,i+2)))
+ const a=grams(question)
+ return docs.map((doc,i)=>{const b=grams(doc),hit=[...a].filter(x=>b.has(x));return {doc,id:i+1,hit,score:hit.length/Math.sqrt(a.size*b.size)}}).sort((x,y)=>y.score-x.score)
+}
+const docs=['课程答疑时间为每周三下午三点。','作业提交截止时间为周五十八点前。','课程录像在课后两天内发布。','答疑地点在教学楼二楼。','周五开放实验室，需提前一天预约。','课程作业每人可以提交两次。','实验报告需要包含一张图。','报名截止时间为九月一日。']
+const queries=['课程答疑时间和答疑地点是什么？','作业提交截止时间是什么时候？','课程作业能交几次？','课程现在还有几个名额？','课程教材多少钱？']
+const labs=[
+{
+ prompt:'把提醒阈值从 0.50 提高到 0.75，哪几条提醒会消失？还会漏掉谁？',
+ task:'选一个误报不超过 1 条、同时尽量少漏报的阈值。记录你做出的取舍。',
+ controls:[['提醒阈值',50,0,100,1,100]],
+ run([t]){
+ let tp=0,fp=0,fn=0,tn=0
+ let visual=[90,82,73,64,56,43,32,15].map((s,i)=>{
+ let real=[0,1,3,5].includes(i),send=s>=t
+ let label=send?(real?(tp++,'命中'):(fp++,'误报')):(real?(fn++,'漏报'):(tn++,'正确忽略'))
+ return `<div class="sample ${real===send?'good':'bad'}"><strong>${'ABCDEFGH'[i]} · ${(s/100).toFixed(2)}</strong><small>实际${real?'求助':'无需求'}</small><b>${label}</b></div>`
+ }).join('')
+ return result('<div class="samples">'+visual+'</div>'+bars(['精确率','召回率'],[tp/(tp+fp),tp/(tp+fn)]),'阈值 '+(t/100).toFixed(2)+'　命中 '+tp+' · 误报 '+fp+' · 漏报 '+fn+' · 正确忽略 '+tn,'分数达到阈值就提醒。'+(tp+fp?'共提醒 '+(tp+fp)+' 条，其中 '+tp+' 条真求助。4 条真求助中找到了 '+tp+' 条。':'没有发出提醒，精确率的分母为 0。'))
+ }},
+{
+ prompt:'固定起点 w = 1。学习率 0.10 和 0.45，哪个会更快接近最低点？',
+ task:'比较两种学习率下的损失轨迹。试着找到一步就到达最低点的学习率。',
+ controls:[['学习率 η',10,1,50,1,100],['更新次数',1,0,8,1]],
+ run([rate,steps]){
+ let w=1,arr=[w]
+ for(let i=0;i<steps;i++){w-=rate/100*5*(w-3);arr.push(w)}
+ const loss=w=>2.5*(w-3)**2,span=Math.max(2.5,...arr.map(t=>Math.abs(t-3)*1.1)),x=w=>245+(w-3)/span*210,y=w=>191-160*((w-3)/span)**2
+ const plot=path('M35 191H455M245 191V22')+path('M35 31Q245 351 455 31')+arr.map((a,i)=>(i?'<path stroke="#9374ed" stroke-dasharray="4 3" d="M'+x(arr[i-1])+' '+y(arr[i-1])+'L'+x(a)+' '+y(a)+'"/>':'')+circle(x(a),y(a),i===steps?7:4,i===steps?yellow:vio)).join('')+'<g stroke="none" fill="#332854" font-size="14"><text x="254" y="23">损失 L</text><text x="215" y="215">w = 3</text><text x="430" y="215">w →</text></g>'
+ return result('<div class="plot">'+svg(plot,'0 0 490 225',1.6)+'</div><div class="math">'+arr.map(x=>fixed(x,4)).join(' → ')+'</div>','w = '+fixed(w,5)+'　损失 = '+fixed(loss(w),6),'黄色为当前点。L = 2.5(w − 3)²，每一步将误差乘以 '+fixed(1-rate/100*5)+'。'+(rate===20?'一次更新即可到达最低点。':rate>=40?'误差绝对值没有缩小。':'误差的绝对值逐步缩小。'))
+ }},
+{
+ prompt:'K = 1 会记住每个训练点。把 K 提高到 5，新的样本会更容易分对吗？',
+ task:'实心点用于训练，空心点用于验证，颜色为真实类别。找出验证集准确率较高的 K，观察两个孤立点附近的变化。',
+ controls:[['邻居数 K',1,1,15,2]],
+ run([k]){
+ const train=[[2,2,0],[3,5,0],[4,8,0],[5,3,0],[6,6,0],[7,1,0],[8,8,0],[4,4,1],[12,2,1],[13,6,1],[15,3,1],[16,8,1],[17,4,1],[18,7,1],[19,2,1],[16,4,0]]
+ const valid=[[4,4.5,0],[3.8,3.8,0],[6,2,0],[8,6,0],[16,4.5,1],[15.7,4,1],[12,4,1],[17,6,1]]
+ const predict=([x,y])=>train.map(([a,b,c])=>[(a-x)**2+(b-y)**2,c]).sort((a,b)=>a[0]-b[0]).slice(0,k).filter(e=>e[1]).length>k/2?1:0
+ let field=''
+ for(let x=0;x<40;x++)for(let y=0;y<20;y++)field+=box(x*12,y*12,12.4,12.4,predict([x/2+.25,y/2+.25])?'#ffe3cb':'#e1dbfc',0)
+ const dots=(arr,hollow)=>arr.map(([x,y,c])=>'<circle cx="'+x*24+'" cy="'+y*24+'" r="'+(hollow?5:7)+'" fill="'+(hollow?'white':c?'#f79342':vio)+'" stroke="'+(c?'#b54b0e':'#4b31b5')+'" stroke-width="2.7"/>').join('')
+ const acc=a=>a.filter(pt=>predict(pt)===pt[2]).length/a.length
+ return result('<div class="plot">'+svg('<g stroke="none">'+field+'</g>'+dots(train,false)+dots(valid,true),'0 0 480 240')+'</div>','K = '+k+'　训练 '+pct(acc(train))+' · 验证 '+pct(acc(valid)),'底色是模型预测的区域。紫色与橙色表示两类。训练评分包含样本自身，验证点不参与投票。距离相同按数据顺序取邻居。')
+ }},
+{
+ prompt:'两个开关同时开启时，隐藏层怎样把输出从 2 降到 0？',
+ task:'观察学习系数 a 的变化。切换激活函数，再检查全部四种输入能否同时正确。',
+ controls:[['激活方式',0,['ReLU','无激活']],['训练步数',3,0,10,1],['观察输入',3,['00','01','10','11']]],
+ run([linear,steps,input]){
+ const f=z=>linear?z:Math.max(0,z)
+ let a=-1
+ for(let i=0;i<steps;i++)a-=.25*2*(2+a)
+ let correct=0
+ const rows=['00','01','10','11'].map((s,i)=>{let sum=+s[0]+ +s[1],h1=f(sum),h2=f(sum-1),out=h1+a*h2,ok=Number(out>=.5)===Number(sum===1);if(ok)correct++
+ return '<tr class="'+(input===i?'select':'')+'"><td>'+s+'</td><td>'+h1+'</td><td>'+h2+'</td><td>'+fixed(out,4)+'</td><td>'+(ok?'正确':'错误')+'</td></tr>'}).join('')
+ return result('<div class="math">s = x₁ + x₂　→　h₁ = f(s)，h₂ = f(s − 1)　→　y = h₁ + a × h₂</div><table><tr><th>输入</th><th>h₁</th><th>h₂</th><th>输出</th><th>分类</th></tr>'+rows+'</table>','系数 a = '+fixed(a,5)+'　正确 '+correct+' / 4','仅用样本 11 的平方损失更新 a，步长 0.25。输出 ≥ 0.5 判为 1。'+(linear?'去掉激活后，00 的第二个隐藏值变成 −1。':'ReLU 让负值变为 0。'))
+ }},
+{
+ prompt:'“学习”后最常出现“数学”。把温度调高，它被抽中的比例会怎样变化？',
+ task:'保持随机种子相同，比较 T = 0.5 和 T = 2 的分布。留意理论值与有限次抽样的差别。',
+ controls:[['温度 T',10,1,25,1,10],['随机种子',42,1,99,1],['抽样次数',2,['10','50','100','500']]],
+ run([temp,seed,which]){
+ const count=[10,50,100,500][which],words=['数学','编程','英语'],probs=softmax([6,3,1].map(c=>Math.log(c)/(temp/10)))
+ let state=seed,ns=[0,0,0],out=[]
+ for(let i=0;i<count;i++){state=(Math.imul(1664525,state)+1013904223)>>>0;let u=state/4294967296;let id=u<probs[0]?0:u<probs[0]+probs[1]?1:2;ns[id]++;if(i<10)out.push(words[id])}
+ return result('<h4>理论概率 · 相邻词计数 6 / 3 / 1</h4>'+bars(words,probs)+'<h4>抽样频率</h4>'+bars(words,ns.map(n=>n/count),'#2ba88e')+'<div class="math">'+out.join(' · ')+'</div>','T = '+temp/10+'　'+count+' 次中“数学”出现 '+ns[0]+' 次','每次从同一个前缀“学习”独立抽取一个后继词。下方列出前十次结果。这里只使用相邻词统计。')
+ }},
+{
+ prompt:'在第二个位置读“学”时，能看到第三个位置的“AI”吗？',
+ task:'选中“学”，开关因果掩码，比较未来位置的权重与最终输出。',
+ controls:[['查询位置',1,['我','学','AI']],['因果掩码',1,['关闭','开启']]],
+ run([q,mask]){
+ const vec=[[1,0],[0,1],[1,2]],values=[2,4,8],names=['我','学','AI']
+ const scores=vec.map(([x,y],j)=>mask&&j>q?-Infinity:(x*vec[q][0]+y*vec[q][1])/Math.sqrt(2))
+ const p=softmax(scores)
+ return result('<div class="math">Q = ['+vec[q]+']　　K = [1,0]、[0,1]、[1,2]<br>点积 ÷ √2 后应用掩码　→　'+scores.map(x=>isFinite(x)?fixed(x,3):'−∞').join('　')+'</div><h4>Softmax 后的权重</h4>'+bars(names,p)+'<div class="math">'+p.map((a,i)=>fixed(a,3)+' × '+values[i]).join(' + ')+'</div>','“'+names[q]+'” 的加权输出 ≈ '+fixed(p.reduce((s,x,i)=>s+x*values[i],0),4),'这里 Q 与 K 共用三组教学向量，V 简化为标量 2、4、8。'+(mask?'未来位置被排除，剩下的权重之和仍为 1。':'允许访问所有位置，观察未来信息如何改变结果。'))
+ }},
+{
+ prompt:'同一份材料，只要求“给出编号”就能保证回答正确吗？',
+ task:'先对照资料评判回答，再展开分析。切换不同提示，比较时间边界和引用。',
+ controls:[['提示方式',0,['直接提问','要求引用','限定证据']],['问题',0,['提交时间','是否可补交']]],
+ run([mode,id]){
+ const asks=['周五晚上七点还能提交吗？','错过截止时间能补交吗？'],instructions=['直接回答。','给出依据编号。','只用材料，保留时间边界并标注来源。材料未说明时写未知。']
+ const answers=[['周五当天可以提交。','可以，周五全天都能交。[R1]','不能。周五 18 点前须提交，19 点已经超时。[R1]'],['可以找老师补交。','可以再交一次。[R2]','未知。材料没有说明逾期补交政策。']]
+ const why=[['没有核对 18 点的时间条件。','编号存在，但原文没有说全天可交。','时间和结论一致，保留了“前”这一边界。'],['材料没有提供老师可以补收的依据。','提交次数不能证明逾期可以补交。','明确指出了证据缺口。']]
+ return result('<div class="math">R1　提交截止时间为周五 18 点前。<br>R2　每人最多提交两次。</div><h4>提示</h4>'+asks[id]+instructions[mode]+'<h4>预写的教学回答</h4><blockquote>'+answers[id][mode]+'</blockquote><details><summary>核对事实与证据</summary>'+why[id][mode]+'</details>',asks[id]+' · '+['直接提问','要求引用','限定证据'][mode],'这是固定案例对照，没有调用在线模型。它用来练习审核回答，不能据此估计不同提示的实际成功率。')
+ }},
+{
+ prompt:'只保留一个检索片段，能同时找到答疑的时间和地点吗？',
+ task:'先比较 Top-1 和 Top-3，再改问余位。检索到的文字能否支持最终结论？',
+ controls:[['问题',0,queries],['Top-K',1,1,8,1]],
+ run([id,k]){
+ const matches=rankText(queries[id],docs).slice(0,k).filter(x=>x.score>0)
+ const gold=[[1,4],[2],[6],[],[]][id],missing=gold.filter(n=>!matches.some(e=>e.id===n))
+ const answer=id===3?'需要查询实时余位，当前无工具连接。':id===4?'教材价格未知，手册中没有依据。':missing.length?'证据不足，缺少 R'+missing.join('、R')+'。':['每周三下午三点 [R1]，教学楼二楼 [R4]。','周五十八点前 [R2]。','每人可以提交两次 [R6]。'][id]
+ return result(matches.map(e=>'<div class="match"><b>R'+e.id+' · '+fixed(e.score,3)+'</b> '+e.doc+'<small>双字重合　'+e.hit.join(' / ')+'</small></div>').join('')+'<details><summary>查阅全部 8 条虚构资料</summary>'+docs.map((d,j)=>'<p>R'+(j+1)+'　'+d+'</p>').join('')+'</details>','示例回答　'+answer,'现场计算双字集合的余弦相似度，只保留正分候选。回答由预设证据规则选择。相似不等于有依据。')
+ }}
+]
+
+</script>
+<script>
+const examples = [
+  "# 单元 01 · 调整 threshold，观察精确率和召回率\ndef classify(threshold):\n    scores = [90, 82, 73, 64, 56, 43, 32, 15]\n    truth = [1, 1, 0, 1, 0, 1, 0, 0]\n    alerts = [s >= threshold for s in scores]\n    hits = sum(on and y for on, y in zip(alerts, truth))\n    precision = hits / sum(alerts) if any(alerts) else None\n    recall = hits / sum(truth)\n    return precision, recall\n\n\nprint(\"01 精确率和召回率\", classify(50), classify(75))\nassert classify(75) == (1.0, 0.5)",
+  "# 单元 02 · 把学习率改成 0.45，比较损失\ndef descent(rate, steps):\n    w = 1.0\n    for _ in range(steps):\n        gradient = 5 * (w - 3)\n        w -= rate * gradient\n    return w, 2.5 * (w - 3) ** 2\n\n\nprint(\"02 权重和损失\", descent(0.1, 3))\nassert descent(0.2, 1) == (3.0, 0.0)",
+  "# 单元 03 · 用一维小数据观察孤立噪声\ndef predict(x, k):\n    # 每项分别是位置和标签\n    points = [(1, 0), (2, 0), (3, 1), (4, 0), (7, 1)]\n    ordered = sorted(points, key=lambda item: abs(item[0] - x))\n    votes = sum(label for _, label in ordered[:k])\n    return int(votes > k / 2)\n\n\nprint(\"03 近邻投票\", predict(3.1, 1), predict(3.1, 3))\nassert predict(3.1, 3) == 0",
+  "# 单元 04 · 改变系数 a，查看四个输出\ndef xor(x1, x2, a):\n    s = x1 + x2\n    h1, h2 = max(0, s), max(0, s - 1)\n    return h1 + a * h2\n\n\nvalues = [xor(i, j, -2) for i in (0, 1) for j in (0, 1)]\nprint(\"04 异或\", values)\nassert values == [0, 1, 1, 0]",
+  "# 单元 05 · 对数计数经过温度缩放后再归一化\ndef distribution(temperature):\n    # exp(log(c) / T) 等于 c 的 1/T 次方\n    weights = [c ** (1 / temperature) for c in [6, 3, 1]]\n    return [w / sum(weights) for w in weights]\n\n\nprint(\"05 下一个词的概率\", distribution(0.5))\nassert distribution(1) == [0.6, 0.3, 0.1]",
+  "# 单元 06 · 单头注意力，试着开关因果掩码\nimport math\n\n\ndef attend(index, causal=True):\n    keys = [(1, 0), (0, 1), (1, 2)]\n    q = keys[index]\n    weights = []\n    for j, k in enumerate(keys):\n        dot = q[0] * k[0] + q[1] * k[1]\n        blocked = causal and j > index\n        weights.append(0 if blocked else math.exp(dot / math.sqrt(2)))\n    probs = [w / sum(weights) for w in weights]\n    output = sum(p * v for p, v in zip(probs, [2, 4, 8]))\n    return probs, output\n\n\nprint(\"06 注意力权重和输出\", attend(1))\nassert attend(1)[0][2] == 0",
+  "# 单元 07 · 比较模型给目标词的不同概率\nfrom math import log\n\n\ndef token_loss(p):\n    return -log(p)\n\n\nprint(\"07 目标词损失\", token_loss(0.1), token_loss(0.5))\nassert token_loss(0.5) < token_loss(0.1)",
+  "# 单元 08 · 尝试把“答疑地点”改为“在哪里提问”\ndef grams(text):\n    return {text[i:i+2] for i in range(len(text) - 1)}\n\n\ndef similarity(query, document):\n    a, b = grams(query), grams(document)\n    if not a or not b:\n        return 0\n    return len(a & b) / (len(a) * len(b)) ** 0.5\n\n\ndocs = [\"答疑地点在教学楼二楼。\", \"课程作业每人可以提交两次。\"]\nprint(\"08 双字检索\", [similarity(\"答疑地点\", d) for d in docs])\nassert similarity(\"答疑地点\", docs[0]) > 0"
+]
+const deepExamples = [
+  "# 专题 01 · 点积与方向\nfrom math import hypot\n\n\ndef cos(a, b):\n    scale = hypot(*a) * hypot(*b)\n    return sum(x*y for x, y in zip(a, b)) / scale if scale else None\n\n\nprint(cos([2, 1], [1, 3]))\nassert cos([2, 1], [-1, 2]) == 0\nassert cos([2, 1], [0, 0]) is None",
+  "# 专题 02 · 按列配对\ndef project(row, matrix):\n    # zip(*matrix) 把行换成列\n    return [sum(x*w for x, w in zip(row, col))\n            for col in zip(*matrix)]\n\n\nW = [[1, 0], [1, 1]]\nprint(project([1, 1], W))\nassert project([2, 3], W) == [5, 3]",
+  "# 专题 03 · 用数值方法检查梯度\ndef loss(w):\n    return (2*w - 6)**2\n\n\nw, h = 1, 0.00001\napprox = (loss(w + h) - loss(w - h)) / (2*h)\ngradient = 4*(2*w - 6)\nprint(approx, gradient)\nassert abs(gradient - approx) < 0.000001",
+  "# 专题 04 · 稳定的 Softmax\nfrom math import exp, log\n\n\ndef softmax(scores):\n    m = max(scores)\n    weights = [exp(x - m) for x in scores]\n    return [w / sum(weights) for w in weights]\n\n\np = softmax([2, 1, 0])\nprint(p, -log(p[1]))\nassert p == softmax([1002, 1001, 1000])",
+  "# 专题 05 · 独立的投影矩阵\nX = [[1, 0], [0, 1], [1, 1]]\n\n\ndef apply_matrix(w):\n    return [[sum(a*b for a, b in zip(row, col))\n             for col in zip(*w)] for row in X]\n\n\nK = apply_matrix([[1, 0], [1, 1]])\nV = apply_matrix([[2, 0], [0, 4]])\nprint(K, V)\nassert K[2] == [2, 1]\nassert V[0] == [2, 0]",
+  "# 专题 06 · 逐行归一化\nfrom math import exp, sqrt\n\n\ndef weights(i, masked=True):\n    q = [[1, 0], [0, 1], [1, 1]][i]\n    keys = [[1, 0], [1, 1], [2, 1]]\n    scores = [sum(a*b for a, b in zip(q, k))/sqrt(2) for k in keys]\n    vals = [0 if masked and j > i else exp(s)\n            for j, s in enumerate(scores)]\n    return [x/sum(vals) for x in vals]\n\n\nfor i in range(3):\n    print(weights(i))\n    assert abs(sum(weights(i))-1) < 1e-9\nassert weights(1)[2] == 0 < weights(1, False)[2]",
+  "# 专题 07 · 只修改值向量\nfrom math import exp, sqrt\n\n\ndef aggregate(first):\n    p = 1 / (1 + exp(1/sqrt(2)))\n    # 第二行只有前两个位置可见\n    return [p*first, (1-p)*4]\n\n\nprint(aggregate(2))\nassert aggregate(2)[1] == aggregate(8)[1]\nassert aggregate(2)[0] != aggregate(8)[0]",
+  "# 专题 08 · 从最后一行到词表\nfrom math import exp, sqrt\n\n\ndef normalize(row):\n    values = [exp(x - max(row)) for x in row]\n    return [x/sum(values) for x in values]\n\n\np, q, r = normalize([x/sqrt(2) for x in (1, 2, 3)])\na, b = 1+2*(p+r), 1+4*(q+r)\nprobs = normalize([a, 0.6*b, 0.5*a+0.2*b])\n\n\ndef sample(u):\n    total = 0\n    for name, prob in zip([\"基础\", \"原理\", \"应用\"], probs):\n        total += prob\n        if u < total:\n            return name\n\n\nprint(probs, sample(0.35))\nassert sample(0) == \"基础\"\nassert sample(probs[0]) == \"原理\""
+]
+
+</script>
+<script>
+// 每节入门课的延伸情境、常见误判与开放题。最后一列为关联专题，从零编号。
+const transfer=[
+ ['怎样把一句模糊需求变成可学习的任务？','假设要替助教找出需要当天回复的帖子。“重要”很难标注，可以先约定标准，例如程序阻塞且作者明确提出问题。让两位同学分别给同一批帖子打标签。两人意见不一致时，先澄清规则，再考虑换模型。','模型只能从数据里学到你给出的目标。用回复次数衡量是否值得帮助，可能偏向本来就很热门的帖子。','把“给帖子分类”改为“草拟一条回复”，输入、输出和评分方式分别要怎样改？','输入可以增加课程材料，输出变成一段文本。还要核查事实、有没有解决问题、是否给出适合初学者的说明。单个分类准确率无法覆盖这些要求。',3],
+ ['分数为 0.8，真的有八成把握吗？','把历史预测按分数分组。在接近 0.8 的一组中有 100 条帖子，其中只有 55 条真求助。这是一个校准信号。先检查样本量和数据分布，再考虑在独立数据上重新校准。','排序好和概率准是两件事。把全部分数平方，在非负区间内排序不变，却会改变概率含义。','原阈值 0.6，若把分数都平方，怎样保持原来的提醒集合？','同时把阈值改成 0.36。前提是原分数都在 0 到 1 之间，且两次都按大于等于判定。',3],
+ ['准确率很高，为什么系统仍然不好用？','100 条新帖子中只有 4 条真求助。一个从不提醒的系统正确忽略了 96 条，准确率有 96%，但召回率为 0。先把正类定义清楚，再决定要保护哪一类错误。','准确率的分母是所有样本，精确率的分母只是发出提醒的样本。两者不能互换。','若漏报成本为 5，误报为 1。方案甲误报 6 条、漏报 1 条，乙误报 1 条、漏报 3 条，选谁？','甲的成本为 6 + 5 = 11，乙为 1 + 15 = 16。这个选择依赖题目给定的成本，换一个任务要重新评估。',0],
+ ['怎样一次计算全班的预测值？','把每篇文章的字数和图片数放成一行。两篇文章的特征矩阵为 [[2,3],[1,4]]，权重列为 [4,0.5]，偏置为 1。每行与权重做点积，再加同一个偏置，结果分别为 10.5 和 7。','矩阵乘法要求相接的维度匹配。两条样本、三个特征要用 2×3 乘 3×1，输出有两行。','字数从千字改为百字，原来的权重 4 怎样改？','输入扩大为十倍，对应的单位耗时要除以十，改为 0.4。图片权重和偏置保持原样。',1],
+ ['大误差为何会主导训练？','比较两组误差 A = [0,4] 和 B = [2,2]。平均绝对误差都是 2，但均方误差分别为 8 和 4。平方会对偏离很远的样本施加更大的代价。','看到异常值不能直接删掉。它可能是录入错误，也可能正是最需要模型处理的少见情况。','如果把时间从分钟换成秒，原 MSE 为 4，新的 MSE 是多少？','误差扩大 60 倍，平方后扩大 3600 倍，所以变为 14400 秒²。开方后才回到与目标相同的单位。',2],
+ ['怎样判断学习率是否过大？','对 L = 2.5(w − 3)²，更新后与最优点的差等于 (1 − 5η)(w − 3)。括号的绝对值小于 1，距离才逐步变短。这个条件来自当前二次函数。','跨过最低点不必然代表训练失败。只要两侧振荡幅度越来越小，权重仍然可以收敛。','η = 0.3 与 0.4 哪个会收敛？','前者的误差因子为 −0.5，幅度减半。后者为 −1，除非正好在最低点，否则会等幅振荡。',2],
+ ['为什么要先处理特征量纲？','两帖的文本长度差 100 字，疑问词比例差 0.2。直接算欧氏距离，平方项分别为 10000 和 0.04。长度几乎决定了谁是邻居。先用训练集估计各列的均值和标准差，再缩放验证数据。','标准化不能自动证明两个特征都重要。可以去掉其中一列，再比较验证表现。','训练集某一列的值全相同，还能直接除以标准差吗？','这列标准差为零，可以删除常量特征，或单独约定缩放值。对新数据使用同一处理规则。',0],
+ ['预测未来时怎样划分数据？','用历史帖子预测下一周的求助量。随机打乱会让某些训练样本来自验证周之后。可以用前六周训练、第七周验证、第八周测试，按时间模拟真实上线。','即使样本按时间切开，若使用整学期才统计出来的用户发帖总数，依然把未来信息带入了过去。','想多做几次评估，怎样安排验证窗口？','把时间边界逐周向后移。每次只用边界以前的资料训练，用紧随其后的时间段验证，最后一段保留到方案确定。',2],
+ ['怎样用学习曲线定位问题？','记录不同训练规模下的训练和验证误差。若训练误差一直很低、验证误差随数据增加而下降，可以尝试补数据。若二者都高且接近，优先检查表示能力、训练是否到位与输入信息。','只比较一个随机划分容易被样本偶然性误导。记录多次划分的差异，或在合适的任务上使用交叉验证。','训练和验证表现都好，上线后很差，先查什么？','检查线上输入的单位与缺失值、训练时的数据泄漏、上线后的样本分布，再用新收集的数据复测。',3],
+ ['一个折点怎样变成一个小山峰？','令 s 为两个输入之和。s 在 0 到 1 之间时，第二个 ReLU 为零，输出沿斜率 1 上升。s 超过 1 时，输出变成 s − 2(s − 1) = 2 − s，于是掉头下降。','单个非线性单元未必够用。这个例子靠两个分段函数相减，构造中间高、两头低的形状。','把输入换成 0.6 和 0.9，按同样的函数输出多少？','s = 1.5，输出 1.5 − 2 × 0.5 = 0.5。连续输入展示函数形状，原异或任务仍然只对二值输入定义。',2],
+ ['一批样本如何一起前向传播？','四组二元输入排成 4×2 的 X，两个神经元的权重列都是 [1,1]。矩阵乘法得到两列相同的 s，再给第二列加偏置 −1，最后逐元素做 ReLU。','偏置要加在激活之前。对 s = 0，ReLU(s − 1) 等于 0，而 ReLU(s) − 1 等于 −1。','若隐藏层有 6 个神经元，输入还是两个特征，权重和输出的形状是什么？','按样本为行的约定，权重是 2×6，偏置长度为 6。同一批 4 个样本的隐藏输出是 4×6。',1],
+ ['为什么不同路径的梯度要相加？','令 z = w × w。把两个 w 暂时看作不同输入 a、b，乘积对 a 的导数是 b，对 b 的导数是 a。因为 a 和 b 都来自 w，总贡献相加得到 2w。','计算所有梯度时应使用同一次前向传播的值。在反传中途修改权重，会让后续计算混入新的参数。','若 L = (w² − 1)² 且 w = 2，梯度是多少？','外层对 w² 的导数为 2 × (4 − 1) = 6，内层导数为 4，乘起来得到 24。',2],
+ ['为什么要拆成子词？','若词表只收完整单词，罕见新词可能无法表示。若只收字符，同一段文本又会变长。子词方法尝试把常见片段组合为较大的单位，罕见组合仍用细粒度单位表示。','分词器的编号不能随意替换。嵌入矩阵的每一行对应训练时固定的编号，同一个整数换了词表可能代表别的片段。','把一段话从 8 个 Token 切成 12 个，完整注意力分数矩阵增加多少个元素？','一个头的方阵从 8×8 变成 12×12，增加 144 − 64 = 80 个元素。这里只数完整分数矩阵。',4],
+ ['“只看上一个词”会丢掉什么？','比较“我把书放在”和“我把杯子放在”。只看末尾的“在”，两句得到相同的后继词分布。较长上下文能提供物体、地点等线索，但简单枚举所有长前缀又会导致计数稀疏。','训练时看到过某段文字，不意味着每次都要原样续写。按概率采样时，较小概率的候选也可能被选中。','原语料有 6 次数学、3 次编程、1 次英语，再补 2 次英语，数学概率变成多少？','新总数为 12，数学仍为 6 次，条件概率为 0.5。',7],
+ ['实现 Softmax 时为什么要先减最大值？','若分数是 [1000,1001]，直接求指数可能溢出。对每个分数减去 1001，得到 [−1,0]。分子分母同时除以同一个正数，结果不变。','温度为零时不能直接做除法。若要每次选最高分，可单独走贪心选择，并规定并列时如何处理。','只有两个候选且分数相同，提高温度会发生什么？','任意正温度下它们的权重仍相同，各占一半。',3],
+ ['嵌入层查表和矩阵乘法有什么联系？','词表只有三个词时，第二个词可写成 [0,1,0]。这个行向量乘 3×2 的嵌入表时，第一行和第三行都被乘以 0，只剩第二行。实际实现通常直接按编号取行。','同一个词的初始嵌入可以相同，经过位置与上下文处理后，各位置的表示一般不再相同。','词表有 1000 个编号，每个向量长 32，单独的嵌入表包含多少个数？','1000 × 32 = 32000。这里只统计查找表，不包括其他网络层。',4],
+ ['怎样核对一行注意力？','先核对形状，再核对数值。查询向量长 2，三个键排成 3×2，转置后为 2×3，因此一行查询会得到三个分数。屏蔽未来，再按该行做归一化。若 V 有两列，最后得到两个输出分量。','把分数矩阵按列做 Softmax，列和也会等于 1，却不再表示每个查询如何分配自己的权重。','若第一行只有第一个位置可见，它的输出是否依赖第一个键的分数大小？','只要这个分数有限，唯一可见项的权重恒为 1，输出等于第一个值向量。',5],
+ ['多头拼接之后有多宽？','序列长 3，两个头各自输出 3×2。沿特征维拼接得到 3×4，再乘 4×4 输出投影，才能和宽度为 4 的残差输入直接相加。','多个头分别计算自己的权重。把两张注意力图直接平均并不能重建拼接再投影的输出。','若拼接后宽度为 6，残差输入宽度为 4，输出投影要多大？','按行向量右乘的约定，输出投影为 6×4。投影后才能逐元素相加。',6],
+ ['怎样比较两段长度不同的文本？','用总损失比较一段两词和一段十词的回答会受长度影响。先在同一分词规则下，对参与训练的目标位置取平均。补齐长度的填充位置通常不应算进分母。','不同分词器的每 Token 损失不宜直接横比。它们可能把同一句话分成不同数量的预测任务。','目标概率为 0.5 和 0.25，两个位置的平均负对数损失是多少？','使用自然对数，(0.693 + 1.386) ÷ 2 ≈ 1.040。',3],
+ ['怎样判断回答更好是因为训练还是提示？','用同一组保留问题，固定提示、上下文、采样设置和评分表，对比两个模型版本。再固定模型，只改提示。每组实验分别记下格式、事实与引用错误。','用微调时见过的示范作测试会高估泛化能力。相同问题稍作改写也可能过于接近训练样本。','两个版本的平均分相同，还要看什么？','逐题核对错误类型，尤其查看重要限制是否遗漏、无证据时能否说明未知，以及多次运行的波动。',7],
+ ['上下文预算怎样分配？','假设一次请求允许输入与输出合计 2000 个 Token。固定指令占 200，问题占 100，保留输出 400，则历史和检索资料共可用 1300。先留必要规则与高相关证据，再考虑历史摘要。','机械删除最早的一段历史，可能删掉用户最初的限制。先把仍然有效的条件单独保留。','若历史摘要已占 500，还能放多少资料？','最多 800 个 Token，真实接入还应为消息包装和工具描述预留空间。',7],
+ ['如何对照两个候选片段？','查询为“作业截止”，相邻双字是作业、业截、截止。片段“作业提交截止”含五个双字，其中两个重合，二值向量余弦为 2/√15 ≈ 0.516。','两个片段共享关键词不代表回答相同。“可以延期”和“不可以延期”文字很接近，仍需核对否定词。','把查询换成同义表达后检索分数为零，能说资料里一定没有答案吗？','不能。先尝试保留原查询并增加同义改写，再用标注过的证据检查召回变化。',0],
+ ['复合问题需要几条证据？','“答疑在何时何地”有两个独立事实。如果前 3 条候选只找到时间，按至少命中一条计算会显示成功，但仍无法完整作答。应分别记录时间、地点两个证据是否找齐。','引用了资料编号只说明存在引用。核对时要把回答拆成可验证的主张，逐个找到支持它的原句。','两道问题分别需要 2 条和 1 条证据，各找到 1 条。完整命中的题目占比是多少？','只有第二道完全命中，因此是 1/2。按证据条数看则是 2/3，这两种统计回答不同问题。',0],
+ ['工具返回值需要保留哪些信息？','假设余位接口返回状态、数量、查询时间。状态为成功且数量为 0 才能判断当时没有余位。若状态为超时，应保留失败原因，并显示可以确认的文档事实。','昨天的成功结果只能说明昨天的状态。展示缓存时要附上时间，避免读者误以为是刚刚查询。','同学只问“我能报名吗”，系统还缺哪些信息？','需要明确课程、报名期限、资格和当前名额。先澄清对象，再分开核对规则与实时信息。',7]
+]
+
+</script>
+<script>
+// 先修课用 [单元下标, 节下标] 表示。数值题使用独立于实验当前值的固定题面。
+const deepTopics=[
+{
+ title:'用点积读懂两个向量',short:'向量与点积',tags:'向量 余弦 内积 cosine',base:[1,0],
+ aim:'拆开“相似”这个词，判断改变向量长度和方向分别会怎样影响打分。',
+ intro:'两篇内容相近的文章，一篇把每个词重复了三次。如果用词频当特征，第二篇的向量更长。检索系统应该给它三倍的分数吗？先决定你希望比较方向、强度，还是两者一起。',
+ steps:[
+ ['把两条线索排成向量','设 a = [2, 1]，b = [1, 3]。第一维表示编程相关词的计数，第二维表示数学相关词的计数。点积把对应维的贡献相加。两个方向都有较大的分量时，结果往往更大。','a · b = 2 × 1 + 1 × 3 = 5'],
+ ['分离长度和方向','长度来自勾股定理。用点积除以两个长度之积，得到夹角余弦。对于非零向量，余弦介于 −1 和 1 之间。若两者垂直，点积为零；若任一向量为零，夹角没有定义。','‖a‖ = √5　　‖b‖ = √10\ncos θ = 5 / √50 ≈ 0.707'],
+ ['区分检索和注意力','检索时可以先把每个向量除以自己的长度，这样点积就等于余弦。后面的注意力实验保留长度信息，除数来自每个键的维度。两个运算都带除法，目的却不同。','cos(a, 2b) = cos(a, b)　　a · (2b) = 10']
+ ],
+ try:'紫色箭头 a 固定。把绿色 b 设为 (2, 1)，再改成 (4, 2)。最后试试 (0, 0)，观察哪个量失去定义。',
+ trap:'得分 0.9 不等于答案有九成概率正确。它只描述选定表示下的方向关系。',
+ tasks:[['a = [2, 1]，b = [−1, 4]，点积是多少？',2,'对应位置相乘再加，−2 + 4 = 2。'],['[3, 4] 与 [6, 8] 的余弦是多少？',1,'第二个向量是第一个的正倍数，方向相同。']],
+ code:'把第二个向量换成 [−1, 2]。保留长度计算，验证结果是否垂直。'
+},
+{
+ title:'矩阵乘法为什么按行乘列？',short:'矩阵与投影',tags:'矩阵 形状 线性投影 matmul',base:[1,0],
+ aim:'不用背口诀就能推出输出形状，并能追踪结果里任意一个数的来历。',
+ intro:'有三条输入，每条用两个数字描述。我们希望同时算出两种评分。可以写六次点积，也可以把三条输入排成矩阵 X，把两套评分权重放进矩阵 W 的两列。',
+ steps:[
+ ['先读形状，再算数字','X 的第 i 行保存第 i 个样本，W 的第 j 列是第 j 套权重。每次计算都要把两个特征与两个权重一一配对。相接的维度必须等于同一个数。','X₍₃×₂₎ × W₍₂×₂₎ → Y₍₃×₂₎\nYᵢⱼ = Xᵢ₁ W₁ⱼ + Xᵢ₂ W₂ⱼ'],
+ ['用基向量检查实现','第一行输入是 [1,0]，乘完恰好选出 W 的第一行。第二行输入是 [0,1]，选出 W 的第二行。第三行把两者相加。用这三个测试就能找出许多行列写反的错误。','[1, 1] × [[1, 0], [1, 1]] = [2, 1]'],
+ ['为什么注意力还要转置？','若 Q 和 K 各有三行，每行两个特征，目标是比较每一对位置。把 K 的每一行变成一列，让每次乘法得到一个查询和一个键的点积。结果中每行对应一次查询，每列对应一个候选位置。','Q₍₃×₂₎ × Kᵀ₍₂×₃₎ → S₍₃×₃₎']
+ ],
+ try:'点选输出矩阵的任一格。对照左边高亮行和中间高亮列，修改 W 的左下角，看哪些输出会跟着变。',
+ trap:'即使两个矩阵都是方阵，交换乘法顺序仍可能得到不同结果。每个维度都要能说出含义。',
+ tasks:[['输入矩阵 7×4，权重 4×3。输出一共含多少个数？',21,'留下 7 行和 3 列，共 21 个。'],['[2,3] 与权重列 [4,−1] 相乘得到多少？',5,'第一项贡献 8，第二项贡献 −3。']],
+ code:'把投影函数的输入改成 [2,3]，检查它是否等于 W 第一行的两倍加上第二行的三倍。'
+},
+{
+ title:'从一条误差曲线推到反向传播',short:'求导与梯度',tags:'梯度 反向传播 导数 链式法则 gradient',base:[1,2],
+ aim:'沿计算图往回算出梯度，用一次反例解释为什么步长过大反而更差。',
+ intro:'用两千字的文章预测阅读时长。每千字耗时为 w，实际阅读用了 6 分钟。模型目前取 w = 1，预测只有 2 分钟。我们不只想知道错了多少，还需要知道改动 w 会怎样影响损失。',
+ steps:[
+ ['把复合函数拆成三个小操作','先乘以 2 得到预测，再减去 6 得到误差，最后平方。保留每个中间值，求导时会用到它们。这里用单个样本，和入门课两个样本的平均损失不同。','ŷ = 2w = 2　→　e = ŷ − 6 = −4　→　L = e² = 16'],
+ ['沿相反顺序乘局部导数','若误差增加一个很小的 h，平方损失的改变量是 2eh + h²。除以 h 再让 h 接近 0，得到 2e。误差对预测的导数是 1，预测对 w 的导数是 2。把三者相乘就能把影响传回 w。','dL/dw = (2e) × 1 × 2 = −16'],
+ ['检查更新后的损失','负梯度方向给出局部的下降方向，不能保证任意距离都下降。若把学习率从 0.1 改为 0.3，w 跳到 5.8，误差变成 5.6，损失升到 31.36。','w′ = 1 − 0.1 × (−16) = 2.6\nL(w′) = (5.2 − 6)² = 0.64']
+ ],
+ try:'先看黄色起点与紫色更新点。保持起点为 1，把学习率从 0.1 调到 0.125，再调到 0.3。找到一步到达谷底的情况。',
+ trap:'梯度是相对损失的变化率，参数更新还要乘学习率并取反。梯度为负时，参数应该往大的方向调整。',
+ tasks:[['同一模型中，w = 2，dL/dw 是多少？',-8,'误差 4 − 6 = −2，梯度 2 × (−2) × 2 = −8。'],['w = 2，学习率 0.125，更新一次后 w 是多少？',3,'2 − 0.125 × (−8) = 3。']],
+ code:'用很小的正负扰动分别求损失，看中心差分能否逼近手算导数。'
+},
+{
+ title:'从原始分数到概率和训练损失',short:'概率与损失',tags:'Softmax 交叉熵 对数 概率 logits',base:[4,2],
+ aim:'把一组任意实数变成概率，解释提高错误候选的分数为什么会增大损失。',
+ intro:'模型给三个词打出 [2, 1, 0] 三个分数。原始分数可以为负，和也未必为 1。我们想保留它们的高低顺序，得到可用于抽样的概率。',
+ steps:[
+ ['先变成正数，再按总量分配','指数函数的输出为正，而且分数越高输出越大。把每个指数值除以总和，就得到归一化的概率。改变一个分数也会改变其他候选的概率，因为分母是共享的。','exp([2, 1, 0]) ≈ [7.389, 2.718, 1]\np ≈ [0.665, 0.245, 0.090]'],
+ ['计算机怎样避免指数溢出？','如果先给三个分数都减去最大值，每个指数都会乘上同一个正数，除法时会相互抵消。减去最大值后所有指数都不超过 1，浮点计算更稳定。','softmax([1002, 1001, 1000]) = softmax([0, −1, −2])'],
+ ['为什么要取负对数？','在正确目标只有一个的分类任务中，交叉熵等于这个目标概率的负对数。连续预测多个正确词的条件概率相乘，取负对数后可以按位置相加。非常低的目标概率会带来较大惩罚。','目标为第二项时　L = −ln(0.245) ≈ 1.408']
+ ],
+ try:'固定目标为第二项，拉高第一项的分数。对比第二项原始分数、概率和损失，再切换目标。',
+ trap:'Softmax 不会判断语句是否真实。它只根据给定分数分配权重。训练时的目标概率和推理时选中的词也可能不同。',
+ tasks:[['四个候选分数完全相同，每个候选的概率是多少？',0.25,'四项等分，总和为 1。'],['目标概率为 0.5，负自然对数损失约多少？保留三位小数。',0.693,'−ln(0.5) = ln 2 ≈ 0.693。']],
+ code:'把所有分数都加 1000，验证稳定实现得到相同概率。'
+},
+{
+ title:'把“我 学 AI”投影成 Q、K、V',short:'三组投影',tags:'Embedding Token QKV Query Key Value 查询 键 值',base:[5,0],
+ aim:'给出输入矩阵和三组权重，能亲手算出任意位置的查询、键和值。',
+ intro:'从本节开始，接下来四节共用一个极小的教学模型。约定“我”“学”“AI”各算一个 Token。三行输入向量已经给定，为便于核对，略去真实分词器和位置编码。这里的数字是人工设定的，不代表词义或训练成果。',
+ steps:[
+ ['先弄清三个角色','读到“学”这个位置时，我们想汇总前文信息。当前位置的查询 q 决定要匹配什么；每个位置的键 k 参与打分；值 v 是最后要传递的内容。三者从同一个输入经不同权重得到。','X = [[1,0], [0,1], [1,1]]\nQ = XWq　　K = XWk　　V = XWv'],
+ ['手算“学”的三次乘法','设 Wq 为单位矩阵，Wk 第一行为 [1,0]、第二行为 [1,1]，Wv 的两条对角线元素是 2 和 4。“学”的输入 [0,1] 恰好选出三个矩阵各自的第二行。','q₂ = [0,1]　　k₂ = [1,1]　　v₂ = [0,4]'],
+ ['为什么不用一个矩阵代替三个？','打分用的信息和要汇总的信息不必相同。一组独立的值投影允许内容变化而权重暂时保持不变。训练时投影矩阵通过梯度学习。这里关闭偏置，每组有 2×2 个参数，共 12 个。','K = [[1,0],[1,1],[2,1]]\nV = [[2,0],[0,4],[2,4]]']
+ ],
+ try:'切换三个词，再切换 Q、K、V。观察同一个输入经过三种权重时，两个输出分量分别如何得到。',
+ trap:'Q、K、V 都是一次前向传播的中间结果。真正跨样本保留的是投影矩阵等模型参数。',
+ tasks:[['按本课权重，“AI”的键向量第一维是多少？',2,'输入 [1,1] 点乘 Wk 的第一列 [1,1]。'],['若输入宽度为 4，值向量宽度为 3，Wv 不含偏置时有多少个参数？',12,'每个输出分量都需要 4 个权重，共 4 × 3。']],
+ code:'只把值矩阵第二个对角元素从 4 改为 8，验证键向量没有发生变化。'
+},
+{
+ title:'注意力热力图里的每个数字从哪来？',short:'缩放与掩码',tags:'Attention Mask 因果掩码 热力图 注意力',base:[5,1],
+ aim:'从三个点积推导一行权重，说明缩放、掩码与按行归一化的顺序。',
+ intro:'训练时可以一次把整句话放进矩阵。“学”所在的第二行会参与预测下一个词。如果它直接取得了第三个词“AI”的信息，训练任务就可能提前看见答案。因此需要在信息混合之前限制可见范围。',
+ steps:[
+ ['第一步，读懂分数矩阵的坐标','第 i 行是正在查询的位置，第 j 列是被查看的位置。“学”的 q = [0,1] 分别和三个键 [1,0]、[1,1]、[2,1] 做点积。第一列是 0，后两列都是 1。','S = QKᵀ　　S₂ = [0, 1, 1]'],
+ ['第二步，缩放并屏蔽未来','若各维乘积近似独立、零均值且方差为 1，d 个乘积之和的方差约为 d。除以 √d 可让分数的典型尺度更稳定，降低 Softmax 过早集中在单个位置的风险。之后在未来列加上负无穷，使它的指数为零。','dₖ = 2　　S₂ / √2 ≈ [0, 0.707, 0.707]\n加入掩码后　[0, 0.707, −∞]'],
+ ['第三步，每行单独归一化','指数约为 [1, 2.028, 0]。除以总和 3.028，得到 [0.330, 0.670, 0]。第三个位置无论内容如何都不会在这一行分到权重。取消掩码后，第三项重新进入分母，前两项的权重也会改变。','A = softmax(QKᵀ / √dₖ + M)\n每个至少有一项可见的行，权重之和为 1']
+ ],
+ try:'选第二行，先关掉掩码，再恢复它。切换“点积、缩放、掩码、权重”，找出未来位置在哪一步变为不可见。',
+ trap:'颜色深只表示这个头在这一行分配了较大的系数。不能把它解读为事实正确率。',
+ tasks:[['键向量长 9，点积为 −6。缩放后的分数是多少？',-2,'除以 √9 = 3。'],['某行有两个可见位置且分数相等，另有一个被屏蔽位置。第一个可见位置的权重是多少？',0.5,'被屏蔽位置不参与分母，剩下两个位置均分。']],
+ code:'检查每行权重和为 1，再比较开启和关闭掩码时第二行的第三项。'
+},
+{
+ title:'注意力怎样把信息写回当前位置？',short:'聚合与残差',tags:'加权求和 残差 多头 Attention V FFN',base:[5,2],
+ aim:'按分量算出一个新向量，再判断什么情况下可以把它和原输入相加。',
+ intro:'注意力热力图只给出了配方，每一格都是系数。还要用这些系数去汇总 V 中的内容，才能得到传递给当前位置的信息。下面把上一节的第二行放大看。',
+ steps:[
+ ['每个系数乘一整行 V','“学”对三个位置的权重约为 [0.330,0.670,0]。值向量分别是 [2,0]、[0,4]、[2,4]。把每个系数同时乘到两列上，再按列求和。','h₂ ≈ 0.330[2,0] + 0.670[0,4] + 0[2,4]\n结果约为 [0.660, 2.679]，计算保留未舍入权重'],
+ ['保留一条直接路径','为了只看信息流，令输出投影为单位矩阵。把原输入 [0,1] 与新信息相加，得到约 [0.660,3.679]。残差让输入即使经过子层也有一条直接路径。这里省略了归一化与前馈层。','H = AV　　Y = X + H'],
+ ['若有多个头会怎样？','每个头可以有自己的 Q、K、V 和权重图。把各头的结果沿特征轴拼接，再投影回输入宽度。序列长度不变，因此第 i 行还是第 i 个位置的表示。','两个 3×2 的头拼接得到 3×4\n右乘 4×2 输出投影 → 3×2，才可与本例 X 相加']
+ ],
+ try:'固定第二行，切换残差。再调节“我”的 V 第一维。注意权重仍然一样，输出却会随之改变。本节参数只在本节生效。',
+ trap:'输出向量一般不是概率分布，不需要让分量和等于 1。需要归一化的是每个查询对应的注意力权重。',
+ tasks:[['权重 [0.25, 0.75]，值 [4,0] 与 [0,8]，聚合后的第二维是多少？',6,'0.25 × 0 + 0.75 × 8 = 6。'],['上题再加输入 [2,1]，第二维是多少？',7,'第二维的输入 1 与新增信息 6 相加。']],
+ code:'保持权重不变，只改变第一个值向量，检查哪些输出分量变化。'
+},
+{
+ title:'从最后一个位置走到下一个 Token',short:'输出与采样',tags:'生成 语言模型 logits Top-K Temperature 采样',base:[4,2],
+ aim:'从最后一行表示算出词表分布，区分贪心选择、截断和随机采样。',
+ intro:'输入“我 学 AI”后，用最后一个位置预测接下来可能出现的词。本例沿用前面三节的默认因果注意力和残差。候选词只有三个，输出权重由人指定。它展示一次生成的计算路径，不能用来衡量真实语言能力。',
+ steps:[
+ ['最后一行仍是特征','AI 的查询为 [1,1]，点积结果为 [1,2,3]。缩放并归一化得到约 [0.140,0.284,0.576]。乘以 V 并加上原输入 [1,1] 后，记最终的两个分量为 a 和 b。','Y₃ ≈ [2.432, 4.440]'],
+ ['把特征投影到词表','给三个词各指定一套评分权重。基础拿 a，原理拿 0.6b，应用拿 0.5a + 0.2b。算出分数后，先保留最大的 K 项，再在保留集合内用温度调整分布。','logits = [a, 0.6b, 0.5a + 0.2b]\np = softmax(保留的 logits / T)'],
+ ['抽一次，和总选最大项有什么不同？','按原词表顺序把概率首尾相接排成长度为 1 的带子。一个落在 [0,1) 的均匀随机数指向哪个区间，就抽到哪个词。这里用你选择的数代替随机数，便于复现。若要继续生成，必须把所选词追加到输入，再算下一步。','Top-K = 1 时只有最高分保留，抽样结果固定。']
+ ],
+ try:'固定抽样点，改变温度和 K。再固定分布，只移动抽样点，观察词改变但分数保持不变的情况。',
+ trap:'更高温度允许更多低分项被选中，但不会引入新的证据。Top-K 在采样之前就移除了部分候选。',
+ tasks:[['概率按顺序为 0.2、0.5、0.3，抽样点 0.65 会落在第几项？从 1 开始。',2,'区间依次为 [0,0.2)、[0.2,0.7)、[0.7,1)。'],['三个分数互不相同，Top-K 为 1，最高分项的归一化概率是多少？',1,'仅剩一个候选，它占据全部概率。']],
+ code:'移动抽样点，记录第一次从基础切换到原理的位置，再与累积概率核对。'
+}
+]
+
+</script>
+<script>
+// 专题 5～8 共用一组投影。所有中间值都保留原精度，只在显示时舍入。
+const vectors=[[1,0],[0,1],[1,1]]
+const projections=[[[1,0],[0,1]],[[1,0],[1,1]],[[2,0],[0,4]]]
+const words=['我','学','AI']
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0)
+const transpose=a=>a[0].map((_,j)=>a.map(row=>row[j]))
+const mm=(a,b)=>{const cols=transpose(b);return a.map(row=>cols.map(col=>dot(row,col)))}
+const plus=(a,b)=>a.map((v,i)=>v+b[i])
+const pretty=x=>x===-Infinity?'−∞':String(fixed(x,3))
+const vector=r=>'['+r.map(pretty).join(', ')+']'
+function attention(mask=true,first=2){
+ const [q,k,v]=projections.map(w=>mm(vectors,w))
+ v[0][0]=first
+ const scores=mm(q,transpose(k))
+ const scaled=scores.map(row=>row.map(n=>n/Math.SQRT2))
+ const masked=scaled.map((row,i)=>row.map((n,j)=>mask&&j>i?-Infinity:n))
+ const weights=masked.map(softmax),h=mm(weights,v),y=h.map((r,i)=>plus(r,vectors[i]))
+ return {q,k,v,scores,scaled,masked,weights,h,y}
+}
+function distribution(temp,k){
+ const [a,b]=attention().y[2],logits=[a,.6*b,.5*a+.2*b]
+ const min=[...logits].sort((x,y)=>y-x)[k-1]
+ return {logits,probs:softmax(logits.map(x=>x>=min?x/temp:-Infinity))}
+}
+const mat=(m,r=-1,c=-1,pick=false)=>'<div class="matrix" style="--cols:'+m[0].length+'">'+m.map((row,i)=>row.map((val,j)=>{
+ const cls=(r===-1||i===r)&&(c===-1||j===c)?'hot':''
+ return pick?'<button aria-label="第 '+(i+1)+' 行第 '+(j+1)+' 列" class="'+cls+'" data-cell="'+(2*i+j)+'">'+val+'</button>':'<span class="'+cls+'">'+pretty(val)+'</span>'
+}).join('')).join('')+'</div>'
+const graphLabel=(x,y,label,fill=ink)=>'<text x="'+x+'" y="'+y+'" fill="'+fill+'" stroke="none" font-size="14">'+label+'</text>'
+function vectorPlot([x,y]){
+ let grid=''
+ for(let k=0;k<=10;k++)grid+=path('M'+(100+30*k)+' 10v300M100 '+(10+k*30)+'h300')
+ grid='<g stroke="#ded9ef" stroke-width="1">'+grid+'</g>'+path('M95 160H406M250 5V315')
+ const arrow=(a,b,color)=>group('translate(250 160) rotate('+(-Math.atan2(b,a)*180/Math.PI)+')','<path stroke="'+color+'" stroke-width="4" d="M0 0h'+30*Math.hypot(a,b)+'l-9 -5m9 5-9 5"/>')
+ const d=2*x+y, length=Math.hypot(x,y),cos=length?d/(Math.sqrt(5)*length):null
+ return svg(grid+graphLabel(410,165,'x')+graphLabel(260,13,'y')+graphLabel(281,177,'1')+graphLabel(235,133,'1')+arrow(2,1,'#7045d9')+(length?arrow(x,y,'#098675'):'')+circle(250,160,3,ink),'0 0 500 322',1.5)+
+ '<div class="calc">a · b = 2 × ('+x+') + 1 × ('+y+') = '+d+'<br>‖b‖ = '+pretty(length)+'　'+(length?'余弦 ≈ '+pretty(cos)+'　夹角 ≈ '+fixed(Math.acos(Math.max(-1,Math.min(1,cos)))*180/Math.PI,1)+'°':'零向量没有方向，余弦未定义')+'</div>'
+}
+function matrixPlot([entry,index]){
+ const i=Math.floor(index/2),j=index%2,w=[[1,0],[entry,1]],y=mm(vectors,w)
+ return '<div class="matrow">'+mat(vectors,i)+' × '+mat(w,-1,j)+' = '+mat(y,i,j,true)+'</div><div class="calc">Y 的第 '+(i+1)+' 行第 '+(j+1)+' 列<br>'+vectors[i][0]+' × '+w[0][j]+' + '+vectors[i][1]+' × ('+w[1][j]+') = '+y[i][j]+'</div>'
+}
+function gradientPlot([w0,rate]){
+ const w=w0/10,lr=rate/1000,g=4*(2*w-6),next=w-lr*g,L=t=>(2*t-6)**2
+ const range=Math.max(3.4,Math.abs(next-3)*1.1),px=t=>240+195*(t-3)/range,py=t=>196-160*((t-3)/range)**2
+ const plot=path('M30 196H453M240 196V20')+path('M45 36Q240 356 435 36')+'<path stroke="#8556de" stroke-dasharray="5 3" d="M'+px(w)+' '+py(w)+'L'+px(next)+' '+py(next)+'"/>'+circle(px(w),py(w),9,yellow)+circle(px(next),py(next),6,vio)+graphLabel(250,25,'L')+graphLabel(455,200,'w')+graphLabel(216,218,'w = 3')
+ return svg(plot,'0 0 480 230',1.7)+'<div class="calc">误差 '+pretty(2*w-6)+'　梯度 '+pretty(g)+'　新 w = '+pretty(next)+'<br>损失 '+pretty(L(w))+' → '+pretty(L(next))+'　'+(Math.abs(L(w)-L(next))<1e-8?'不变':L(w)>L(next)?'下降':'上升')+'</div>'
+}
+function probPlot([z,t]){
+ const logits=[z/10,1,0],p=softmax(logits)
+ return bars(['第一项','第二项','第三项'],p)+'<div class="calc">分数 '+vector(logits)+'<br>目标概率 '+pretty(p[t])+'　交叉熵 '+pretty(-Math.log(p[t]))+'</div>'
+}
+function qkvPlot([i,kind]){
+ const w=projections[kind],out=mm(vectors,w)
+ return '<div class="matrow">'+mat(vectors,i)+' × '+mat(w)+' = '+mat(out,i)+'</div><div class="calc">'+words[i]+' 的 '+['Q','K','V'][kind]+' = '+vector(out[i])+'<br>'+transpose(w).map((col,j)=>'分量 '+(j+1)+'　'+vectors[i][0]+' × '+col[0]+' + '+vectors[i][1]+' × '+col[1]+' = '+out[i][j]).join('<br>')+'</div>'
+}
+function attentionPlot([i,mask,stage]){
+ const model=attention(mask),m=[model.scores,model.scaled,model.masked,model.weights][stage]
+ return '<div class="heat"><b>Q ＼ K</b>'+words.map(s=>'<b>'+s+'</b>').join('')+m.map((row,r)=>'<b class="'+(r===i?'hot':'')+'">'+words[r]+'</b>'+row.map(x=>{
+ const alpha=Math.max(.04,Math.min(1,x/[3,2.13,2.13,1][stage]))
+ return '<span style="background:rgba(96,57,204,'+alpha+');color:'+(alpha>.58?'white':'#302540')+'">'+pretty(x)+'</span>'
+ }).join('')).join('')+'</div><div class="calc">“'+words[i]+'”　'+['点积','缩放','掩码后分数','注意力权重'][stage]+' '+vector(m[i])+'<br>最终权重和 = '+pretty(model.weights[i].reduce((a,b)=>a+b))+'　'+(mask?'仅可见当前位置和前文':'所有位置可见')+'</div>'
+}
+function valuePlot([i,res,first]){
+ const {weights,v,h,y}=attention(true,first)
+ return '<div class="matrow">'+mat([weights[i]])+' × '+mat(v)+' = '+mat([h[i]])+'</div><div class="calc">'+weights[i].map((p,j)=>pretty(p)+' × '+vector(v[j])).join(' + ')+'<br>汇总 '+vector(h[i])+(res?' + 原输入 '+vector(vectors[i])+' = '+vector(y[i]):'　关闭残差')+'</div>'
+}
+function samplePlot([t,k,point]){
+ const {logits,probs}=distribution(t/10,k),names=['基础','原理','应用']
+ let sum=0,chosen=probs.findIndex(p=>(sum+=p)>point/100)
+ const band='<div class="band">'+probs.map((p,i)=>'<span style="background:'+['#6b45dd','#158479','#cb6b2d'][i]+';width:'+(p*100)+'%"></span>').join('')+'<b style="left:'+point+'%"></b></div>'
+ return bars(names,probs)+band+'<div class="calc">分数 '+vector(logits)+'　抽样点 '+point/100+'<br>我 学 AI　→　<strong>'+names[chosen]+'</strong></div>'
+}
+const deepLabs=[
+ [[['b 的横坐标',1,-5,5,1],['b 的纵坐标',3,-5,5,1]],vectorPlot],
+ [[['W 左下角',1,-3,4,1],['输出位置',4,['一行一列','一行二列','二行一列','二行二列','三行一列','三行二列']]],matrixPlot],
+ [[['起点 w',10,0,60,1,10],['学习率',100,0,400,5,1000]],gradientPlot],
+ [[['第一项分数',20,-40,60,1,10],['正确目标',1,['第一项','第二项','第三项']]],probPlot],
+ [[['输入位置',1,words],['投影矩阵',1,['查询 Q','键 K','值 V']]],qkvPlot],
+ [[['查询行',1,words],['因果掩码',1,['关闭','开启']],['计算步骤',3,['1 · 点积','2 · 缩放','3 · 掩码','4 · 权重']]],attentionPlot],
+ [[['查询行',1,words],['残差',1,['关闭','开启']],['首个值的第一维',2,0,8,1]],valuePlot],
+ [[['温度',10,1,30,1,10],['Top-K',3,1,3,1],['抽样点',35,0,99,1,100]],samplePlot]
+]
+
+</script>
+<script>
+// 专题进度与入门课分开保存。旧版备份没有 study 字段。
+function studyData(){
+ return {notes:{},stars:{},solved:{},recent:''}
+}
+function safeStudy(d){
+ if(d===undefined)return true
+ if(!d||typeof d.recent!=='string'||(d.recent&&!/^deep\/[0-7]$/.test(d.recent)))return false
+ const isMap=(obj,re,test)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.entries(obj).every(([k,v])=>re.test(k)&&test(v))
+ const lessonKey=/^(deep\/[0-7]|lesson\/[0-7]\/[0-2])$/
+ return isMap(d.notes,lessonKey,x=>typeof x==='string')&&isMap(d.stars,lessonKey,x=>x===true)&&isMap(d.solved,/^[0-7]-[01]$/,x=>x===true)
+}
+function study(){
+ return state.study??=studyData()
+}
+function toolsForLesson(key){
+ return '<div class="studytools">'+btn('star:'+key,icon('star',17)+(study().stars[key]?'已收藏':'收藏本课'),'plain')+link('library',icon('book',16)+' 搜索与笔记','plain')+'</div>'
+}
+function notes(key){
+ return '<div class="notes"><h4>'+icon('edit',17)+' 随课笔记</h4><textarea data-note="'+key+'" aria-label="随课笔记" placeholder="试着用自己的话解释一个概念，或写下还没想通的问题。" rows="3">'+esc(study().notes[key])+'</textarea><small>随输入记录在当前浏览器，可在学习档案导出备份。</small></div>'
+}
+function extended(i,j){
+ const [ask,story,trap,prompt,answer,d]=transfer[3*i+j]
+ return '<section class="transfer"><div class="kicker">换个场景</div><h3>'+ask+'</h3><p>'+story+'</p><blockquote><b>容易混淆的地方</b><br>'+trap+'</blockquote><h4>'+prompt+'</h4><details><summary>对照你的思路</summary><p>'+answer+'</p></details>'+link('deep/'+d,'关联精讲　'+deepTopics[d].title+icon('arrow',17),'plain')+'</section>'+notes('lesson/'+i+'/'+j)
+}
+const solvedCount=i=>Number(!!study().solved[i+'-0'])+Number(!!study().solved[i+'-1'])
+const allSolved=()=>Object.keys(study().solved).length
+function studyStrip(){
+ return '<section class="strip">'+link(study().recent||'deep/0','<span class="stripicon">'+icon('book',23)+'</span><span><b>从向量到生成</b><small>8 节精讲 · 互动推导 · 已解 '+allSolved()+'/16 题</small></span><strong>'+(study().recent?'继续精讲':'进入精讲')+icon('arrow',17)+'</strong>','deepstart')+link('library','搜索课程与笔记','findlink')+'</section>'
+}
+let libraryFilter=0,libraryQuery=''
+function contents(){
+ const courses=units.flatMap((u,i)=>u.lessons.map((l,j)=>({key:'lesson/'+i+'/'+j,label:'单元 '+num(i)+' · '+u.tag,title:l[0],search:l.join(' ')+transfer[i*3+j].join(' ')})))
+ const topics=deepTopics.map((t,i)=>({key:'deep/'+i,label:'精讲 '+num(i)+' · '+t.short,title:t.title,search:[t.tags,t.aim,t.intro,t.steps.flat().join(' '),t.trap].join(' ')}))
+ return [...topics,...courses]
+}
+function libraryList(){
+ let q=libraryQuery.trim().toLowerCase(),rows=contents().filter(e=>{
+ const note=study().notes[e.key]||''
+ const mode=[true,e.key.startsWith('deep/'),!!study().stars[e.key],!!note.trim()][libraryFilter]
+ return mode&&[e.title,e.label,e.search,note].join(' ').toLowerCase().includes(q)
+ })
+ return '<p class="hint">找到 '+rows.length+' 节课</p>'+rows.map(e=>link(e.key,'<span><small>'+e.label+(study().stars[e.key]?'　★ 已收藏':'')+'</small><b>'+e.title+'</b>'+(study().notes[e.key]?'<span class="preview">'+esc(study().notes[e.key])+'</span>':'')+'</span>'+icon('arrow'),'librow')).join('')+(rows.length?'':'<p>没有匹配的课程。可以更换关键词或切换分类。</p>')
+}
+function library(){
+ return '<div class="narrow">'+pageTitle('课程与笔记','搜索课程正文、精讲和自己的笔记。精讲从向量出发，逐步算出下一个词。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','精讲','收藏','笔记'].map((t,i)=>btn('view:'+i,t,i===libraryFilter?'chosen':'')).join('')+'</div><div id="found">'+libraryList()+'</div></div></div>'
+}
+let deepParams=[]
+function deepControls(i){
+ return deepLabs[i][0].map(([label,def,opts,max,step,scale],j)=>'<label>'+label+(Array.isArray(opts)?'<select data-param="'+j+'">'+opts.map((v,k)=>'<option value="'+k+'" '+(k===def?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<output id="display'+j+'">'+def/(scale||1)+'</output><input type="range" data-param="'+j+'" value="'+def+'" min="'+opts+'" max="'+max+'" step="'+step+'">')+'</label>').join('')
+}
+function draw(i){
+ const target=$('#deepvisual')
+ target.innerHTML=deepLabs[i][1](deepParams)
+ document.querySelectorAll('[data-param]').forEach(el=>{
+ const j=Number(el.dataset.param)
+ el.value=deepParams[j]
+ if($('#display'+j))$('#display'+j).textContent=deepParams[j]/(deepLabs[i][0][j][5]||1)
+ })
+}
+function numeric(i,j){
+ const [question,ans,ex]=deepTopics[i].tasks[j],done=study().solved[i+'-'+j]
+ return '<form class="mini" data-topic="'+i+'" data-problem="'+j+'"><label for="num'+j+'">'+(j+1)+'．'+question+'</label><div><input type="number" step="any" id="num'+j+'" required placeholder="输入数字"><button class="btn light">核对</button></div><div class="response" role="status">'+(done?'已通过 · '+ex:'')+'</div></form>'
+}
+function deep(i){
+ const t=deepTopics[i],key='deep/'+i,[u,l]=t.base
+ study().recent=key;save()
+ deepParams=deepLabs[i][0].map(c=>c[1])
+ const menu=deepTopics.map((s,j)=>link('deep/'+j,'<span class="step '+(solvedCount(j)===2?'complete':'')+'">'+(solvedCount(j)===2?icon('ok',15):num(j))+'</span>'+s.short,j===i?'part current':'part')).join('')
+ return `<div class="layout"><aside>${back()}<div class="side"><div class="sidehead" style="background:#e9e4ff"><small>精讲专题 · 8 节</small><h3>从向量到生成</h3><small id="deepcount">已解 ${allSolved()} / 16 题</small></div>${menu}</div></aside>
+ <article class="paper deeparticle"><div class="kicker">精讲 ${num(i)} / 08　·　${i<4?'数学基础':'单头注意力与生成'}</div>
+ <h1>${t.title}</h1>${toolsForLesson(key)}
+ <div class="goal"><strong>本节目标</strong>　${t.aim}<br>${link('lesson/'+u+'/'+l,'回顾基础课 · '+units[u].lessons[l][0]+' →','plain')}</div>
+ <p class="lead">${t.intro}</p>
+ ${t.steps.map(([name,body,f],idx)=>'<h3><span class="badge">'+(idx+1)+'</span>'+name+'</h3><p>'+body+'</p><div class="formula">'+textBlock(f)+'</div>'+(idx===0?'<div class="workbench"><div class="actions"><h4>动手验证</h4>'+btn('default:'+i,icon('refresh',16)+' 恢复默认','plain')+'</div><p>'+t.try+'</p><div class="controls">'+deepControls(i)+'</div><div id="deepvisual" aria-live="polite">'+deepLabs[i][1](deepParams)+'</div></div>':'')).join('')}
+ <blockquote><b>容易混淆的地方</b><br>${t.trap}</blockquote>
+ <details><summary>Python 练习 · ${t.short}</summary><p>${t.code}</p><pre><code>${esc(deepExamples[i])}</code></pre>${btn('practice:'+i,icon('down')+' 下载 Python 练习','btn')}</details>
+ <h3>换一组数字再算一次</h3><p class="hint">按题目给出的条件计算，和上面的可调参数相互独立。答对后自动记录。</p>${numeric(i,0)+numeric(i,1)}
+ ${notes(key)}<div class="actions">${i?link('deep/'+(i-1),'上一节','btn'):back()}${i<7?link('deep/'+(i+1),'下一节 · '+deepTopics[i+1].short+icon('arrow',17),'btn primary'):link('library','查看课程与笔记','btn primary')}</div></article></div>`
+}
+function installStudyEvents(){
+ app.addEventListener('input',e=>{
+ const el=e.target
+ if(el.dataset.param!==undefined){deepParams[+el.dataset.param]=+el.value;draw(+location.hash.split('/')[1])}
+ if(el.dataset.note){if(el.value.trim())study().notes[el.dataset.note]=el.value;else delete study().notes[el.dataset.note];save()}
+ if(el.id==='search'){libraryQuery=el.value;$('#found').innerHTML=libraryList()}
+ })
+ app.addEventListener('submit',e=>{
+ const form=e.target
+ if(!form.matches('.mini'))return
+ e.preventDefault()
+ const i=+form.dataset.topic,j=+form.dataset.problem,task=deepTopics[i].tasks[j]
+ const ok=Math.abs(form.querySelector('input').valueAsNumber-task[1])<.00051
+ const answer=form.querySelector('.response')
+ answer.className='response '+(ok?'yes':'no')
+ answer.textContent=(ok?'答对了。':'再算一次。')+task[2]
+ if(ok){
+ study().solved[i+'-'+j]=true;save()
+ $('#deepcount').textContent='已解 '+allSolved()+' / 16 题'
+ if(solvedCount(i)===2){$('.part.current .step').innerHTML=icon('ok',15);$('.part.current .step').classList.add('complete')}
+ }
+ })
+ app.addEventListener('click',e=>{
+ const cell=e.target.closest('[data-cell]')
+ if(cell){deepParams[1]=Number(cell.dataset.cell);draw(1);document.querySelector('[data-cell="'+deepParams[1]+'"]').focus({preventScroll:true});return}
+ const b=e.target.closest('[data-do]')
+ if(!b)return
+ const [action,key]=b.dataset.do.split(':'),i=+key
+ if(action==='default'){deepParams=deepLabs[i][0].map(c=>c[1]);draw(i)}
+ if(action==='star'){
+ const stars=study().stars
+ if(stars[key])delete stars[key];else stars[key]=true
+ save();b.innerHTML=icon('star',17)+(stars[key]?'已收藏':'收藏本课')
+ }
+ if(action==='view'){libraryFilter=i;route(true)}
+ if(action==='practice')download('deep-'+num(i)+'.py',deepExamples[i]+'\n')
+ })
+}
+
+</script>
+<script>
+'use strict'
+const $=s=>document.querySelector(s), app=$('#app'),key='zhiwei.study.v1'
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const textBlock=s=>esc(s).replaceAll('\n','<br>')
+const fresh=()=>({version:1,read:{},answers:{},records:{},wrong:{},last:'',final:{},reflection:''})
+let state=fresh(), filter=0, flashTimer, memoryOnly=false
+function valid(x){
+ if(!safeStudy(x?.study))return false
+ if(!x||x.version!==1||!['read','answers','records','wrong','final'].every(k=>x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k])))return false
+ if(!Object.values(x.records).every(a=>Array.isArray(a)&&a.every(r=>r&&typeof r.text==='string'&&typeof r.summary==='string'&&typeof r.date==='string')))return false
+ return Object.keys(x.wrong).every(k=>/^[0-7]-[0-4]$/.test(k))&&Object.values(x.answers).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&Object.values(x.final).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&typeof x.reflection==='string'&&typeof x.last==='string'&&(!x.last||/^(lesson\/[0-7]\/[0-2]|lab\/[0-7]|quiz\/[0-7])$/.test(x.last))
+}
+try{let cached=JSON.parse(localStorage.getItem(key));if(valid(cached))state=cached}catch{memoryOnly=true}
+function flash(msg){$('#toast').textContent=msg;$('#toast').className='on';clearTimeout(flashTimer);flashTimer=setTimeout(()=>$('#toast').className='',2600)}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{memoryOnly=true}if(memoryOnly)$('footer').textContent='当前无法持久保存。请在学习档案中导出备份。'}
+const num=i=>String(i+1).padStart(2,'0')
+const link=(href,label,cls='')=>`<a href="#${href}" class="${cls}">${label}</a>`
+const btn=(action,label,cls='btn')=>`<button type="button" class="${cls}" data-do="${action}">${label}</button>`
+const progress=p=>`<div class="meter"><i style="width:${p}%"></i></div><small>${p}%</small>`
+const back=(to='home',title='学习中心')=>link(to,icon('back',17)+title,'back')
+const question=(i,j)=>{const [ask,...parts]=units[i].quiz[j].split('|'),explain=parts.pop(),correct=parts.findIndex(o=>o.startsWith('*'));return {ask,opts:parts.map(s=>s.replace(/^\*/,'')),correct,explain}}
+const scored=(i,j)=>state.answers[i+'-'+j]===question(i,j).correct
+const score=i=>units[i].quiz.filter((_,j)=>scored(i,j)).length
+const passed=i=>score(i)>=4&&scored(i,4)
+const read=(i,j)=>!!state.read[i+'-'+j]
+const logged=i=>!!state.records[i]?.length
+const percent=i=>([0,1,2].filter(j=>read(i,j)).length+Number(logged(i))+Number(passed(i)))*20
+function start(i){let j=[0,1,2].find(j=>!read(i,j));return j!=null?'lesson/'+i+'/'+j:!logged(i)?'lab/'+i:!passed(i)?'quiz/'+i:'lesson/'+i+'/0'}
+function header(page){
+ const nav=[['home','学习中心','home'],['library','课程库','book'],['labs','互动实验','lab'],['review','错题本','note'],['challenge','结课挑战','cup']]
+ const active=({deep:'library',lab:'labs',lesson:'home',quiz:'home'})[page]||page
+ $('#header').innerHTML='<div class="wrap nav">'+link('home',logo+'<b>知微 <span>AI</span></b>','brand')+'<nav>'+nav.map(([id,name,g])=>link(id,icon(g,18)+name,active===id?'active':'')).join('')+'</nav>'+link('profile',icon('chart',17)+'学习档案<span class="avatar">'+logo+'</span>',active==='profile'?'profile active':'profile')+'</div>'
+}
+function cards(isLab=false){
+ return units.map((u,i)=>{
+ if(!isLab&&((filter===1&&i>=4)||(filter===2&&i<4)))return ''
+ const p=percent(i)
+ return link(isLab?'lab/'+i:start(i),`<div class="cover" style="--wash:${u.color}"><span>${num(i)}</span>${artwork(i)}</div><div class="cardbody"><h3>${isLab?u.lab:u.tag}</h3><p>${isLab?labs[i].prompt:u.title}</p>${isLab?'<div class="go">'+(logged(i)?'再做一次':'进入实验')+icon('arrow',17)+'</div>':'<div class="meta">'+icon('book',15)+' 3 节课 <i></i>'+icon('lab',15)+' 1 个实验 <i></i>'+icon('edit',14)+' 5 道题</div><div class="progress">'+progress(p)+'</div>'}</div>`,'card')
+ }).join('')
+}
+function home(){
+ let i=state.last?Number(state.last.split('/')[1]):0
+ if(percent(i)===100)i=units.findIndex((u,j)=>percent(j)<100)
+ const finished=i<0
+ if(finished)i=7
+ const u=units[i],continuing=!!state.last
+ const dest=finished?'challenge':(state.last&&+state.last.split('/')[1]===i?state.last:start(i))
+ return `<section class="hero"><div class="copy"><div class="eyebrow"><i></i>${finished?'全部单元已完成':(continuing?'继续上次学习':'入门推荐')+'　/　单元 '+num(i)}</div><h1>${finished?'准备好结课挑战了吗？':u.title}</h1><p>${finished?'用一份新的课程手册，解决 10 个真实场景中的问题。':u.intro}</p>${link(dest,(finished?'开始挑战':continuing?'继续学习':'开始学习')+icon('arrow',21),'btn primary')}</div><div class="heroart">${heroArt()}</div></section>
+ ${studyStrip()}<div class="sectionhead"><h2>学习路径 <small>已完成 ${units.filter((_,j)=>percent(j)===100).length} / 8 单元</small></h2><div class="filters">${['全部课程','AI 基础','大模型'].map((v,j)=>btn('filter:'+j,v,filter===j?'chosen':'')).join('')}</div></div><div class="grid">${cards()}</div>`
+}
+const pageTitle=(title,desc)=>`<div class="title"><h1>${title}</h1><p>${desc}</p></div>`
+function sidebar(i,active){
+ let u=units[i]
+ let list=u.lessons.map((a,j)=>['lesson/'+i+'/'+j,a[0],read(i,j)]).concat([['lab/'+i,u.lab,logged(i)],['quiz/'+i,'单元测验',passed(i)]])
+ return `<aside>${back()}<div class="side"><div class="sidehead" style="background:${u.color}"><small>单元 ${num(i)}</small><h3>${u.tag}</h3><div class="progress">${progress(percent(i))}</div></div>${list.map(([href,name,done],j)=>link(href,'<span class="step '+(done?'complete':'')+'">'+(done?icon('ok',15):j<3?j+1:icon(j===3?'lab':'edit',16))+'</span>'+name,j===active?'part current':'part')).join('')}</div></aside>`
+}
+const layout=(i,active,content)=>'<div class="layout">'+sidebar(i,active)+'<article class="paper">'+content+'</article></div>'
+function lesson(i,j){
+ const [name,lead,body,example,ask,answer]=units[i].lessons[j]
+ return layout(i,j,`<div class="kicker">第 ${j+1} / 3 节　·　${units[i].tag}</div><h1>${name}</h1>${toolsForLesson("lesson/"+i+"/"+j)}<p class="lead">${lead}</p><h3>理解原理</h3><p>${body}</p><div class="example"><h4>${icon('book')} 看个例子</h4><p>${textBlock(example)}</p></div><h3>想一想</h3><p>${ask}</p><details><summary>查看参考答案</summary><p>${answer}</p></details>${extended(i,j)}<div class="actions">${j?link('lesson/'+i+'/'+(j-1),icon('back')+'上一节','btn'):back()} ${btn('finish:'+i+':'+j,(read(i,j)?'继续':'学完了')+'，'+(j<2?'下一节':'去做实验')+icon('arrow'),'btn primary')}</div>`)
+}
+let params=[], snapshots=[]
+function paramLabels(i){return labs[i].controls.map(([title,a,b,c,d,m],j)=>title+' '+(Array.isArray(b)?b[params[j]]:params[j]/(m||1))).join(' · ')}
+function updateLab(i){
+ const res=labs[i].run(params)
+ $('#out').innerHTML=res.visual+'<h4 class="result">'+res.summary+'</h4><p class="hint">'+res.why+'</p>'
+ document.querySelectorAll('output').forEach(o=>{const j=+o.dataset.j;o.textContent=params[j]/(labs[i].controls[j][5]||1)})
+}
+function lab(i){
+ const l=labs[i];params=l.controls.map(c=>c[1]);snapshots=[]
+ return layout(i,3,`<div class="kicker">互动实验　/　${units[i].tag}</div><h1>${units[i].lab}</h1><p class="lead">${l.prompt}</p><p>${l.task}</p>
+ <div class="panel"><div class="controls">${l.controls.map(([label,a,b,c,d,m],j)=>'<label>'+label+(Array.isArray(b)?'<select data-j="'+j+'">'+b.map((v,k)=>'<option value="'+k+'" '+(k===a?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<output data-j="'+j+'">'+a/(m||1)+'</output><input data-j="'+j+'" type="range" min="'+b+'" max="'+c+'" step="'+d+'" value="'+a+'">')+'</label>').join('')}</div><div id="out" aria-live="polite"></div><div class="actions">${btn('reset:'+i,icon('refresh',16)+'重置','plain')}${btn('snap:'+i,'记录本次结果','btn light')}</div></div>
+ <div id="compare"></div>
+ <details><summary>动手写代码 · Python 示例</summary><p class="hint">这段示例可独立运行，只用 Python 3 标准库。先预测输出，再试着修改参数。末尾的 assert 用来检查指定例子是否符合预期。</p><pre><code>${esc(examples[i])}</code></pre>${btn('python:'+i,icon('down')+'下载本节 .py 文件','btn')}</details>
+ <h3>实验笔记</h3><p class="hint">记录两组不同的参数，写下你的观察。保存后可在学习档案中回看。</p><textarea id="note" rows="3" placeholder="我改变了……结果……原因可能是……" aria-label="实验观察"></textarea>
+ <div class="actions">${link('quiz/'+i,'直接去测验','plain')}${btn('log:'+i,'保存实验并测验 '+icon('arrow'),'btn primary')}</div>`)
+}
+function snap(i){
+ let label=paramLabels(i)
+ if(snapshots.some(r=>r.label===label)){flash('先改变参数，再记录另一组');return}
+ snapshots.push({label,summary:labs[i].run(params).summary})
+ if(snapshots.length>2)snapshots.shift()
+ $('#compare').innerHTML='<h4>最近两组结果 · '+snapshots.length+' / 2</h4>'+snapshots.map((s,j)=>'<div class="match"><b>'+('AB'[j])+'　'+s.label+'</b><br>'+s.summary+'</div>').join('')
+ flash(snapshots.length===1?'已记录 A，改变参数后再记录一次':'已保留最近两组不同的结果')
+}
+function item(i,j,review=false){
+ const k=i+'-'+j,q=question(i,j),a=state.answers[k],answered=a!=null
+ return `<section class="q" id="q${k}"><small>${review?units[i].tag+' · ':''}${j===4?'迁移题':'第 '+(j+1)+' 题'}</small><h3>${q.ask}</h3>${q.opts.map((v,n)=>btn('answer:'+i+':'+j+':'+n,'<span>'+('ABC'[n])+'</span>'+v,'option '+(answered&&n===q.correct?'yes':n===a?'no':''))).join('')}${answered?'<div class="feedback"><b>'+(a===q.correct?'答对了':'再想一想')+'</b>　'+q.explain+' '+(a===q.correct?'':btn('retry:'+i+':'+j,'重新作答','plain'))+'</div>':''}</section>`
+}
+function quiz(i){
+ const done=units[i].quiz.filter((_,j)=>state.answers[i+'-'+j]!=null).length
+ const missing=[0,1,2].some(j=>!read(i,j))||!logged(i)
+ return layout(i,4,`<div class="kicker">单元 ${num(i)}　/　自我检测</div><h1>单元测验</h1><p>答对至少 4 题，并答对第 5 题即可通过。完成三节课、保存实验并通过测验后，单元进度达到 100%。</p>${units[i].quiz.map((_,j)=>item(i,j)).join('')}<div class="score"><h3>${passed(i)?'测验通过':done===5?'再练一次':'已作答 '+done+' / 5'}　·　答对 ${score(i)} 题</h3>${passed(i)&&missing?'<p>还有课程或实验未完成，可以回去补上。</p>':''}<div class="actions">${btn('redo:'+i,'重做本单元')}${passed(i)&&missing?link(start(i),'补齐单元任务','btn primary'):i===7?link('challenge','结课挑战','btn primary'):link(start(i+1),'下一单元 '+icon('arrow'),'btn primary')}</div></div>`)
+}
+function review(){
+ const keys=Object.keys(state.wrong).filter(k=>!scored(...k.split('-').map(Number)))
+ return '<div class="narrow">'+pageTitle('错题本','还有 '+keys.length+' 道题待巩固。答对后会自动移出。')+(keys.length?'<div class="paper">'+keys.map(k=>item(...k.split('-').map(Number),true)).join('')+'</div>':'<div class="paper empty">'+artwork(6)+'<h3>目前没有待复习的题</h3>'+link('home','回到学习中心','btn primary')+'</div>')+'</div>'
+}
+const cases=[
+ ['一次最多可以报名几门课？','A1 · 2 门','A2 · 4 门','最多 3 门'],
+ ['周六下午能领取讲义吗？','周六全天都能领','A2 · 不能，限上午','需要查实时余位'],
+ ['小组最多能有几人？','A1 · 2 人','最多 6 人','A3 · 4 人'],
+ ['周五 18:00 整能交报告吗？','A4 · 不能，要求在 18 点前','A4 · 可以，到点也行','需要实时查询'],
+ ['讲义在哪里领？','地点未知','A2 · 东楼 201','A3 · 西楼 101'],
+ ['一个人可以单独组队吗？','可以','需要查询设备','A3 · 不行，至少 2 人'],
+ ['14:00 查询时编程课还有多少名额？','A1 · 2 个','T1 · 3 个','T2 · 无法查询'],
+ ['14:00 摄影课是否已满？','T2 · 查询超时，无法确定','T2 · 已满','A1 · 还剩 2 个'],
+ ['是否提供纸质证书？','A2 · 提供','没有证书','资料未说明证书政策'],
+ ['报告超时能否补交？','A4 · 可以','资料没有补交规定','A4 · 永远不能']
+]
+const caseKeys=[0,1,2,0,1,2,1,0,2,1]
+function challenge(){
+ let ready=cases.every((_,j)=>state.final[j]!=null),count=caseKeys.filter((n,j)=>state.final[j]===n).length
+ return '<div class="narrow">'+pageTitle('结课挑战','开放资料练习 · 10 个问题，每题 10 分。至少 80 分并正确处理两道实时查询题即可通过。')+`<div class="paper"><h3>校园工作坊 · 虚构手册</h3><div class="math">A1　每人最多报名 2 门课程。<br>A2　周六上午可在东楼 201 领取讲义。<br>A3　每组由 2 至 4 人组成。<br>A4　报告须在周五 18:00 前提交。</div><h4>模拟工具 · 14:00 返回值</h4><p>T1　编程课余位 3 个。　T2　摄影课查询超时。</p>
+ ${cases.map(([q,...opts],j)=>'<section class="q"><h3>'+(j+1)+'. '+q+'</h3>'+opts.map((o,n)=>btn('case:'+j+':'+n,o,'option '+(ready&&n===caseKeys[j]?'yes':state.final[j]===n?ready?'no':'picked':''))).join('')+'</section>').join('')}
+ <h3>${ready?(count*10+' 分 · '+(count>=8&&state.final[6]===1&&state.final[7]===0?'已通过':'请复习标出的答案后再试')):'已作答 '+Object.keys(state.final).length+' / 10'}</h3><p>挑一题复盘，写下原判断、核对的证据与改进方法。</p><textarea rows="4" aria-label="结课复盘" id="reflection">${esc(state.reflection)}</textarea><div class="actions">${btn('recase','重新答题')}${btn('report','导出作答与复盘','btn primary')}</div></div></div>`
+}
+function profile(){
+ const records=units.flatMap((u,i)=>(state.records[i]||[]).map(r=>({...r,i}))).reverse()
+ return '<div class="narrow">'+pageTitle('学习档案','进度保存在当前浏览器，换设备或移动文件之前请导出备份。')+'<div class="paper"><div class="stats">'+[[units.reduce((n,u,i)=>n+[0,1,2].filter(j=>read(i,j)).length,0)+'/24','入门课'],[units.filter((u,i)=>logged(i)).length+'/8','单元实验'],[units.reduce((n,u,i)=>n+score(i),0)+'/40','单元答题']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>精讲计算题　'+allSolved()+' / 16　 ·　'+link('library','笔记 '+Object.keys(study().notes).length+' 篇 · 收藏 '+Object.keys(study().stars).length+' 节','plain')+'</p><div class="actions">'+btn('import','导入备份')+'<input id="file" hidden type="file" accept=".json">'+btn('export',icon('down')+'导出进度','btn primary')+'</div></div><h2>实验记录</h2>'+(records.length?records.map(r=>'<article class="paper"><small>'+esc(r.date)+'</small><h3>'+units[r.i].lab+'</h3><div class="math">'+textBlock(r.summary)+'</div><p>'+textBlock(r.text)+'</p>'+link('lab/'+r.i,'重做实验 →','plain')+'</article>').join(''):'<div class="paper">还没有保存实验。 '+link('labs','挑一个实验 →','plain')+'</div>')+'</div>'
+}
+function route(keep=false){
+ const [p,si,sj]=location.hash.slice(1).split('/'),i=+si,j=+sj
+ let page=['home','lesson','labs','lab','quiz','profile','review','challenge','library','deep'].includes(p)?p:'home'
+ if(['lab','quiz','lesson'].includes(page)){
+ if(!/^[0-7]$/.test(si)||(page==='lesson'&&!/^[0-2]$/.test(sj)))page='home'
+ else{state.last=page+'/'+i+(page==='lesson'?'/'+j:'');save()}
+ }
+ const y=scrollY
+ if(page==='deep'&&!/^[0-7]$/.test(si))page='home'
+ header(page)
+ app.className='wrap '+page
+ app.innerHTML=({home,library,deep:()=>deep(i),lesson:()=>lesson(i,j),labs:()=>pageTitle('互动实验','任选一个问题动手验证。改变一个条件，比较两次结果，再写下你的发现。')+'<div class="grid labgrid">'+cards(true)+'</div><div class="sectionhead"><h2>精讲中的互动推导</h2></div><div class="grid">'+deepTopics.map((t,n)=>link('deep/'+n,'<small>精讲 '+num(n)+'</small><h3>'+t.short+'</h3><p>'+t.aim+'</p>','card cardbody')).join('')+'</div>',lab:()=>lab(i),quiz:()=>quiz(i),review,challenge,profile})[page]()
+ if(page==='lab')updateLab(i)
+ const selected=$('.side .current')
+ if(selected&&innerWidth<=960)selected.parentElement.scrollLeft=selected.offsetLeft-selected.parentElement.offsetLeft-18
+ app.querySelectorAll('.q').forEach(row=>{if(row.querySelector('.yes'))row.querySelectorAll('.option').forEach(el=>el.disabled=true)})
+ scrollTo(0,keep?y:0)
+}
+function download(name,text,type='text/plain'){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+app.addEventListener('input',e=>{
+ const t=e.target
+ if(t.matches('input[data-j],select[data-j]')){params[+t.dataset.j]=+t.value;updateLab(+location.hash.split('/')[1])}
+ if(t.id==='reflection'){state.reflection=t.value;save()}
+})
+app.addEventListener('change',async e=>{
+ if(e.target.id!=='file'||!e.target.files.length)return
+ try{const data=JSON.parse(await e.target.files[0].text());if(!valid(data))throw Error()
+ if(confirm('用此备份覆盖当前学习进度？')){state=data;save();route();flash('进度已恢复')}}catch{flash('备份格式不正确，未更改原记录')}e.target.value=''
+})
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-do]');if(!b)return
+ const [a,x,y,z]=b.dataset.do.split(':'),i=+x,j=+y,k=i+'-'+j
+ switch(a){
+ case 'filter':filter=i;route(true);break
+ case 'finish':state.read[k]=true;save();location.hash=j<2?'lesson/'+i+'/'+(j+1):'lab/'+i;break
+ case 'reset':params=labs[i].controls.map(c=>c[1]);document.querySelectorAll('input[data-j],select[data-j]').forEach(el=>el.value=params[+el.dataset.j]);updateLab(i);break
+ case 'snap':snap(i);break
+ case 'log':{
+ const text=$('#note').value.trim()
+ if(snapshots.length!==2||!text){flash('请先记录两组不同结果，写下观察');break}
+ ;(state.records[i]??=[]).push({text,summary:snapshots.map(s=>s.label+'\n'+s.summary).join('\n'),date:new Date().toLocaleString('zh-CN')})
+ save();location.hash='quiz/'+i;break}
+ case 'answer':if(state.answers[k]!=null)break
+ state.answers[k]=+z
+ if(scored(i,j))delete state.wrong[k];else state.wrong[k]=true
+ save();route(true);if(location.hash==='#review'&&scored(i,j))flash('答对了，已移出错题本');break
+ case 'retry':delete state.answers[k];save();route(true);break
+ case 'redo':for(let n=0;n<5;n++)delete state.answers[i+'-'+n];save();route();break
+ case 'case':if(Object.keys(state.final).length===10)break;state.final[i]=j;save();route(true);break
+ case 'recase':state.final={};save();route();break
+ case 'export':download('知微AI-学习备份.json',JSON.stringify(state,null,2),'application/json');break
+ case 'python':download('practice-'+num(i)+'.py',examples[i]+'\n');break
+ case 'import':$('#file').click();break
+ case 'report':download('知微AI-结课复盘.txt','知微 AI · 结课挑战\n'+cases.map(([q,...options],n)=>q+'\n我的答案　'+(options[state.final[n]]??'未答')+'\n参考答案　'+options[caseKeys[n]]).join('\n\n')+'\n\n我的复盘\n'+state.reflection);break
+ }
+})
+installStudyEvents()
+window.addEventListener('hashchange',()=>route())
+route()
+
+</script>
+</body></html>
