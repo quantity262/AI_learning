@@ -6,7 +6,7 @@ function safeStudy(d){
  if(d===undefined)return true
  if(!d||typeof d.recent!=='string'||(d.recent&&!/^deep\/[0-7]$/.test(d.recent)))return false
  const isMap=(obj,re,test)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.entries(obj).every(([k,v])=>re.test(k)&&test(v))
- const lessonKey=/^(deep\/[0-7]|lesson\/[0-7]\/[0-2])$/
+ const lessonKey=/^(advance\/(?:[0-9]|1[01])\/[01]|deep\/[0-7]|lesson\/(?:[0-9]|1[01])\/[0-2])$/
  return isMap(d.notes,lessonKey,x=>typeof x==='string')&&isMap(d.stars,lessonKey,x=>x===true)&&isMap(d.solved,/^[0-7]-[01]$/,x=>x===true)
 }
 function study(){
@@ -20,7 +20,7 @@ function notes(key){
 }
 function extended(i,j){
  const [ask,story,trap,prompt,answer,d]=transfer[3*i+j]
- return '<section class="transfer"><div class="kicker">换个场景</div><h3>'+ask+'</h3><p>'+story+'</p><blockquote><b>容易混淆的地方</b><br>'+trap+'</blockquote><h4>'+prompt+'</h4><details><summary>对照你的思路</summary><p>'+answer+'</p></details>'+link('deep/'+d,'关联精讲　'+deepTopics[d].title+icon('arrow',17),'plain')+'</section>'+notes('lesson/'+i+'/'+j)
+ return '<details class="transfer"><summary>选学 · 换个场景　'+ask+'</summary><p>'+story+'</p><blockquote><b>容易混淆的地方</b><br>'+trap+'</blockquote><h4>'+prompt+'</h4><details><summary>对照你的思路</summary><p>'+answer+'</p></details>'+(d===null?'':link('deep/'+d,'关联精讲　'+deepTopics[d].title+icon('arrow',17),'plain'))+'</details>'+notes('lesson/'+i+'/'+j)
 }
 const solvedCount=i=>Number(!!study().solved[i+'-0'])+Number(!!study().solved[i+'-1'])
 const allSolved=()=>Object.keys(study().solved).length
@@ -29,20 +29,20 @@ function studyStrip(){
 }
 let libraryFilter=0,libraryQuery=''
 function contents(){
- const courses=units.flatMap((u,i)=>u.lessons.map((l,j)=>({key:'lesson/'+i+'/'+j,label:'单元 '+num(i)+' · '+u.tag,title:l[0],search:l.join(' ')+transfer[i*3+j].join(' ')})))
- const topics=deepTopics.map((t,i)=>({key:'deep/'+i,label:'精讲 '+num(i)+' · '+t.short,title:t.title,search:[t.tags,t.aim,t.intro,t.steps.flat().join(' '),t.trap].join(' ')}))
- return [...topics,...courses]
+ const courses=pathOrder.flatMap(i=>units[i].lessons.map((l,j)=>({key:'lesson/'+i+'/'+j,label:'阶段 '+stageNo(i)+' · '+units[i].tag,title:l[0],search:l.join(' ')+Casebook.get(i,j).flat(2).join(' ')+transfer[i*3+j].join(' ')+Guide.stages[stageIndex(i)].goals[j]+Guide.outline(stageIndex(i),l.join(" "))})))
+ const topics=deepTopics.map((t,i)=>({key:'deep/'+i,label:'精讲 '+num(i)+' · '+t.short,title:t.title,search:[t.tags,t.aim,Guide.deepNotes[i],t.intro,t.steps.flat().join(' '),t.trap].join(' ')}))
+ return [...courses,...topics,...Expansion.listing()]
 }
 function libraryList(){
  let q=libraryQuery.trim().toLowerCase(),rows=contents().filter(e=>{
  const note=study().notes[e.key]||''
- const mode=[true,e.key.startsWith('deep/'),!!study().stars[e.key],!!note.trim()][libraryFilter]
+ const mode=[true,e.key.startsWith('lesson/'),e.key.startsWith('deep/'),!!study().stars[e.key],!!note.trim(),e.key.startsWith('advance/')][libraryFilter]
  return mode&&[e.title,e.label,e.search,note].join(' ').toLowerCase().includes(q)
  })
  return '<p class="hint">找到 '+rows.length+' 节课</p>'+rows.map(e=>link(e.key,'<span><small>'+e.label+(study().stars[e.key]?'　★ 已收藏':'')+'</small><b>'+e.title+'</b>'+(study().notes[e.key]?'<span class="preview">'+esc(study().notes[e.key])+'</span>':'')+'</span>'+icon('arrow'),'librow')).join('')+(rows.length?'':'<p>没有匹配的课程。可以更换关键词或切换分类。</p>')
 }
 function library(){
- return '<div class="narrow">'+pageTitle('课程与笔记','搜索课程正文、精讲和自己的笔记。精讲从向量出发，逐步算出下一个词。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','精讲','收藏','笔记'].map((t,i)=>btn('view:'+i,t,i===libraryFilter?'chosen':'')).join('')+'</div><div id="found">'+libraryList()+'</div></div></div>'
+ return '<div class="narrow">'+pageTitle('课程与笔记','搜索 36 节阶段课、8 节精讲、24 节进阶课和自己的笔记。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','阶段课','精讲','收藏','笔记','进阶'].map((t,i)=>btn('view:'+i,t,i===libraryFilter?'chosen':'')).join('')+ '</div>'+Casebook.progress()+'<div id="found">'+libraryList()+'</div></div></div>'
 }
 let deepParams=[]
 function deepControls(i){
@@ -70,12 +70,12 @@ function deep(i){
  <article class="paper deeparticle"><div class="kicker">精讲 ${num(i)} / 08　·　${i<4?'数学基础':'单头注意力与生成'}</div>
  <h1>${t.title}</h1>${toolsForLesson(key)}
  <div class="goal"><strong>本节目标</strong>　${t.aim}<br>${link('lesson/'+u+'/'+l,'回顾基础课 · '+units[u].lessons[l][0]+' →','plain')}</div>
- <p class="lead">${t.intro}</p>
- ${t.steps.map(([name,body,f],idx)=>'<h3><span class="badge">'+(idx+1)+'</span>'+name+'</h3><p>'+body+'</p><div class="formula">'+textBlock(f)+'</div>'+(idx===0?'<div class="workbench"><div class="actions"><h4>动手验证</h4>'+btn('default:'+i,icon('refresh',16)+' 恢复默认','plain')+'</div><p>'+t.try+'</p><div class="controls">'+deepControls(i)+'</div><div id="deepvisual" aria-live="polite">'+deepLabs[i][1](deepParams)+'</div></div>':'')).join('')}
+ ${Guide.deep(i)}<p class="lead">${t.intro}</p>
+ ${t.steps.map(([name,body,f],idx)=>'<h3><span class="badge">'+(idx+1)+'</span>'+name+'</h3><p>'+body+'</p><div class="formula">'+textBlock(f)+'</div>'+(idx===t.steps.length-1?'<div class="workbench"><div class="actions"><h4>动手验证</h4>'+btn('default:'+i,icon('refresh',16)+' 恢复默认','plain')+'</div><p>'+t.try+'</p><div class="controls">'+deepControls(i)+'</div><div id="deepvisual" aria-live="polite">'+deepLabs[i][1](deepParams)+'</div></div>':'')).join('')}
  <blockquote><b>容易混淆的地方</b><br>${t.trap}</blockquote>
  <details><summary>Python 练习 · ${t.short}</summary><p>${t.code}</p><pre><code>${esc(deepExamples[i])}</code></pre>${btn('practice:'+i,icon('down')+' 下载 Python 练习','btn')}</details>
  <h3>换一组数字再算一次</h3><p class="hint">按题目给出的条件计算，和上面的可调参数相互独立。答对后自动记录。</p>${numeric(i,0)+numeric(i,1)}
- ${notes(key)}<div class="actions">${i?link('deep/'+(i-1),'上一节','btn'):back()}${i<7?link('deep/'+(i+1),'下一节 · '+deepTopics[i+1].short+icon('arrow',17),'btn primary'):link('library','查看课程与笔记','btn primary')}</div></article></div>`
+ ${i>=4?Workshop.banner():''}${notes(key)}<div class="actions">${i?link('deep/'+(i-1),'上一节','btn'):back()}${i<7?link('deep/'+(i+1),'下一节 · '+deepTopics[i+1].short+icon('arrow',17),'btn primary'):link('library','查看课程与笔记','btn primary')}</div></article></div>`
 }
 function installStudyEvents(){
  app.addEventListener('input',e=>{

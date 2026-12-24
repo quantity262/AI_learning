@@ -3,12 +3,12 @@ const $=s=>document.querySelector(s), app=$('#app'),key='zhiwei.study.v1'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const textBlock=s=>esc(s).replaceAll('\n','<br>')
 const fresh=()=>({version:1,read:{},answers:{},records:{},wrong:{},last:'',final:{},reflection:''})
-let state=fresh(), filter=0, flashTimer, memoryOnly=false
+let state=fresh(), flashTimer, memoryOnly=false
 function valid(x){
- if(!safeStudy(x?.study))return false
+ if(!Casebook.valid(x?.caseAnswers)||!Interview.valid(x?.interview)||!Expansion.valid(x?.extra)||!Workshop.valid(x?.workshop)||!safeStudy(x?.study))return false
  if(!x||x.version!==1||!['read','answers','records','wrong','final'].every(k=>x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k])))return false
  if(!Object.values(x.records).every(a=>Array.isArray(a)&&a.every(r=>r&&typeof r.text==='string'&&typeof r.summary==='string'&&typeof r.date==='string')))return false
- return Object.keys(x.wrong).every(k=>/^[0-7]-[0-4]$/.test(k))&&Object.values(x.answers).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&Object.values(x.final).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&typeof x.reflection==='string'&&typeof x.last==='string'&&(!x.last||/^(lesson\/[0-7]\/[0-2]|lab\/[0-7]|quiz\/[0-7])$/.test(x.last))
+ return Object.keys(x.wrong).every(k=>/^(?:[0-9]|1[01])-[0-4]$/.test(k))&&Object.values(x.answers).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&Object.values(x.final).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&typeof x.reflection==='string'&&typeof x.last==='string'&&(!x.last||/^(lesson\/(?:[0-9]|1[01])\/[0-2]|lab\/(?:[0-9]|1[01])|quiz\/(?:[0-9]|1[01]))$/.test(x.last))
 }
 try{let cached=JSON.parse(localStorage.getItem(key));if(valid(cached))state=cached}catch{memoryOnly=true}
 function flash(msg){$('#toast').textContent=msg;$('#toast').className='on';clearTimeout(flashTimer);flashTimer=setTimeout(()=>$('#toast').className='',2600)}
@@ -17,7 +17,7 @@ const num=i=>String(i+1).padStart(2,'0')
 const link=(href,label,cls='')=>`<a href="#${href}" class="${cls}">${label}</a>`
 const btn=(action,label,cls='btn')=>`<button type="button" class="${cls}" data-do="${action}">${label}</button>`
 const progress=p=>`<div class="meter"><i style="width:${p}%"></i></div><small>${p}%</small>`
-const back=(to='home',title='学习中心')=>link(to,icon('back',17)+title,'back')
+const back=(to='home',title='学习地图')=>link(to,icon('back',17)+title,'back')
 const question=(i,j)=>{const [ask,...parts]=units[i].quiz[j].split('|'),explain=parts.pop(),correct=parts.findIndex(o=>o.startsWith('*'));return {ask,opts:parts.map(s=>s.replace(/^\*/,'')),correct,explain}}
 const scored=(i,j)=>state.answers[i+'-'+j]===question(i,j).correct
 const score=i=>units[i].quiz.filter((_,j)=>scored(i,j)).length
@@ -27,37 +27,27 @@ const logged=i=>!!state.records[i]?.length
 const percent=i=>([0,1,2].filter(j=>read(i,j)).length+Number(logged(i))+Number(passed(i)))*20
 function start(i){let j=[0,1,2].find(j=>!read(i,j));return j!=null?'lesson/'+i+'/'+j:!logged(i)?'lab/'+i:!passed(i)?'quiz/'+i:'lesson/'+i+'/0'}
 function header(page){
- const nav=[['home','学习中心','home'],['library','课程库','book'],['labs','互动实验','lab'],['review','错题本','note'],['challenge','结课挑战','cup']]
- const active=({deep:'library',lab:'labs',lesson:'home',quiz:'home'})[page]||page
+ const nav=[['home','学习地图','home'],['library','课程库','book'],['labs','互动实验','lab'],['academy','进阶实战','edit'],['review','错题本','note'],['challenge','结课挑战','cup']]
+ const active=({casebook:'library',interview:'academy',advance:'academy',project:'academy',gallery:'labs',visual:'labs',transformer:'labs',deep:'library',lab:'labs',lesson:'home',quiz:'home'})[page]||page
  $('#header').innerHTML='<div class="wrap nav">'+link('home',logo+'<b>知微 <span>AI</span></b>','brand')+'<nav>'+nav.map(([id,name,g])=>link(id,icon(g,18)+name,active===id?'active':'')).join('')+'</nav>'+link('profile',icon('chart',17)+'学习档案<span class="avatar">'+logo+'</span>',active==='profile'?'profile active':'profile')+'</div>'
 }
-function cards(isLab=false){
- return units.map((u,i)=>{
- if(!isLab&&((filter===1&&i>=4)||(filter===2&&i<4)))return ''
- const p=percent(i)
- return link(isLab?'lab/'+i:start(i),`<div class="cover" style="--wash:${u.color}"><span>${num(i)}</span>${artwork(i)}</div><div class="cardbody"><h3>${isLab?u.lab:u.tag}</h3><p>${isLab?labs[i].prompt:u.title}</p>${isLab?'<div class="go">'+(logged(i)?'再做一次':'进入实验')+icon('arrow',17)+'</div>':'<div class="meta">'+icon('book',15)+' 3 节课 <i></i>'+icon('lab',15)+' 1 个实验 <i></i>'+icon('edit',14)+' 5 道题</div><div class="progress">'+progress(p)+'</div>'}</div>`,'card')
+function cards(){
+ return pathOrder.map(i=>{
+ const u=units[i]
+ return link('lab/'+i,`<div class="cover" style="--wash:${u.color}"><span>${stageNo(i)}</span>${Roadmap.illustration(i)}</div><div class="cardbody"><h3>${u.lab}</h3><p>${labs[i].prompt}</p><div class="go">${logged(i)?'再做一次':'进入实验'}${icon('arrow',17)}</div></div>`,'card')
  }).join('')
 }
-function home(){
- let i=state.last?Number(state.last.split('/')[1]):0
- if(percent(i)===100)i=units.findIndex((u,j)=>percent(j)<100)
- const finished=i<0
- if(finished)i=7
- const u=units[i],continuing=!!state.last
- const dest=finished?'challenge':(state.last&&+state.last.split('/')[1]===i?state.last:start(i))
- return `<section class="hero"><div class="copy"><div class="eyebrow"><i></i>${finished?'全部单元已完成':(continuing?'继续上次学习':'入门推荐')+'　/　单元 '+num(i)}</div><h1>${finished?'准备好结课挑战了吗？':u.title}</h1><p>${finished?'用一份新的课程手册，解决 10 个真实场景中的问题。':u.intro}</p>${link(dest,(finished?'开始挑战':continuing?'继续学习':'开始学习')+icon('arrow',21),'btn primary')}</div><div class="heroart">${heroArt()}</div></section>
- ${studyStrip()}<div class="sectionhead"><h2>学习路径 <small>已完成 ${units.filter((_,j)=>percent(j)===100).length} / 8 单元</small></h2><div class="filters">${['全部课程','AI 基础','大模型'].map((v,j)=>btn('filter:'+j,v,filter===j?'chosen':'')).join('')}</div></div><div class="grid">${cards()}</div>`
-}
+const home=Roadmap.home
 const pageTitle=(title,desc)=>`<div class="title"><h1>${title}</h1><p>${desc}</p></div>`
 function sidebar(i,active){
  let u=units[i]
- let list=u.lessons.map((a,j)=>['lesson/'+i+'/'+j,a[0],read(i,j)]).concat([['lab/'+i,u.lab,logged(i)],['quiz/'+i,'单元测验',passed(i)]])
- return `<aside>${back()}<div class="side"><div class="sidehead" style="background:${u.color}"><small>单元 ${num(i)}</small><h3>${u.tag}</h3><div class="progress">${progress(percent(i))}</div></div>${list.map(([href,name,done],j)=>link(href,'<span class="step '+(done?'complete':'')+'">'+(done?icon('ok',15):j<3?j+1:icon(j===3?'lab':'edit',16))+'</span>'+name,j===active?'part current':'part')).join('')}</div></aside>`
+ let list=u.lessons.map((a,j)=>['lesson/'+i+'/'+j,a[0],read(i,j)]).concat([['lab/'+i,u.lab,logged(i)],['quiz/'+i,'阶段测验',passed(i)]])
+ return `<aside>${back()}<div class="side"><div class="sidehead" style="background:${u.color}"><small>阶段 ${stageNo(i)}</small><h3>${u.tag}</h3><div class="progress">${progress(percent(i))}</div></div>${list.map(([href,name,done],j)=>link(href,'<span class="step '+(done?'complete':'')+'">'+(done?icon('ok',15):j<3?j+1:icon(j===3?'lab':'edit',16))+'</span>'+name,j===active?'part current':'part')).join('')}</div></aside>`
 }
 const layout=(i,active,content)=>'<div class="layout">'+sidebar(i,active)+'<article class="paper">'+content+'</article></div>'
 function lesson(i,j){
  const [name,lead,body,example,ask,answer]=units[i].lessons[j]
- return layout(i,j,`<div class="kicker">第 ${j+1} / 3 节　·　${units[i].tag}</div><h1>${name}</h1>${toolsForLesson("lesson/"+i+"/"+j)}<p class="lead">${lead}</p><h3>理解原理</h3><p>${body}</p><div class="example"><h4>${icon('book')} 看个例子</h4><p>${textBlock(example)}</p></div><h3>想一想</h3><p>${ask}</p><details><summary>查看参考答案</summary><p>${answer}</p></details>${extended(i,j)}<div class="actions">${j?link('lesson/'+i+'/'+(j-1),icon('back')+'上一节','btn'):back()} ${btn('finish:'+i+':'+j,(read(i,j)?'继续':'学完了')+'，'+(j<2?'下一节':'去做实验')+icon('arrow'),'btn primary')}</div>`)
+ return layout(i,j,`<div class="kicker">第 ${j+1} / 3 节　·　${units[i].tag}</div><h1>${name}</h1>${toolsForLesson("lesson/"+i+"/"+j)}${Guide.head(i,j)}<p class="lead">${lead}</p><h3>理解原理</h3><p>${body}</p>${Guide.example(i,j,example)}${Casebook.lesson(i,j)}<h3>想一想</h3><p>${ask}</p><details><summary>查看参考答案</summary><p>${answer}</p></details>${extended(i,j)}${j===2?Roadmap.related(i):""}<div class="actions">${j?link('lesson/'+i+'/'+(j-1),icon('back')+'上一节','btn'):back()} ${btn('finish:'+i+':'+j,(read(i,j)?'继续':'学完了')+'，'+(j<2?'下一节':'去做实验')+icon('arrow'),'btn primary')}</div>`)
 }
 let params=[], snapshots=[]
 function paramLabels(i){return labs[i].controls.map(([title,a,b,c,d,m],j)=>title+' '+(Array.isArray(b)?b[params[j]]:params[j]/(m||1))).join(' · ')}
@@ -85,16 +75,16 @@ function snap(i){
 }
 function item(i,j,review=false){
  const k=i+'-'+j,q=question(i,j),a=state.answers[k],answered=a!=null
- return `<section class="q" id="q${k}"><small>${review?units[i].tag+' · ':''}${j===4?'迁移题':'第 '+(j+1)+' 题'}</small><h3>${q.ask}</h3>${q.opts.map((v,n)=>btn('answer:'+i+':'+j+':'+n,'<span>'+('ABC'[n])+'</span>'+v,'option '+(answered&&n===q.correct?'yes':n===a?'no':''))).join('')}${answered?'<div class="feedback"><b>'+(a===q.correct?'答对了':'再想一想')+'</b>　'+q.explain+' '+(a===q.correct?'':btn('retry:'+i+':'+j,'重新作答','plain'))+'</div>':''}</section>`
+ return `<section class="q" id="q${k}"><small>${review?units[i].tag+' · ':''}${j===4?'迁移题':'第 '+(j+1)+' 题'}</small><h3>${q.ask}</h3>${q.opts.map((v,n)=>btn('answer:'+i+':'+j+':'+n,'<span>'+('ABC'[n])+'</span>'+v,'option '+(answered&&n===q.correct?'yes':n===a?'no':''))).join('')}${answered?'<div class="feedback"><b>'+(a===q.correct?'答对了':'再想一想')+'</b>　'+q.explain+' '+(a===q.correct?'':btn('retry:'+i+':'+j,'重新作答','plain')+Guide.recall(i,j,review))+'</div>':''}</section>`
 }
 function quiz(i){
  const done=units[i].quiz.filter((_,j)=>state.answers[i+'-'+j]!=null).length
  const missing=[0,1,2].some(j=>!read(i,j))||!logged(i)
- return layout(i,4,`<div class="kicker">单元 ${num(i)}　/　自我检测</div><h1>单元测验</h1><p>答对至少 4 题，并答对第 5 题即可通过。完成三节课、保存实验并通过测验后，单元进度达到 100%。</p>${units[i].quiz.map((_,j)=>item(i,j)).join('')}<div class="score"><h3>${passed(i)?'测验通过':done===5?'再练一次':'已作答 '+done+' / 5'}　·　答对 ${score(i)} 题</h3>${passed(i)&&missing?'<p>还有课程或实验未完成，可以回去补上。</p>':''}<div class="actions">${btn('redo:'+i,'重做本单元')}${passed(i)&&missing?link(start(i),'补齐单元任务','btn primary'):i===7?link('challenge','结课挑战','btn primary'):link(start(i+1),'下一单元 '+icon('arrow'),'btn primary')}</div></div>`)
+ return layout(i,4,`<div class="kicker">阶段 ${stageNo(i)}　/　自我检测</div><h1>阶段测验</h1><p>答对至少 4 题，并答对第 5 题即可通过。完成三节课、保存实验并通过测验后，阶段进度达到 100%。进阶课可以稍后再学。</p>${units[i].quiz.map((_,j)=>item(i,j)).join('')}<div class="score"><h3>${passed(i)?'测验通过':done===5?'再练一次':'已作答 '+done+' / 5'}　·　答对 ${score(i)} 题</h3>${passed(i)&&missing?'<p>还有课程或实验未完成，可以回去补上。</p>':''}<div class="actions">${btn('redo:'+i,'重做本阶段')}${passed(i)&&missing?link(start(i),'补齐阶段任务','btn primary'):stageIndex(i)===pathOrder.length-1?link('challenge','结课挑战','btn primary'):link(start(pathOrder[stageIndex(i)+1]),'下一阶段 '+icon('arrow'),'btn primary')}</div></div>`)
 }
 function review(){
- const keys=Object.keys(state.wrong).filter(k=>!scored(...k.split('-').map(Number)))
- return '<div class="narrow">'+pageTitle('错题本','还有 '+keys.length+' 道题待巩固。答对后会自动移出。')+(keys.length?'<div class="paper">'+keys.map(k=>item(...k.split('-').map(Number),true)).join('')+'</div>':'<div class="paper empty">'+artwork(6)+'<h3>目前没有待复习的题</h3>'+link('home','回到学习中心','btn primary')+'</div>')+'</div>'
+ const extra=Casebook.review()+Expansion.review(),keys=Object.keys(state.wrong).filter(k=>!scored(...k.split('-').map(Number)))
+ return '<div class="narrow">'+pageTitle('错题本','还有 '+(keys.length+Casebook.mistakes().length+Object.keys(state.extra?.wrong||{}).length)+' 道题待巩固。答对后会自动移出。')+(extra?'<div class="paper">'+extra+'</div>':'')+(keys.length?'<div class="paper">'+keys.map(k=>item(...k.split('-').map(Number),true)).join('')+'</div>':extra?'':'<div class="paper empty">'+artwork(6)+'<h3>目前没有待复习的题</h3>'+link('home','回到学习中心','btn primary')+'</div>')+'</div>'
 }
 const cases=[
  ['一次最多可以报名几门课？','A1 · 2 门','A2 · 4 门','最多 3 门'],
@@ -117,25 +107,30 @@ function challenge(){
 }
 function profile(){
  const records=units.flatMap((u,i)=>(state.records[i]||[]).map(r=>({...r,i}))).reverse()
- return '<div class="narrow">'+pageTitle('学习档案','进度保存在当前浏览器，换设备或移动文件之前请导出备份。')+'<div class="paper"><div class="stats">'+[[units.reduce((n,u,i)=>n+[0,1,2].filter(j=>read(i,j)).length,0)+'/24','入门课'],[units.filter((u,i)=>logged(i)).length+'/8','单元实验'],[units.reduce((n,u,i)=>n+score(i),0)+'/40','单元答题']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>精讲计算题　'+allSolved()+' / 16　 ·　'+link('library','笔记 '+Object.keys(study().notes).length+' 篇 · 收藏 '+Object.keys(study().stars).length+' 节','plain')+'</p><div class="actions">'+btn('import','导入备份')+'<input id="file" hidden type="file" accept=".json">'+btn('export',icon('down')+'导出进度','btn primary')+'</div></div><h2>实验记录</h2>'+(records.length?records.map(r=>'<article class="paper"><small>'+esc(r.date)+'</small><h3>'+units[r.i].lab+'</h3><div class="math">'+textBlock(r.summary)+'</div><p>'+textBlock(r.text)+'</p>'+link('lab/'+r.i,'重做实验 →','plain')+'</article>').join(''):'<div class="paper">还没有保存实验。 '+link('labs','挑一个实验 →','plain')+'</div>')+'</div>'
+ return '<div class="narrow">'+pageTitle('学习档案','进度保存在当前浏览器，换设备或移动文件之前请导出备份。')+'<div class="paper"><div class="stats">'+[[units.reduce((n,u,i)=>n+[0,1,2].filter(j=>read(i,j)).length,0)+ '/36','阶段课程'],[units.filter((u,i)=>logged(i)).length+'/12','阶段实验'],[units.reduce((n,u,i)=>n+score(i),0)+'/60','阶段答题']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>精讲计算题　'+allSolved()+' / 16　 ·　'+link('library','笔记 '+Object.keys(study().notes).length+' 篇 · 收藏 '+Object.keys(study().stars).length+' 节','plain')+'</p>'+Casebook.progress()+Expansion.progress()+Interview.start()+'<div class="actions">'+btn('import','导入备份')+'<input id="file" hidden type="file" accept=".json">'+btn('export',icon('down')+'导出进度','btn primary')+'</div></div><h2>实验记录</h2>'+(records.length?records.map(r=>'<article class="paper"><small>'+esc(r.date)+'</small><h3>'+units[r.i].lab+'</h3><div class="math">'+textBlock(r.summary)+'</div><p>'+textBlock(r.text)+'</p>'+link('lab/'+r.i,'重做实验 →','plain')+'</article>').join(''):'<div class="paper">还没有保存实验。 '+link('labs','挑一个实验 →','plain')+'</div>')+'</div>'
 }
-function route(keep=false){
+function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  const [p,si,sj]=location.hash.slice(1).split('/'),i=+si,j=+sj
- let page=['home','lesson','labs','lab','quiz','profile','review','challenge','library','deep'].includes(p)?p:'home'
+ let page=['home','lesson','labs','lab','quiz','profile','review','challenge','library','deep','transformer','gallery','visual','advance','academy','project','interview','casebook'].includes(p)?p:'home'
  if(['lab','quiz','lesson'].includes(page)){
- if(!/^[0-7]$/.test(si)||(page==='lesson'&&!/^[0-2]$/.test(sj)))page='home'
- else{state.last=page+'/'+i+(page==='lesson'?'/'+j:'');save()}
+ if(!/^(?:[0-9]|1[01])$/.test(si)||(page==='lesson'&&!/^[0-2]$/.test(sj)))page='home'
+ else if(!(page==='lesson'&&/(\/(quiz|review)\/[0-4]|\/case\/review)$/.test(location.hash))){state.last=page+'/'+i+(page==='lesson'?'/'+j:'');save()}
  }
  const y=scrollY
  if(page==='deep'&&!/^[0-7]$/.test(si))page='home'
+ if(page==='visual'&&!/^(?:[1-9]|1[0-2])$/.test(si))page='gallery'
+ if(page==='advance'&&(!/^(?:[0-9]|1[01])$/.test(si)||!/^[01]$/.test(sj)))page='academy'
+ if(page==='project'&&!/^[0-3]$/.test(si))page='academy'
+ if(page==='interview'&&!/^(?:[0-9]|1[01])$/.test(si))page='academy'
  header(page)
  app.className='wrap '+page
- app.innerHTML=({home,library,deep:()=>deep(i),lesson:()=>lesson(i,j),labs:()=>pageTitle('互动实验','任选一个问题动手验证。改变一个条件，比较两次结果，再写下你的发现。')+'<div class="grid labgrid">'+cards(true)+'</div><div class="sectionhead"><h2>精讲中的互动推导</h2></div><div class="grid">'+deepTopics.map((t,n)=>link('deep/'+n,'<small>精讲 '+num(n)+'</small><h3>'+t.short+'</h3><p>'+t.aim+'</p>','card cardbody')).join('')+'</div>',lab:()=>lab(i),quiz:()=>quiz(i),review,challenge,profile})[page]()
+ app.innerHTML=({home,library,casebook:Casebook.directory,academy:Expansion.hub,interview:()=>Interview.page(i),advance:()=>Expansion.page(i,j),project:()=>Expansion.project(i),gallery:Comparison.gallery,visual:()=>Comparison.page(i-1),transformer:Workshop.page,deep:()=>deep(i),lesson:()=>lesson(i,j),labs:()=>pageTitle('互动实验','任选一个问题动手验证。改变一个条件，比较两次结果，再写下你的发现。')+link('gallery','查看 12 组动态对照图解 →','btn light')+Workshop.banner()+Expansion.labLinks()+'<div class="sectionhead"><h2>阶段实验</h2></div><div class="grid labgrid">'+cards()+'</div><div class="sectionhead"><h2>精讲中的互动推导</h2></div><div class="grid">'+deepTopics.map((t,n)=>link('deep/'+n,'<small>精讲 '+num(n)+'</small><h3>'+t.short+'</h3><p>'+t.aim+'</p>','card cardbody')).join('')+'</div>',lab:()=>lab(i),quiz:()=>quiz(i),review,challenge,profile})[page]()
+ Roadmap.mount(page);if(page==='visual')Comparison.draw()
  if(page==='lab')updateLab(i)
  const selected=$('.side .current')
  if(selected&&innerWidth<=960)selected.parentElement.scrollLeft=selected.offsetLeft-selected.parentElement.offsetLeft-18
  app.querySelectorAll('.q').forEach(row=>{if(row.querySelector('.yes'))row.querySelectorAll('.option').forEach(el=>el.disabled=true)})
- scrollTo(0,keep?y:0)
+ scrollTo(0,keep?y:0);if(!keep){Guide.resume();Casebook.resume()}
 }
 function download(name,text,type='text/plain'){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
@@ -154,7 +149,7 @@ app.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');if(!b)return
  const [a,x,y,z]=b.dataset.do.split(':'),i=+x,j=+y,k=i+'-'+j
  switch(a){
- case 'filter':filter=i;route(true);break
+
  case 'finish':state.read[k]=true;save();location.hash=j<2?'lesson/'+i+'/'+(j+1):'lab/'+i;break
  case 'reset':params=labs[i].controls.map(c=>c[1]);document.querySelectorAll('input[data-j],select[data-j]').forEach(el=>el.value=params[+el.dataset.j]);updateLab(i);break
  case 'snap':snap(i);break
@@ -172,11 +167,11 @@ app.addEventListener('click',e=>{
  case 'case':if(Object.keys(state.final).length===10)break;state.final[i]=j;save();route(true);break
  case 'recase':state.final={};save();route();break
  case 'export':download('知微AI-学习备份.json',JSON.stringify(state,null,2),'application/json');break
- case 'python':download('practice-'+num(i)+'.py',examples[i]+'\n');break
+ case 'python':download('practice-'+stageNo(i)+'.py',examples[i]+'\n');break
  case 'import':$('#file').click();break
  case 'report':download('知微AI-结课复盘.txt','知微 AI · 结课挑战\n'+cases.map(([q,...options],n)=>q+'\n我的答案　'+(options[state.final[n]]??'未答')+'\n参考答案　'+options[caseKeys[n]]).join('\n\n')+'\n\n我的复盘\n'+state.reflection);break
  }
 })
-installStudyEvents()
+installStudyEvents();Workshop.install();Roadmap.install();Comparison.install();Expansion.install();Interview.install();Casebook.install()
 window.addEventListener('hashchange',()=>route())
 route()

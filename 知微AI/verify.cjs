@@ -3,18 +3,88 @@ const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 const vm = require('node:vm')
-const scripts = ['content','language','art','labs','examples','extensions','deep-content','deep-labs','study']
+const scripts = ['content','language','art','labs','examples','extensions','deep-content','deep-labs','study','curriculum','applied-labs','visuals','advanced-content','advanced-labs','project-files','advanced','interview','guide','lesson-cases','casebook']
 const context = vm.createContext({})
 for(const name of scripts){
   const file=path.join(__dirname,name+'.js')
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file})
 }
-const api=vm.runInContext('({units, transfer, examples, deepExamples, deepTopics, deepLabs, attention, distribution, safeStudy, studyData})',context)
+const api=vm.runInContext('({Casebook,lessonCases,Guide,stageLinks,Interview,advancedContent,Applied,Expansion,projectFiles,units, labs, pathOrder, stageNo, Scenes, batchPrediction,requestTrace,toolTrace,queueTrace, transfer, examples, deepExamples, deepTopics, deepLabs, attention, distribution, safeStudy, studyData})',context)
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-9, x+' != '+y)
-assert.equal(api.units.length,8)
-assert.equal(api.transfer.length,24)
+// 检查每个学习入口和回顾目标都指向有效内容。语义对应仍需人工审读。
+assert.equal(api.lessonCases.length,12)
+assert.ok(api.Casebook.valid(undefined))
+assert.ok(api.Casebook.valid({'11-2':0,'8-0':2}))
+for(const invalid of [[],null,{'12-0':1},{'0-0':3},{'0-3':0},{'0-1':'1'}])assert.ok(!api.Casebook.valid(invalid))
+const titles=new Set()
+for(const [n,group] of api.lessonCases.entries()){
+  assert.equal(group.length,3)
+  for(const [j,row] of group.entries()){
+    assert.equal(api.Casebook.get(api.pathOrder[n],j),row)
+    assert.equal(row.length,9)
+    const [title,story,table,reason,question,a,b,c,answer]=row
+    titles.add(title)
+    assert.ok(story.length>=40&&reason.length>=60&&question.length>5,title)
+    assert.ok(table.length>=3&&table.every(line=>line.length===3&&line.every(Boolean)),title)
+    assert.ok([a,b,c].every(o=>o.length===2&&o.every(Boolean)),title)
+    assert.ok([0,1,2].includes(answer),title)
+  }
+}
+assert.equal(titles.size,36)
+console.log('36 个案例、108 条选项解析与答题记录校验通过')
+assert.equal(api.Guide.stages.length,12)
+assert.equal(api.Guide.deepNotes.length,8)
+assert.equal(api.Guide.bases.length,12)
+for(const [n,s] of api.Guide.stages.entries()){
+  const u=api.units[api.pathOrder[n]]
+  assert.equal(s.goals.length,u.lessons.length)
+  assert.ok(s.bridge&&s.goals.every(Boolean)&&s.watch&&u.lessons[s.movie])
+  assert.equal(s.quiz.length,u.quiz.length)
+  assert.ok(s.quiz.every(j=>u.lessons[j]))
+  assert.equal(s.terms.length,4)
+  assert.ok(s.terms.every(([word,meaning])=>word&&meaning))
+  assert.ok(api.stageLinks[n].every(i=>api.deepTopics[i]))
+  assert.equal(api.Guide.bases[n].length,2)
+  assert.ok(api.Guide.bases[n].every(j=>u.lessons[j]))
+}
+assert.equal(api.units.length,12)
+assert.equal(api.transfer.length,36)
+assert.equal(api.labs.length,12)
+assert.equal(api.Scenes.data.length,12)
+assert.equal(new Set(api.pathOrder).size,12)
+assert.equal(api.stageNo(7),'10')
+assert.equal(api.stageNo(8),'03')
+for(const [stage,id] of api.pathOrder.entries()){
+  const lab=api.labs[id]
+  assert.match(api.examples[id],new RegExp('阶段 '+api.stageNo(id)))
+  assert.equal(api.units[id].quiz.length,5)
+  const params=lab.controls.map(c=>c[1])
+  for(const [idx,c] of lab.controls.entries()){
+    const options=Array.isArray(c[2])?c[2].map((_,i)=>i):[c[2],c[3]]
+    for(const v of options){
+      const input=params.slice()
+      input[idx]=v
+      const result=lab.run(input)
+      assert.ok(result.visual&&result.summary&&result.why)
+      assert.doesNotMatch(result.visual+result.summary,/NaN|undefined|Infinity/)
+    }
+  }
+  for(const variant of [0,1])for(let i=0;i<api.Scenes.data[stage][2];i++){
+    const frame=api.Scenes.frame(stage,i,variant)
+    assert.ok(frame.msg&&frame.image.includes('<svg'))
+    assert.doesNotMatch(frame.msg+frame.image,/NaN|undefined|Infinity/)
+  }
+}
+assert.equal(api.batchPrediction(4,1).mse,0)
+assert.equal(api.requestTrace(640,0,400,120).timings.length,0)
+assert.equal(api.requestTrace(1024,4,400,120).timings.at(-1),1000)
+assert.equal(api.toolTrace('X',0,1).calls,0)
+assert.equal(api.toolTrace('A',1,1).status,'剩余 0 个')
+assert.equal(api.toolTrace('A',2,2).calls,2)
+assert.equal(api.queueTrace(2,50,0).p95,400)
+assert.equal(api.queueTrace(2,50,1).rows[1].latency,20)
 assert.equal(api.deepTopics.length,8)
-assert.equal(api.examples.length,8)
+assert.equal(api.examples.length,12)
 assert.equal(api.deepExamples.length,8)
 assert.equal(api.deepLabs.length,8)
 assert.ok(api.safeStudy(undefined))
@@ -25,7 +95,7 @@ for(const u of api.units){
   assert.equal(u.quiz.length,5)
   for(const question of u.quiz)assert.equal(question.split('|').filter(x=>x.startsWith('*')).length,1)
 }
-for(const section of api.transfer)assert.ok(section.length===6&&api.deepTopics[section[5]])
+for(const section of api.transfer)assert.ok(section.length===6&&(section[5]===null||api.deepTopics[section[5]]))
 for(const [i,t] of api.deepTopics.entries()){
   assert.equal(t.tasks.length,2)
   assert.ok(api.units[t.base[0]].lessons[t.base[1]])
@@ -55,4 +125,68 @@ for(const temp of [.1,1,3])for(const k of [1,2,3]){
   assert.equal(probs.filter(x=>x>0).length,k)
 }
 near(api.distribution(1,3).probs[0],0.3354171122367553)
-console.log('通过：24 节入门课、8 节精讲、实验边界、注意力、采样与存储结构')
+const {Applied,advancedContent,Expansion,projectFiles}=api
+assert.equal(advancedContent.length,12)
+assert.equal(Applied.controls.length,12)
+const backup={solved:{'11-1':true},wrong:{},projects:{3:true},pins:{}}
+assert.ok(Expansion.valid(undefined))
+assert.ok(api.safeStudy({...api.studyData(),notes:{'advance/11/1':'test'}}))
+assert.ok(!api.safeStudy({...api.studyData(),notes:{'advance/12/0':'test'}}))
+for(const [n,unit] of advancedContent.entries()){
+  assert.equal(unit.lessons.length,2)
+  for(const lesson of unit.lessons){
+    assert.equal(lesson.length,8)
+    assert.ok(lesson.every((v,i)=>i===6?Number.isFinite(v):typeof v==='string'&&v.length>0))
+  }
+  const controls=Applied.controls[n],params=controls.map(c=>c[1])
+  backup.pins[n]=params
+  for(const [j,[,init,min,max]] of controls.entries()){
+    for(const v of Array.isArray(min)?min.map((_,i)=>i):[min,init,max]){
+      const values=params.slice()
+      values[j]=v
+      const {html,summary,detail}=Applied.render(n,values)
+      assert.ok(html&&summary&&detail)
+      assert.doesNotMatch(html+summary+detail,/NaN|undefined|Infinity/)
+    }
+  }
+}
+assert.ok(Expansion.valid(backup))
+assert.ok(!Expansion.valid({...backup,pins:{0:[1,999]}}))
+assert.ok(!Expansion.valid({...backup,pins:{3:[4,0]}}))
+assert.ok(!Expansion.valid({...backup,projects:{4:true}}))
+const f=Applied.calculators
+assert.equal(api.Interview.cases.length,12)
+for(const c of api.Interview.cases){
+  assert.equal(c.length,7)
+  assert.equal(c[4].length,3)
+}
+assert.ok(api.Interview.valid(undefined))
+assert.ok(api.Interview.valid({11:{answer:'ok',follow:'',checks:[true,false,true]}}))
+assert.ok(!api.Interview.valid({0:{answer:'ok',follow:'',checks:[true]}}))
+assert.equal(f[9]([2,2,1]).hit,false)
+assert.equal(f[9]([2,3,1]).hit,true)
+near(f[0]([1,1]).best.c,2)
+near(f[1]([50,50]).kl,0)
+near(f[2]([5,0,1]).unused.length,2)
+for(const init of [0,1,2]){
+  const {history,sse}=f[3]([init,8])
+  assert.ok(history.slice(1).every((h,i)=>h.sse<=history[i].sse+1e-10))
+  assert.equal(sse.toFixed(2),['42.67','17.77','28.27'][init])
+}
+near(f[4]([0,0,3]).passed,1/64)
+assert.equal(f[5]([1,1]).scores.indexOf(Math.max(...f[5]([1,1]).scores)),1)
+near(f[6]([512,32,8,0]).bytes,2*12*544*8*64*2)
+near(f[7]([64,64,32]).ratio,1)
+assert.equal(f[8]([2,2]).stop,2)
+assert.equal(f[9]([2,60,1]).rank,1)
+assert.equal(f[10]([120,200,1]).total,300)
+assert.equal(f[11]([90,450]).left,0)
+assert.equal(projectFiles.length,4)
+for(const [i,{file,solution,starter}] of projectFiles.entries()){
+  assert.equal(solution,fs.readFileSync(path.join(__dirname,'projects',file),'utf8'))
+  assert.equal(starter,fs.readFileSync(path.join(__dirname,'projects','starter',file),'utf8'))
+  assert.equal((starter.match(/TODO 请/g)||[]).length,i===3?1:2)
+  assert.doesNotMatch(starter,/BEGIN TODO|END TODO/)
+  assert.match(starter,/PASS /)
+}
+console.log('通过 60 道题回顾映射、12 阶段、68 节课程、12 组图解、32 个实验与推导、4 套项目文件、12 个面试案例、采样与存储结构')

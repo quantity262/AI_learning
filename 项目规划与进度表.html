@@ -1,0 +1,420 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 学习实验室 · 项目规划与进度表</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{font:16px/1.8 "Microsoft YaHei UI","PingFang SC",sans-serif;margin:0;color:#1e3836;background:#faf9f4}a{text-decoration:none;color:inherit}button,input{cursor:pointer;accent-color:#107565}button{border:1px solid #aac5ba;border-radius:5px;color:#16564a;padding:6px 12px;background:#fff;font:inherit;font-size:14px}button:hover{background:#e0efe6}
+header{background:#103d38;color:#fff}header>div,.page{max-width:1210px;margin:auto;padding:0 48px;display:flex}header>div{align-items:center;justify-content:space-between;gap:38px;padding-block:42px}header svg{width:30%;flex:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,4.4vw,63px);line-height:1.3;letter-spacing:.02em;margin:12px 0}header p{color:#dcebe5;max-width:665px;font-size:17px}header small{color:#ecfd85;font-size:14px;letter-spacing:.14em}header a{display:inline-block;margin:25px 18px 0 0;font-size:15px;color:#fff;border-bottom:1px solid #92afa1}header a:first-child{background:#edfc88;color:#153934;padding:7px 16px;border:0;border-radius:4px;font-weight:700}
+.page{gap:6%;align-items:start;padding-bottom:100px}aside{width:205px;flex:none;position:sticky;top:0;padding:32px 0;max-height:100vh;overflow:auto}main{min-width:0;flex:1}nav a{padding:7px 9px;display:block;font-size:15px;border-left:3px solid transparent}nav a:hover,nav a.active{background:#e5eee7;border-color:#087360}i,em,output{font:normal 15px Consolas,monospace;color:#107763;margin-right:16px}em{float:right;margin:6px 0}aside p{font-size:13px;color:#55716c}aside .row{font-weight:bold}progress{accent-color:#0b7462;width:100%;height:12px;display:block;margin:9px 0 5px}nav{margin:22px 0;border-block:1px solid #ccd8ce;padding:14px 0}
+section{padding:36px 0 30px;border-bottom:1px solid #baccc3}h2{font-size:27px;color:#133e37;margin-bottom:20px;line-height:1.4}h2 i{font-size:19px;vertical-align:3px}section p{margin:15px 0}strong{color:#095c4d}ol{padding-left:24px}li{margin:6px 0}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.65}td,th{padding:12px;text-align:left;border-bottom:1px solid #d5dfd6;vertical-align:top}th{background:#dfece3;color:#124f42;white-space:nowrap}td:first-child{color:#154f46;font-weight:600;min-width:95px}#s1 table{min-width:730px}#s1 td:first-child{width:18%}#s1 td:nth-child(2){width:26%}#s2 table{min-width:575px}#s0 td:first-child{width:20%}.scroll{overflow:auto;margin:20px 0}pre{background:#edf2eb;padding:18px;overflow:auto;font:14px/1.8 Consolas,monospace}
+article{border-top:1px solid #ccd8ce;padding:18px 0}h3{font-size:19px}h3 small{color:#107365;margin-right:10px}ul{list-style:none;padding:0;margin:12px 0 0}label{display:flex;align-items:baseline;gap:10px;cursor:pointer}input[type=checkbox]{flex:none;width:17px;height:17px;transform:translateY(2px)}input:checked+span{color:#60776e;text-decoration:line-through}label:hover{color:#09745f}
+.lab{background:#e3f0e8;padding:22px 26px;border-radius:8px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.lab small{font-size:16px;color:#125d4c;font-weight:bold}output{font-size:34px;margin-block:10px}#level{flex:1;min-width:0}.presets{font-size:14px}.presets button{padding:3px 9px;margin:3px}#samples{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:15px 0;text-align:center}#samples div{font-size:14px;background:#fff;border-top:4px solid #75948a;padding:6px 1px}#samples div.bad{border-color:#c55026;color:#963c1b}#samples div.hit{background:#126357;border-color:#126357;color:white}#summary{font-size:15px}
+@media(max-width:900px){.page,header>div{padding-inline:22px}.page{display:block}aside{position:static;width:100%;max-height:none;padding:21px 0 0}nav{display:grid;grid-template-columns:1fr 1fr;margin:12px 0}nav a{font-size:14px;padding:5px}aside button{display:none}header svg{display:none}nav i{margin-right:8px}#samples{grid-template-columns:repeat(4,1fr)}.lab{padding:14px}h2{font-size:24px}h3{font-size:17px}h3 small{display:block}em{font-size:13px}td,th{padding:9px}header>div{padding-block:28px}body,header p{font-size:15px}section{padding:22px 0}#s3 table,#s5 table,#s6 table{min-width:490px}}
+@media print{aside,header svg,header div div div,.lab{display:none}.page,header>div{display:block;padding:0}header,header p,header small{color:#163f36;background:white}h1{font-size:32px}body,table{font-size:10pt}article,tr,pre{break-inside:avoid}h2,h3{break-after:avoid}section{padding:14px 0}.scroll{overflow:visible}table{min-width:0!important}td,th{padding:6px}}
+</style>
+<header><div><div><small>项目规划　/　12 周开发路线</small><h1>AI 学习实验室</h1><p>面向有基础编程经验、第一次系统学 AI 的学习者。用一条连续的课程路线，把“看懂概念”推进到“能做实验、解释结果、判断模型什么时候会错”。</p><div><a href="#s4">查看每周任务　↓</a><a href="#s2">体验首个实验 ↗</a></div></div><svg aria-hidden="true" viewBox="0 0 310 222"><path d="M28 80L92 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 111L92 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 142L92 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 80L92 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 111L92 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 142L92 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 80L92 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 111L92 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 142L92 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 80L92 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 111L92 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 142L92 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 80L92 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 111L92 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 142L92 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 49L156 18" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 80L156 18" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 111L156 18" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 142L156 18" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 173L156 18" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 49L156 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 80L156 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 111L156 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 142L156 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 173L156 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 49L156 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 80L156 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 111L156 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 142L156 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 173L156 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 49L156 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 80L156 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 111L156 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 142L156 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 173L156 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 49L156 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 80L156 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 111L156 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 142L156 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 173L156 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 49L156 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 80L156 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 111L156 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 142L156 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 173L156 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 49L156 204" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 80L156 204" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 111L156 204" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 142L156 204" stroke="#99c8bb" stroke-opacity=".32"/><path d="M92 173L156 204" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 18L220 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 49L220 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 80L220 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 111L220 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 142L220 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 173L220 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 204L220 49" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 18L220 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 49L220 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 80L220 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 111L220 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 142L220 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 173L220 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 204L220 80" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 18L220 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 49L220 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 80L220 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 111L220 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 142L220 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 173L220 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 204L220 111" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 18L220 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 49L220 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 80L220 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 111L220 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 142L220 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 173L220 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 204L220 142" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 18L220 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 49L220 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 80L220 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 111L220 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 142L220 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 173L220 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M156 204L220 173" stroke="#99c8bb" stroke-opacity=".32"/><path d="M220 49L284 95.5" stroke="#99c8bb" stroke-opacity=".32"/><path d="M220 80L284 95.5" stroke="#99c8bb" stroke-opacity=".32"/><path d="M220 111L284 95.5" stroke="#99c8bb" stroke-opacity=".32"/><path d="M220 142L284 95.5" stroke="#99c8bb" stroke-opacity=".32"/><path d="M220 173L284 95.5" stroke="#99c8bb" stroke-opacity=".32"/><path d="M220 49L284 126.5" stroke="#99c8bb" stroke-opacity=".32"/><path d="M220 80L284 126.5" stroke="#99c8bb" stroke-opacity=".32"/><path d="M220 111L284 126.5" stroke="#99c8bb" stroke-opacity=".32"/><path d="M220 142L284 126.5" stroke="#99c8bb" stroke-opacity=".32"/><path d="M220 173L284 126.5" stroke="#99c8bb" stroke-opacity=".32"/><path d="M28 142L92 80L156 49L220 111L284 95.5" fill="none" stroke="#ebfc80" stroke-width="2.5"/><circle cx="28" cy="80" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="28" cy="111" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="28" cy="142" r="6" fill="#ebfc80" stroke="#123d38" stroke-width="2"/><circle cx="92" cy="49" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="92" cy="80" r="6" fill="#ebfc80" stroke="#123d38" stroke-width="2"/><circle cx="92" cy="111" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="92" cy="142" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="92" cy="173" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="156" cy="18" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="156" cy="49" r="6" fill="#ebfc80" stroke="#123d38" stroke-width="2"/><circle cx="156" cy="80" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="156" cy="111" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="156" cy="142" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="156" cy="173" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="156" cy="204" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="220" cy="49" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="220" cy="80" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="220" cy="111" r="6" fill="#ebfc80" stroke="#123d38" stroke-width="2"/><circle cx="220" cy="142" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="220" cy="173" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/><circle cx="284" cy="95.5" r="6" fill="#ebfc80" stroke="#123d38" stroke-width="2"/><circle cx="284" cy="126.5" r="6" fill="#a9dbcd" stroke="#123d38" stroke-width="2"/></svg></div></header>
+<div class="page"><aside><div class="row">开发进度 <span id="num"></span></div><progress max="36" value="0" aria-label="开发进度"></progress><p id="msg">勾选记录保存在当前浏览器</p><nav><a href="#s0"><i>01</i>产品目标</a><a href="#s1"><i>02</i>课程地图</a><a href="#s2"><i>03</i>首个实验</a><a href="#s3"><i>04</i>功能与页面</a><a href="#s4"><i>05</i>开发排期</a><a href="#s5"><i>06</i>技术方案</a><a href="#s6"><i>07</i>验收与结课</a><a href="#s7"><i>08</i>开工清单</a></nav><button onclick="window.print()">打印规划</button></aside><main><section id="s0"><h2><i>01</i>产品目标</h2><p><strong>第一版的核心体验</strong>是让学习者在 15 分钟内解决一个小问题。比如，论坛里有 8 条帖子被模型打了分。把求助帖的提醒门槛调高，助教会少看几条无关消息？又会漏掉几位真正需要帮助的同学？</p>
+<p>学习者先猜，再改参数，看哪些样本改变了分类，最后换一组数据独立做决定。系统保存他的预测和解释，下次能接着学。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>规划项</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>开发假设</td>
+<td>个人开发，每周 8～10 小时，12 周约 96～120 小时。按已有基础编程能力、边学边做估算</td>
+</tr>
+<tr>
+<td>两周试用版</td>
+<td>1 个完整单元，3 节短课、1 个互动实验、5 道题。先请 3 位同学试用</td>
+</tr>
+<tr>
+<td>第 6 周里程碑</td>
+<td>前 4 个单元可连续学习，能从数据和分类学到神经网络训练</td>
+</tr>
+<tr>
+<td>第 12 周第一版</td>
+<td>8 个单元、24 节短课、8 个实验、40 道题和 1 个结课任务</td>
+</tr>
+<tr>
+<td>成本边界</td>
+<td>默认在浏览器本地运行。核心课程无需账号、GPU、付费模型或服务器</td>
+</tr>
+</tbody></table></div>
+<p><strong>先验证的判断</strong>是学习者在看过实验后，能否把规律用于没见过的数据。若试用者会拖滑块却解释不出漏报，优先补样本对照和反馈，再扩充目录。</p>
+</section><section id="s1"><h2><i>02</i>课程地图</h2><p>以“校园课程社区”为连续案例。从识别求助帖，到预测下一个词，再到根据课程资料回答同学提问。每行按顺序安排三节短课，每节约 5～8 分钟。实验和测验另计，每个单元约 35～50 分钟。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>单元</th>
+<th>三节短课</th>
+<th>动手实验</th>
+<th>学完能做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01　怎样判断模型好坏</td>
+<td>AI、机器学习与大模型的关系 / 样本、标签与预测分数 / 混淆矩阵、精确率与召回率</td>
+<td>调求助帖提醒阈值，找出误报和漏报</td>
+<td>给定误报上限，选阈值并说明代价</td>
+</tr>
+<tr>
+<td>02　模型怎样学习</td>
+<td>向量、点积与线性预测 / 均方误差 / 导数、梯度与学习率</td>
+<td>用阅读字数预测用时，单步更新直线斜率</td>
+<td>手算一次更新，解释损失为什么可能上升</td>
+</tr>
+<tr>
+<td>03　怎样识别过拟合</td>
+<td>分类与近邻 / 训练、验证和测试集 / 泛化与数据泄漏</td>
+<td>调整近邻数，比较训练集与验证集的决策边界</td>
+<td>用验证集选参数，说明何时才能看测试集</td>
+</tr>
+<tr>
+<td>04　神经网络如何训练</td>
+<td>神经元与激活函数 / 前向传播与损失 / 链式法则和反向传播</td>
+<td>查看固定小网络在异或数据上的训练轨迹，比较有无非线性激活</td>
+<td>用一条样本追踪输入、隐藏层和输出，解释非线性的作用</td>
+</tr>
+<tr>
+<td>05　语言模型怎样生成</td>
+<td>Token 与词表 / 条件概率与下一个 Token / Softmax、温度与采样</td>
+<td>用小语料统计相邻词频，改变温度并重复抽样</td>
+<td>区分最高概率词、一次抽样和多次抽样的分布</td>
+</tr>
+<tr>
+<td>06　Transformer 如何利用上下文</td>
+<td>词向量与位置 / Q、K、V 和因果掩码 / 多头注意力、残差与前馈层</td>
+<td>用 3 个词的二维向量算单头注意力，切换掩码观察权重</td>
+<td>解释未来位置为何被屏蔽，区分注意力权重和事实可信度</td>
+</tr>
+<tr>
+<td>07　大模型能力从哪里来</td>
+<td>预训练与生成 / 指令微调与偏好对齐 / 提示词和上下文限制</td>
+<td>对照同一任务的固定输出样例，按事实、格式和证据打分，调整提示后看对应样例</td>
+<td>判断问题适合改提示、补资料还是准备训练示例</td>
+</tr>
+<tr>
+<td>08　怎样让回答有依据</td>
+<td>文档切分与向量检索 / 检索增强生成（RAG）与引用 / 工具调用和失败评测</td>
+<td>调整检索条数，检查证据与预制答案，区分资料题、实时题和无答案题</td>
+<td>区分检索遗漏、生成错误和需要查实时数据的情况</td>
+</tr>
+</tbody></table></div>
+<p><strong>内容边界</strong>　前四个单元补足读懂模型的数学和机器学习基础。第 5 单元用词频模型解释采样，第 6 单元拆解注意力的局部计算。第 7、8 单元用标明来源的教学样例或模拟结果。它们不能用来证明真实大模型的性能。完整模型训练与在线推理留作进阶选修。</p>
+<p><strong>先修与跳读</strong>　只要求能阅读变量、数组和循环。每单元开头给一道不计分的诊断题。答对可直接进实验，答错提供对应微课。线性代数和微积分随实验补充，允许自由回看。</p>
+</section><section id="s2"><h2><i>03</i>首个实验</h2><p><strong>问题</strong>　助教只能处理有限数量的提醒。模型已给每条帖子打分，分数大于或等于阈值时发出提醒。把阈值从 0.50 提到 0.75，误报、漏报和收到的提醒数会怎么变？</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>帖子编号</th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+<th>E</th>
+<th>F</th>
+<th>G</th>
+<th>H</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>预测分数</td>
+<td>0.90</td>
+<td>0.82</td>
+<td>0.73</td>
+<td>0.64</td>
+<td>0.56</td>
+<td>0.43</td>
+<td>0.32</td>
+<td>0.15</td>
+</tr>
+<tr>
+<td>实际求助</td>
+<td>是</td>
+<td>是</td>
+<td>否</td>
+<td>是</td>
+<td>否</td>
+<td>是</td>
+<td>否</td>
+<td>否</td>
+</tr>
+</tbody></table></div><div class="lab">
+<div class="row"><small>互动小样 · 调整提醒阈值</small><button id="reset">恢复 0.50</button></div>
+<div class="row"><output for="level" id="val">0.50</output><input aria-label="提醒阈值" id="level" type="range" min="0" max="100" step="1" value="50"></div>
+<div class="presets">快速对照 <button>0.40</button> <button>0.60</button> <button>0.75</button> <button>0.95</button></div>
+<div id="samples"></div>
+<div id="summary" aria-live="polite"></div>
+</div>
+<p><strong>交互步骤</strong></p>
+<ol>
+<li>先选“漏报会增加、减少或不变”，记录预测。提供一次不用公式的尝试。</li>
+<li>从 0.50 调到 0.75。高亮改变状态的 C、D、E 三条帖子，逐条解释变化。</li>
+<li>展示精确率（正确提醒数 ÷ 全部提醒数）与召回率（正确提醒数 ÷ 实际求助数）。分母为零时显示“无定义”。</li>
+<li>练习决策。在 0.40、0.60、0.75 中，误报最多 1 条，并且要尽可能少漏报。选一个阈值并写出理由。</li>
+<li>换一组新分数独立复测。保存两次参数、指标变化和一句解释，供复习页对照。</li>
+</ol>
+<p><strong>开发验收用例</strong>　以下答案在学习页面应等学习者提交后再揭示。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>阈值</th>
+<th>正确提醒</th>
+<th>误报</th>
+<th>漏报</th>
+<th>正确忽略</th>
+<th>精确率</th>
+<th>召回率</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0.40</td>
+<td>4</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>66.7%</td>
+<td>100%</td>
+</tr>
+<tr>
+<td>0.50</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>60%</td>
+<td>75%</td>
+</tr>
+<tr>
+<td>0.60</td>
+<td>3</td>
+<td>1</td>
+<td>1</td>
+<td>3</td>
+<td>75%</td>
+<td>75%</td>
+</tr>
+<tr>
+<td>0.75</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>4</td>
+<td>100%</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+<td>4</td>
+<td>无定义</td>
+<td>0%</td>
+</tr>
+</tbody></table></div>
+<p>练习应选 <strong>0.60</strong>。与 0.75 相比，它多提醒了 C 和 D，其中 D 是真正的求助。另测阈值恰好为 0.64 时，D 必须触发提醒。</p>
+<p><strong>五道题的设计</strong>　辨认标签、找出漏报样本、手算精确率、约束下选阈值、对新数据做决定。最后一道作为迁移题。答错时指出是哪条样本或哪个分母出了问题，链接回对应实验步骤。</p>
+</section><section id="s3"><h2><i>04</i>功能与页面</h2><div class="scroll"><table>
+<thead>
+<tr>
+<th>页面</th>
+<th>学习者做什么</th>
+<th>优先级和验收</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>学习地图</td>
+<td>查看顺序、先修知识和上次位置</td>
+<td>两周必做。刷新后能继续上次课程</td>
+</tr>
+<tr>
+<td>课程页</td>
+<td>看案例、图解、算例和易错点</td>
+<td>两周必做。每节只回答一个核心问题，能直接进入实验</td>
+</tr>
+<tr>
+<td>实验台</td>
+<td>先预测，调参数，查看变化，保存解释</td>
+<td>两周必做。支持重置，键盘能操作，图表有数字或文字对照</td>
+</tr>
+<tr>
+<td>测验与错题</td>
+<td>提交答案，获得针对选项的反馈，回到知识点</td>
+<td>两周先做判分与解析，第 3 周补错题重练</td>
+</tr>
+<tr>
+<td>学习记录</td>
+<td>回看实验参数、两次结果和自己的结论</td>
+<td>两周先保存一次记录，第 6 周补历史对照与导出</td>
+</tr>
+<tr>
+<td>结课任务</td>
+<td>对一组陌生问题做路由判断、核实证据、交报告</td>
+<td>第 11 周完成。报告可导出，在无模型服务时可独立评分</td>
+</tr>
+</tbody></table></div>
+<p><strong>完成规则</strong>　一个单元的实验需要保存两次不同条件的结果和一句解释。测验至少答对 4 道并答对迁移题，才标为“已掌握”。不能只靠点开页面获得该状态。未通过也可继续，复习页会保留薄弱点。</p>
+<p><strong>暂缓功能</strong>　账号和班级管理、课程后台、聊天助教、在线任意代码执行、排行榜、多智能体编排。先把一节课做得值得学，再考虑这些投入。</p>
+</section><section id="s4"><h2><i>05</i>开发排期</h2><p>每周三项任务。先完成可试用的最小版本，再复制有效的课程结构。第 3～10 周每周预留约 2 小时核对内容，4 小时做实验，2 小时做题目与测试，余量处理反馈。</p>
+<article><h3><small>第 01 周</small> 打通第一节课<em></em></h3><ul>
+<li><label><input type="checkbox" id="t1"><span>写出 3 节短课的提纲，完成第 1 节正文、8 条演示数据和 5 道题的答案。</span></label></li>
+<li><label><input type="checkbox" id="t2"><span>搭建课程地图、课程页和实验页，先只开放第 1 单元，打通页面跳转。</span></label></li>
+<li><label><input type="checkbox" id="t3"><span>实现阈值计算与样本状态表，用上面的 5 组预期结果和等号边界做自动测试。</span></label></li>
+</ul></article>
+<article><h3><small>第 02 周</small> 交付可试用版本<em></em></h3><ul>
+<li><label><input type="checkbox" id="t4"><span>补齐另外 2 节课、预测输入、滑块、对照结果和一句话解释。</span></label></li>
+<li><label><input type="checkbox" id="t5"><span>完成测验、错因反馈、本地进度与恢复，验证刷新后能接着学。</span></label></li>
+<li><label><input type="checkbox" id="t6"><span>邀请 3 人独立试用，记录卡住的步骤、时间和迁移题答案，修复最常见的问题。</span></label></li>
+</ul></article>
+<article><h3><small>第 03 周</small> 让课程可以复用<em></em></h3><ul>
+<li><label><input type="checkbox" id="t7"><span>将第 1 单元整理成课程模板，抽出测验、实验记录和错题重练组件。</span></label></li>
+<li><label><input type="checkbox" id="t8"><span>编写第 2 单元，完成直线拟合与学习率实验，提供一步手算对照。</span></label></li>
+<li><label><input type="checkbox" id="t9"><span>用新模板加入 5 道题，检查更换课程后各单元的记录互不覆盖。</span></label></li>
+</ul></article>
+<article><h3><small>第 04 周</small> 比较训练与验证<em></em></h3><ul>
+<li><label><input type="checkbox" id="t10"><span>完成第 3 单元，准备固定划分的二维样本，单独留出测试集。</span></label></li>
+<li><label><input type="checkbox" id="t11"><span>制作近邻数选择器和决策边界图，展示训练与验证结果。</span></label></li>
+<li><label><input type="checkbox" id="t12"><span>加入 5 道题，检查学习者能否发现用测试集调参的问题。</span></label></li>
+</ul></article>
+<article><h3><small>第 05 周</small> 拆解神经网络<em></em></h3><ul>
+<li><label><input type="checkbox" id="t13"><span>完成第 4 单元，为异或样本准备有无非线性激活的两组可复现轨迹。</span></label></li>
+<li><label><input type="checkbox" id="t14"><span>用单步回放展示输入、隐藏层、输出与损失，允许查看权重。</span></label></li>
+<li><label><input type="checkbox" id="t15"><span>加入 5 道题，手算一条输入的前向结果并核对展示值。</span></label></li>
+</ul></article>
+<article><h3><small>第 06 周</small> 验收基础阶段<em></em></h3><ul>
+<li><label><input type="checkbox" id="t16"><span>跑通前 4 个单元的 12 节课、4 个实验和 20 道题，检查所有回看链接。</span></label></li>
+<li><label><input type="checkbox" id="t17"><span>补历史对照、进度导出与导入，测试空记录和旧版本记录。</span></label></li>
+<li><label><input type="checkbox" id="t18"><span>请试用者用新数据解释一次模型错误，根据反馈删减重复讲解，预留返工时间。</span></label></li>
+</ul></article>
+<article><h3><small>第 07 周</small> 观察语言生成<em></em></h3><ul>
+<li><label><input type="checkbox" id="t19"><span>完成第 5 单元，准备小语料、固定分词规则和相邻词频表。</span></label></li>
+<li><label><input type="checkbox" id="t20"><span>绘制概率分布，支持切换温度和固定随机种子重复采样。</span></label></li>
+<li><label><input type="checkbox" id="t21"><span>加入 5 道题，验证概率和接近 1，明确没有后继词时的处理方式。</span></label></li>
+</ul></article>
+<article><h3><small>第 08 周</small> 看懂注意力<em></em></h3><ul>
+<li><label><input type="checkbox" id="t22"><span>完成第 6 单元，写出三个词的向量和一行注意力手算过程。</span></label></li>
+<li><label><input type="checkbox" id="t23"><span>打通点积、缩放、掩码、归一化、加权求和的逐步展示。</span></label></li>
+<li><label><input type="checkbox" id="t24"><span>加入 5 道题，检查开启因果掩码后未来位置权重为 0，每行权重和接近 1。</span></label></li>
+</ul></article>
+<article><h3><small>第 09 周</small> 比较模型回答<em></em></h3><ul>
+<li><label><input type="checkbox" id="t25"><span>完成第 7 单元，准备同一任务的多组教学样例，分别标注输入和输出来源。</span></label></li>
+<li><label><input type="checkbox" id="t26"><span>做双栏对照，学员先按事实、格式和证据评分，再查看参考解释。</span></label></li>
+<li><label><input type="checkbox" id="t27"><span>加入 5 道题，要求区分提示修改、资料补充和模型训练各适用的场景。</span></label></li>
+</ul></article>
+<article><h3><small>第 10 周</small> 搭建资料问答实验<em></em></h3><ul>
+<li><label><input type="checkbox" id="t28"><span>完成第 8 单元，写 8 条虚构课程规则，准备有出处、缺证据和需查实时数据的案例。</span></label></li>
+<li><label><input type="checkbox" id="t29"><span>展示候选片段、相似度、引用和示例回答，允许调整检索条数并查看遗漏。</span></label></li>
+<li><label><input type="checkbox" id="t30"><span>加入 5 道题，分别复现检索丢失、引用不符和实时查询失败。</span></label></li>
+</ul></article>
+<article><h3><small>第 11 周</small> 完成结课任务<em></em></h3><ul>
+<li><label><input type="checkbox" id="t31"><span>另写一套独立于练习的 10 道案例，先确定标准证据与评分表。</span></label></li>
+<li><label><input type="checkbox" id="t32"><span>提供作答、核对、失败归因和报告导出功能，完成一次完整示范。</span></label></li>
+<li><label><input type="checkbox" id="t33"><span>邀请同学试做，核对评分分歧，修订歧义题与参考答案。</span></label></li>
+</ul></article>
+<article><h3><small>第 12 周</small> 发布与复盘<em></em></h3><ul>
+<li><label><input type="checkbox" id="t34"><span>核对 24 节课、8 个实验、40 道题和结课任务，检查手机、键盘、刷新与进度恢复。</span></label></li>
+<li><label><input type="checkbox" id="t35"><span>写本地启动说明、课程编写示例和已知限制，生成可部署的静态版本。</span></label></li>
+<li><label><input type="checkbox" id="t36"><span>记录试用结果和未达标项，按学习障碍排序下一版需求，保留一段 3 分钟演示。</span></label></li>
+</ul></article>
+</section><section id="s5"><h2><i>06</i>技术方案</h2><p><strong>第一版采用单个前端项目</strong>。用 Vue 3、TypeScript 和 Vite 组织页面，Markdown 放讲义，JSON 放题库和固定数据。实验计算写成独立函数，少量图形用 SVG，单元测试用 Vitest。先在本地运行，验收后生成静态站点。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>数据与边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>课程内容</td>
+<td>每个单元一个目录，含课程清单、三节讲义、题库、实验输入、预期输出和来源说明</td>
+</tr>
+<tr>
+<td>实验引擎</td>
+<td>输入为数据集版本、参数和可选随机种子。输出为指标、逐样本结果和可视化数据。区分实时计算、预计算回放、模拟回答</td>
+</tr>
+<tr>
+<td>学习记录</td>
+<td>以课程和实验的稳定编号保存进度、预测、参数、结果摘要、解释和时间。小规模用浏览器本地存储，支持 JSON 备份</td>
+</tr>
+<tr>
+<td>测验</td>
+<td>记录题目版本、答案、错因和关联课程。迁移题用另一组数据。主观解释按量表自评</td>
+</tr>
+<tr>
+<td>质量检查</td>
+<td>构建时检查编号、链接、答案与题量。每个实验至少有正常、边界、异常三类用例</td>
+</tr>
+</tbody></table></div>
+<p><strong>建议目录</strong></p>
+<pre><code class="language-text">ai-learning-lab/
+  content/01-classification/    课程清单、讲义、题目、数据
+  src/pages/                    地图、课程、实验、复习、结课
+  src/experiments/              每个实验的计算和展示
+  src/shared/                   测验、记录、图表与导入导出
+  tests/                        固定算例、进度恢复和页面流程
+  docs/                         内容模板、试用记录与发布清单
+</code></pre>
+<p><strong>什么时候加后端</strong>　多人同步进度或接入真实模型时，再用熟悉的 Java 和 Spring Boot 负责用户数据、模型调用与用量限制。密钥只放服务端。若要亲自训练小模型，可增加离线 Python 练习，导出权重与训练轨迹给网页回放。</p>
+<p><strong>已有资料怎么用</strong>　可从本机《Java 与 AI 求职精讲》第 12B 节取注意力手算思路，第 13～14B 节取检索评测思路，第 15 节取工具调用案例。SearchLab.java 和 RankLab.java 可作为字符匹配的基线参考。另写面向初学者的课程示例，标清字符匹配与语义向量检索的区别。</p>
+</section><section id="s6"><h2><i>07</i>验收与结课</h2><p><strong>第 2 周试用门槛</strong>　让 3 位没有参与开发的同学独立完成第一轮实验。目标是至少 2 人能在 15 分钟内不靠口头指导做完预测、对照和新题，并能指出一条漏报。记录实际人数与卡点。小样本只用于发现体验问题。</p>
+<p><strong>结课任务</strong>　给学习者一份新的课程手册、模拟余位查询结果和 10 个问题。6 题能查手册，2 题需要当下数据，2 题缺少依据。每题先选信息来源，再给答案或说明缺什么，最后标注证据。挑一个失败案例，提出改动并复测。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>评分项</th>
+<th>分值</th>
+<th>判定方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>选择信息来源</td>
+<td>30</td>
+<td>10 题各 3 分，根据手册、实时查询或证据不足分类</td>
+</tr>
+<tr>
+<td>回答与证据</td>
+<td>50</td>
+<td>10 题各 5 分，其中结论 2 分，准确引用、查询依据或缺失信息 3 分</td>
+</tr>
+<tr>
+<td>失败复盘</td>
+<td>20</td>
+<td>定位错误、提出改动、控制变量复测、说明结果各 5 分</td>
+</tr>
+</tbody></table></div>
+<p>建议 80 分通过。编造引用或把查询失败写成“没有余位”的题目必须重做。报告要保留原始回答和修改理由，让学习者看得见自己的进步。</p>
+<p><strong>发布条件</strong>　全量内容可访问，8 个实验都能重置和复现，进度导出后能在干净环境恢复。课程示例注明数据来源、简化假设和局限。演示时断开外部模型服务，完整流程仍能走通。</p>
+</section><section id="s7"><h2><i>08</i>开工清单</h2><p><strong>第一晚只做一个可检验的结果。</strong> 拿第 1 单元的 8 条数据，先在纸上圈出 0.50 和 0.75 两个阈值下收到提醒的帖子。再写一个接收分数、标签和阈值的函数，输出四类计数。与验收表比对通过后，再画交互界面。</p>
+<p><strong>内容模板</strong>　每节课写清一个问题、一个生活案例、一个最小算例、一个常见误解和一道自测。每个实验附上预测问题、可调参数、固定条件、预期变化、边界情况和迁移题。</p>
+<p><strong>进度落后时</strong>　优先保留前 4 单元和生成、注意力两个核心实验。第 7、8 单元可先用静态案例和评分表教学，交互版与完整结课评测顺延。若每周只能投入 4～5 小时，按同一任务量把每个开发周拆成两周。</p>
+<p><strong>第二版再选一个方向</strong>　学原理可加 Python 小模型训练，学应用可加真实资料问答和评测，做教学产品可补账号、跨设备进度和教师反馈。根据试用中最常见的学习困难决定优先级。</p>
+</section></main></div>
+<script>
+const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],boxes=all('input[type=checkbox]'),key='ai-learning-plan-v1';
+function update(){
+ const done=boxes.filter(x=>x.checked).map(x=>x.id);
+ q('#num').textContent=done.length+' / '+boxes.length;
+ q('progress').value=done.length;
+ all('article').forEach(a=>a.querySelector('em').textContent=a.querySelectorAll(':checked').length+' / 3');
+ try{localStorage.setItem(key,JSON.stringify(done))}catch{q('#msg').textContent='浏览器未允许保存，仅本次有效'}
+}
+let saved=[];try{saved=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+boxes.forEach(b=>{b.checked=Array.isArray(saved)&&saved.includes(b.id);b.onchange=update});update();
+const sections=all('section'),links=all('nav a');
+function mark(){let idx=Math.max(0,sections.filter(s=>s.getBoundingClientRect().top<=80).length-1);if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)idx=7;links.forEach((x,i)=>x.classList.toggle('active',i===idx))}
+addEventListener('scroll',mark,{passive:true});mark();
+const level=q('#level'),scores=[90,82,73,64,56,43,32,15],gold=[1,1,0,1,0,1,0,0];
+function render(){
+ let n=Number(level.value),tp=0,fp=0,fn=0,tn=0;
+ q('#val').textContent=(n/100).toFixed(2);
+ q('#samples').innerHTML=scores.map((s,i)=>{
+  const alert=s>=n,yes=gold[i],status=alert?(yes?(tp++,'命中'):(fp++,'误报')):(yes?(fn++,'漏报'):(tn++,'正确忽略'));
+  return '<div class="'+(status==='命中'?'hit':status==='正确忽略'?'':'bad')+'"><b>'+String.fromCharCode(65+i)+'</b><br>'+(s/100).toFixed(2)+'<br>'+status+'</div>'
+ }).join('');
+ const pct=(a,b)=>b?Number((100*a/b).toFixed(1))+'%':'无定义';
+ q('#summary').textContent='提醒 '+(tp+fp)+' 条 · 命中 '+tp+' · 误报 '+fp+' · 漏报 '+fn+' · 正确忽略 '+tn+'　精确率 '+pct(tp,tp+fp)+'　召回率 '+pct(tp,tp+fn);
+}
+level.oninput=render;q('#reset').onclick=()=>{level.value=50;render()};all('.presets button').forEach(b=>b.onclick=()=>{level.value=Math.round(Number(b.textContent)*100);render()});render();
+</script></html>

@@ -1,7 +1,7 @@
 // 每个实验提供初始值、控制项、预测问题与纯计算函数。绘图来自当前参数。
 const fixed=(x,n=2)=>Number(x.toFixed(n))
 const pct=x=>Number.isFinite(x)?fixed(x*100,1)+'%':'无定义'
-const bars=(labels,values,c='#8160ed')=>values.map((x,i)=>`<div class="bar"><b>${labels[i]}</b><div><span style="width:${Math.min(100,Math.max(0,x*100))}%;background:${c}"></span></div><strong>${pct(x)}</strong></div>`).join('')
+const bars=(labels,values,c='#8160ed')=>values.map((x,i)=>`<div class="bar"><b>${labels[i]}</b><div><span style="width:${Number.isFinite(x)?Math.min(100,Math.max(0,x*100)):0}%;background:${c}"></span></div><strong>${pct(x)}</strong></div>`).join('')
 const softmax=arr=>{const m=Math.max(...arr),ex=arr.map(x=>Math.exp(x-m)),sum=ex.reduce((a,b)=>a+b);return ex.map(e=>e/sum)}
 const result=(visual,summary,why)=>({visual,summary,why})
 function rankText(question,docs){

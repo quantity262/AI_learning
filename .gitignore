@@ -1,0 +1,11 @@
+/知微AI/output/
+/知微AI-完整项目.zip
+__pycache__/
+*.pyc
+*.class
+*.log
+.env
+.env.*
+知微AI-学习备份*.json
+知微AI-模拟面试复盘*.txt
+知微AI-结课复盘*.txt
