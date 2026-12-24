@@ -29,8 +29,8 @@ function studyStrip(){
 }
 let libraryFilter=0,libraryQuery=''
 function contents(){
- const courses=pathOrder.flatMap(i=>units[i].lessons.map((l,j)=>({key:'lesson/'+i+'/'+j,label:'阶段 '+stageNo(i)+' · '+units[i].tag,title:l[0],search:l.join(' ')+Casebook.get(i,j).flat(2).join(' ')+transfer[i*3+j].join(' ')+Guide.stages[stageIndex(i)].goals[j]+Guide.outline(stageIndex(i),l.join(" "))})))
- const topics=deepTopics.map((t,i)=>({key:'deep/'+i,label:'精讲 '+num(i)+' · '+t.short,title:t.title,search:[t.tags,t.aim,Guide.deepNotes[i],t.intro,t.steps.flat().join(' '),t.trap].join(' ')}))
+ const courses=pathOrder.flatMap(i=>units[i].lessons.map((l,j)=>({key:'lesson/'+i+'/'+j,label:'阶段 '+stageNo(i)+' · '+units[i].tag,title:l[0],search:l.join(' ')+Explanations.search("lesson/"+i+"/"+j)+Casebook.get(i,j).flat(2).join(' ')+transfer[i*3+j].join(' ')+Guide.stages[stageIndex(i)].goals[j]+Guide.outline(stageIndex(i),l.join(" "))})))
+ const topics=deepTopics.map((t,i)=>({key:'deep/'+i,label:'精讲 '+num(i)+' · '+t.short,title:t.title,search:[t.tags,t.aim,Explanations.search("deep/"+i),Guide.deepNotes[i],t.intro,t.steps.flat().join(' '),t.trap].join(' ')}))
  return [...courses,...topics,...Expansion.listing()]
 }
 function libraryList(){
@@ -71,7 +71,7 @@ function deep(i){
  <h1>${t.title}</h1>${toolsForLesson(key)}
  <div class="goal"><strong>本节目标</strong>　${t.aim}<br>${link('lesson/'+u+'/'+l,'回顾基础课 · '+units[u].lessons[l][0]+' →','plain')}</div>
  ${Guide.deep(i)}<p class="lead">${t.intro}</p>
- ${t.steps.map(([name,body,f],idx)=>'<h3><span class="badge">'+(idx+1)+'</span>'+name+'</h3><p>'+body+'</p><div class="formula">'+textBlock(f)+'</div>'+(idx===t.steps.length-1?'<div class="workbench"><div class="actions"><h4>动手验证</h4>'+btn('default:'+i,icon('refresh',16)+' 恢复默认','plain')+'</div><p>'+t.try+'</p><div class="controls">'+deepControls(i)+'</div><div id="deepvisual" aria-live="polite">'+deepLabs[i][1](deepParams)+'</div></div>':'')).join('')}
+ ${t.steps.map(([name,body,f],idx)=>'<h3><span class="badge">'+(idx+1)+'</span>'+name+'</h3><p>'+body+'</p><div class="formula">'+textBlock(f)+'</div>'+(idx===t.steps.length-1?Explanations.render(key)+'<div class="workbench"><div class="actions"><h4>动手验证</h4>'+btn('default:'+i,icon('refresh',16)+' 恢复默认','plain')+'</div><p>'+t.try+'</p><div class="controls">'+deepControls(i)+'</div><div id="deepvisual" aria-live="polite">'+deepLabs[i][1](deepParams)+'</div></div>':'')).join('')}
  <blockquote><b>容易混淆的地方</b><br>${t.trap}</blockquote>
  <details><summary>Python 练习 · ${t.short}</summary><p>${t.code}</p><pre><code>${esc(deepExamples[i])}</code></pre>${btn('practice:'+i,icon('down')+' 下载 Python 练习','btn')}</details>
  <h3>换一组数字再算一次</h3><p class="hint">按题目给出的条件计算，和上面的可调参数相互独立。答对后自动记录。</p>${numeric(i,0)+numeric(i,1)}

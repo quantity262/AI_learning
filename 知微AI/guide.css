@@ -12,3 +12,7 @@
 .readback,.readrecall{margin:10px 0;font-size:14px}.readprereq{font-size:14px}
 @media(max-width:600px){.readgoal,.readwatch{font-size:14px;padding:10px 12px}.readterms dl{display:block}.readterms dd{margin:3px 0 10px}.paper .example pre{font-size:13px;padding:10px}.paper .example{padding:14px}.readterms summary{line-height:1.7}}
 @media(max-width:375px){.paper .example pre{font-size:12px;padding:9px 7px}.paper .example{padding:10px}}
+.paper .concept{margin:24px 0 20px}
+.paper .concept h3,.paper .concept h3:first-child{margin:0 0 8px;font-size:18px;line-height:1.55;color:#272745}
+.paper .concept p{margin:0;line-height:2;text-wrap:pretty}
+@media(max-width:600px){.paper .concept{margin-block:20px}.paper .concept h3{font-size:17px}.paper .concept p{line-height:1.95}}

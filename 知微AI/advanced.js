@@ -33,7 +33,7 @@ const Expansion=(()=>{
  const solved=(n,j)=>!!data().solved[n+'-'+j]
  function listing(){
    return advancedContent.flatMap((t,n)=>t.lessons.map((l,j)=>({
-     key:key(n,j),label:'进阶 '+num(n)+' · '+t.name,title:l[0],search:[t.lab,t.challenge,Guide.outline(n,t.lab+l.join(" ")),...l].join(' ')
+     key:key(n,j),label:'进阶 '+num(n)+' · '+t.name,title:l[0],search:[t.lab,t.challenge,Explanations.search(key(n,j)),Guide.outline(n,t.lab+l.join(" ")),...l].join(' ')
    })))
  }
  const progress=()=>link('academy','进阶计算题 '+count(data().solved)+' / 24　·　实验对照 '+count(data().pins)+' / 12　·　项目自评 '+count(data().projects)+' / 4 →','plain')
@@ -80,7 +80,7 @@ const Expansion=(()=>{
    const pr=projects.findIndex(p=>p.stage===n)
    return `<div class="apread">${back('academy','进阶实战')}<article class="paper">
     <div class="kicker">进阶 ${num(n)} · ${t.name}　/　第 ${j+1} 节</div><h1>${l[0]}</h1>${toolsForLesson(id)}
-    ${Guide.advance(n,j)}<p class="lead">${l[1]}</p><p>${l[2]}</p><p>${l[3]}</p><div class="math">${textBlock(l[4])}</div>
+    ${Guide.advance(n,j)}<p class="lead">${l[1]}</p><p>${l[2]}</p><p>${l[3]}</p><div class="math">${textBlock(l[4])}</div>${Explanations.render(id)}
     <section class="aplab" data-stage="${n}"><div class="kicker">动手实验 · ${num(n)}</div><h3>${t.lab}</h3><p>${t.challenge}</p>
     ${data().pins[n]?'<small id="aprestore">本次进入时已载入保存的参数。点击「恢复默认」可回到初始设置。</small>':''}
     <div class="apbody"><div><div class="apfields">${fields(n,v)}</div><div class="apbuttons"><button class="btn" data-action="pin">保存对照</button><button class="plain" data-action="reset">恢复默认</button></div></div>

@@ -3,15 +3,39 @@ const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 const vm = require('node:vm')
-const scripts = ['content','language','art','labs','examples','extensions','deep-content','deep-labs','study','curriculum','applied-labs','visuals','advanced-content','advanced-labs','project-files','advanced','interview','guide','lesson-cases','casebook']
+const scripts = ['content','language','art','labs','examples','extensions','deep-content','deep-labs','study','curriculum','applied-labs','visuals','advanced-content','advanced-labs','project-files','advanced','interview','guide','lesson-cases','casebook','explanations']
 const context = vm.createContext({})
 for(const name of scripts){
   const file=path.join(__dirname,name+'.js')
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file})
 }
-const api=vm.runInContext('({Casebook,lessonCases,Guide,stageLinks,Interview,advancedContent,Applied,Expansion,projectFiles,units, labs, pathOrder, stageNo, Scenes, batchPrediction,requestTrace,toolTrace,queueTrace, transfer, examples, deepExamples, deepTopics, deepLabs, attention, distribution, safeStudy, studyData})',context)
+const api=vm.runInContext('({Explanations,Casebook,lessonCases,Guide,stageLinks,Interview,advancedContent,Applied,Expansion,projectFiles,units, labs, pathOrder, stageNo, Scenes, batchPrediction,requestTrace,toolTrace,queueTrace, transfer, examples, deepExamples, deepTopics, deepLabs, attention, distribution, safeStudy, studyData})',context)
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-9, x+' != '+y)
 // 检查每个学习入口和回顾目标都指向有效内容。语义对应仍需人工审读。
+// 正文按实际路由检查，阶段课的 ID 与地图顺序不同。
+const lessonBody = Object.fromEntries(api.pathOrder.flatMap((id,n)=>[
+  ...api.units[id].lessons.map((l,j)=>['lesson/'+id+'/'+j,l[2]]),
+  ...api.advancedContent[n].lessons.map((l,j)=>['advance/'+n+'/'+j,l[2]+l[3]])
+]))
+api.deepTopics.forEach((t,i)=>{lessonBody['deep/'+i]=t.steps.map(s=>s[1]).join('')})
+const blocks=api.Explanations.entries
+assert.deepEqual(Object.keys(blocks).sort(),Object.keys(lessonBody).sort())
+const paragraphs=new Set()
+for(const [key,sections] of Object.entries(blocks)){
+  assert.ok(sections.length>=(key.startsWith('lesson/')?2:1),key)
+  for(const [title,body] of sections){
+    assert.ok(title&&body&&!paragraphs.has(body),key)
+    assert.ok(api.Explanations.search(key).includes(body),key)
+    paragraphs.add(body)
+  }
+}
+for(const type of ['lesson','advance','deep']){
+  const keys=Object.keys(lessonBody).filter(key=>key.startsWith(type+'/'))
+  const before=keys.reduce((total,key)=>total+lessonBody[key].length,0)
+  const added=keys.reduce((total,key)=>total+blocks[key].map(pair=>pair[1]).join('').length,0)
+  console.log(type,keys.length,'节，基础段落',before,'扩写段落',added,'正文合计',before+added)
+}
+console.log('扩写段落数',paragraphs.size)
 assert.equal(api.lessonCases.length,12)
 assert.ok(api.Casebook.valid(undefined))
 assert.ok(api.Casebook.valid({'11-2':0,'8-0':2}))

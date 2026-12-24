@@ -71,6 +71,8 @@
 
 ## 修改项目
 
+- explanations.js 用稳定的课程链接保存扩写的小标题和正文。主线、进阶和精讲共用正文渲染与全文索引。修改后运行 node verify.cjs 核对课程键、内容重复和分段统计。
+
 - lesson-cases.js 按地图顺序存放 12 × 3 个案例及解析。casebook.js 和 casebook.css 处理案例目录、随堂判断、错题与样式。备份中的 caseAnswers 使用原阶段 ID 和小节编号。发布步骤见根目录 AGENTS.md。
 
 - guide.js 按地图序号保存目标、名词解释、动画出现的节次和每道题的回顾目标。guide.css 控制阅读提示与代码样式。改题时请同时检查回顾位置。用 `node verify-lessons.cjs` 执行三个 Python 算例和进阶题复算。
