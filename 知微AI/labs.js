@@ -34,10 +34,18 @@ const labs=[
  run([rate,steps]){
  let w=1,arr=[w]
  for(let i=0;i<steps;i++){w-=rate/100*5*(w-3);arr.push(w)}
+ // 避免把接近最低点的结果误写为精确到达。
+ const showW=v=>v!==3&&fixed(v,5)===3?'3 '+(v<3?'−':'+')+' '+Math.abs(v-3).toExponential(3):fixed(v,5)
+ const magnitude=v=>v>0&&v<.0001?Number(v.toPrecision(5)):fixed(v,6)
+ const why=!steps?'还没有更新。把更新次数调到 1，比较第一步前后的损失。':
+   rate===20?'第一步恰好到达最低点，此后梯度为 0。':
+   rate===40?'权重在 1 和 5 之间往返，损失始终为 10。':
+   rate>40?'每一步都越过最低点，距离越来越远，损失增大。':
+   rate>20?'每一步都越过最低点，但距离逐步缩小，损失下降。':'从左侧逐步靠近最低点，损失下降。'
  const loss=w=>2.5*(w-3)**2,span=Math.max(2.5,...arr.map(t=>Math.abs(t-3)*1.1)),x=w=>245+(w-3)/span*210,y=w=>191-160*((w-3)/span)**2
  const plot=path('M35 191H455M245 191V22')+path('M35 31Q245 351 455 31')+arr.map((a,i)=>(i?'<path stroke="#9374ed" stroke-dasharray="4 3" d="M'+x(arr[i-1])+' '+y(arr[i-1])+'L'+x(a)+' '+y(a)+'"/>':'')+circle(x(a),y(a),i===steps?7:4,i===steps?yellow:vio)).join('')+'<g stroke="none" fill="#332854" font-size="14"><text x="254" y="23">损失 L</text><text x="215" y="215">w = 3</text><text x="430" y="215">w →</text></g>'
- return result('<div class="plot">'+svg(plot,'0 0 490 225',1.6)+'</div><div class="math">'+arr.map(x=>fixed(x,4)).join(' → ')+'</div>','w = '+fixed(w,5)+'　损失 = '+fixed(loss(w),6),'黄色为当前点。L = 2.5(w − 3)²，每一步将误差乘以 '+fixed(1-rate/100*5)+'。'+(rate===20?'一次更新即可到达最低点。':rate>=40?'误差绝对值没有缩小。':'误差的绝对值逐步缩小。'),
-   [['距最低点的横向距离',fixed(Math.abs(w-3),6)],['平方损失',fixed(loss(w),6)]])
+ return result('<div class="plot">'+svg(plot,'0 0 490 225',1.6)+'</div><div class="math">'+arr.map(showW).join(' → ')+'</div>','w = '+showW(w)+'　损失 = '+magnitude(loss(w)),'黄色为当前点。L = 2.5(w − 3)²，每一步将误差乘以 '+fixed(1-rate/100*5)+'。'+why,
+   [['距最低点的横向距离',magnitude(Math.abs(w-3))],['平方损失',magnitude(loss(w))]])
  }},
 {
  prompt:'K = 1 会记住每个训练点。把 K 提高到 5，新的样本会更容易分对吗？',

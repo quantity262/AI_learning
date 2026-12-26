@@ -65,6 +65,11 @@ async function labChecks(page,go){
     el.value=value
     el.dispatchEvent(new Event('input',{bubbles:true}))
   },v)
+  await change(0,19)
+  await change(1,8)
+  const near=await page.locator('#out .result').innerText()
+  assert.match(near,/3 − /)
+  assert.ok(Math.abs(Number(near.split('损失 = ')[1])/(10*.05**16)-1)<.0001)
   await change(0,20)
   await change(1,2)
   await click('snap:1')

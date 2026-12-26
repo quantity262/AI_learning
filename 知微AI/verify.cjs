@@ -74,6 +74,21 @@ for(const [n,s] of api.Guide.stages.entries()){
 assert.equal(api.units.length,12)
 assert.equal(api.transfer.length,36)
 assert.equal(api.labs.length,12)
+// 从闭式解独立核对梯度下降的显示值，微小非零误差也不能被抹去。
+for(let rate=1;rate<=50;rate++)for(let n=0;n<=8;n++){
+  const r=api.labs[1].run([rate,n])
+  const distance=2*Math.abs(1-rate/20)**n
+  for(const [j,v] of [distance,2.5*distance**2].entries()){
+    const actual=r.metrics[j][1]
+    assert.equal(actual===0,v===0)
+    assert.ok(Math.abs(actual-v)<=(v<.0001?v*0.0001:0.00000051))
+  }
+  assert.equal(r.summary.startsWith('w = 3　'),distance===0)
+  if(!n)assert.match(r.why,/还没有更新/)
+  else if(rate===40)assert.match(r.why,/往返/)
+  else if(rate>40)assert.match(r.why,/损失增大/)
+}
+console.log('450 组梯度下降距离、损失与边界提示通过')
 assert.equal(api.Scenes.data.length,12)
 assert.equal(new Set(api.pathOrder).size,12)
 // 串讲按地图顺序编排，存储仍用旧阶段 ID。避免 03、09、10 等阶段错位。
