@@ -31,6 +31,14 @@ checks.forEach((pair,n)=>pair.forEach((value,j)=>{
 }))
 console.log('24 道进阶题复算通过')
 
+// 按下载时的分段独立运行，防止某一节无意依赖前一节的变量。
+vm.runInContext(fs.readFileSync(path.join(__dirname,'examples.js'),'utf8'),ctx)
+for(const source of vm.runInContext('[...examples,...deepExamples]',ctx)){
+  const out=execFileSync(process.env.PYTHON||'python',['-I','-B','-X','utf8','-c',source],{encoding:'utf8',timeout:10000})
+  assert.ok(out.trim())
+  if(/^\d{2} /.test(out))assert.equal(out.slice(0,2),source.match(/^# 阶段 (\d+)/)[1])
+}
+console.log('20 个阶段及精讲练习独立运行通过')
 // 每个实验都用 Python 独立复算，覆盖网页的全部参数组合。
 vm.runInContext(fs.readFileSync(path.join(__dirname,'card-model.js'),'utf8'),ctx)
 const cardModel=vm.runInContext('CardModel',ctx)

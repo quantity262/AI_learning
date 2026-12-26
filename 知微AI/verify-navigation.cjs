@@ -125,6 +125,48 @@ async function labChecks(page,go){
   console.log('12 个阶段实验预测、错题回看、草稿恢复和已保存对照复现通过')
 }
 
+async function checkDownloads(page,go){
+  async function checkFile(selector,name,expected){
+    const button=page.locator(selector)
+    const folded=button.locator('xpath=ancestor::details[not(@open)]')
+    while(await folded.count())await folded.first().locator(':scope > summary').click()
+    const pending=page.waitForEvent('download')
+    await button.click()
+    const file=await pending
+    assert.equal(file.suggestedFilename(),name)
+    const parts=[]
+    for await(const part of await file.createReadStream())parts.push(part)
+    assert.ok(expected&&expected.length>20)
+    assert.equal(Buffer.concat(parts).toString(),expected)
+  }
+  const bundles=await page.evaluate(()=>({pathOrder,examples,deepExamples,projectFiles,tutorialCode,replaySource}))
+  for(const [n,id] of bundles.pathOrder.entries()){
+    await go('lab/'+id)
+    const stage=String(n+1).padStart(2,'0')
+    assert.ok(bundles.examples[id].startsWith('# 阶段 '+stage))
+    await checkFile('[data-do="python:'+id+'"]','practice-'+stage+'.py',bundles.examples[id]+'\n')
+  }
+  for(const [n,source] of bundles.deepExamples.entries()){
+    await go('deep/'+n)
+    await checkFile('[data-do="practice:'+n+'"]','deep-0'+(n+1)+'.py',source+'\n')
+  }
+  for(let n=0;n<10;n++){
+    await go('tutorial/'+n)
+    const selector='.btn[data-tt-download="'+n+'"]'
+    const name=(await page.locator(selector).innerText()).trim().split(/\s+/).at(-1)
+    await checkFile(selector,name,bundles.tutorialCode[name])
+    const shortcut=selector.replace('.btn','.plain')
+    if(await page.locator(shortcut).count())await checkFile(shortcut,name,bundles.tutorialCode[name])
+  }
+  for(const [n,bundle] of bundles.projectFiles.entries()){
+    await go('project/'+n)
+    for(const kind of ['starter','solution'])await checkFile('[data-action="'+kind+'"]',bundle.file,bundle[kind])
+  }
+  await go('transformer')
+  await checkFile('[data-work="replay"]','replay_transformer.py',bundles.replaySource)
+  console.log('39 个主要下载入口及实验快捷下载的文件名与内容通过')
+}
+
 async function check(page){
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -266,6 +308,7 @@ async function check(page){
   await page.reload()
   assert.equal(await page.locator('#reflection').inputValue(),'超时和已满不同')
   console.log('结课挑战必答条件、逐题依据、错题重答与复盘保留通过')
+  await checkDownloads(page,go)
   await labChecks(page,go)
   const validSave=await page.evaluate(()=>JSON.stringify(state))
   assert.equal(await page.evaluate(()=>valid({...fresh(),final:{10:1}})),false)
