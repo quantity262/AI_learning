@@ -437,6 +437,17 @@ async function check(page){
   assert.equal(await page.evaluate(()=>document.activeElement.dataset.do),'star:lesson/0/1')
   await go('lesson/0/1/case/review')
   assert.equal(await page.evaluate(()=>document.activeElement.id),'worked')
+  await go('deep/2')
+  for(const [j,v] of [29,120].entries()){
+    await page.locator('[data-param="'+j+'"]').evaluate((el,v)=>{
+      el.value=v
+      el.dispatchEvent(new Event('input',{bubbles:true}))
+    },v)
+  }
+  const loss=page.locator('#deepvisual .calc')
+  assert.match(await loss.innerText(),/损失 0\.04 → 0\.000064/)
+  await page.locator('[data-param="1"]').press('ArrowRight')
+  assert.match(await loss.innerText(),/损失 0\.04 → 0\s/)
   await checkDownloads(page,go)
   await page.setViewportSize({width:320,height:740})
   await go('home')

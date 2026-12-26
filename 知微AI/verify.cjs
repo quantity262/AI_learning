@@ -95,6 +95,16 @@ for(let rate=1;rate<=50;rate++)for(let n=0;n<=8;n++){
   else if(rate>40)assert.match(r.why,/损失增大/)
 }
 console.log('450 组梯度下降距离、损失与边界提示通过')
+// 精讲 03 只有一个样本。用误差缩放因子独立核对页面显示的平方损失。
+for(let w=0;w<=60;w++)for(let rate=0;rate<=400;rate+=5){
+  const html=api.deepLabs[2][1]([w,rate])
+  const [,before,after]=html.match(/损失 ([\d.]+) → ([\d.]+)/)
+  const initial=((w-30)/5)**2
+  assert.ok(Math.abs(Number(before)-initial)<1e-10)
+  assert.ok(Math.abs(Number(after)-initial*(1-rate/125)**2)<1e-10)
+  assert.equal(Number(after)===0,w===30||rate===125)
+}
+console.log('精讲 03 全部 4941 组更新前后损失通过')
 assert.equal(api.Scenes.data.length,12)
 assert.equal(new Set(api.pathOrder).size,12)
 // 串讲按地图顺序编排，存储仍用旧阶段 ID。避免 03、09、10 等阶段错位。

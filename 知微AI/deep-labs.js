@@ -44,7 +44,7 @@ function gradientPlot([w0,rate]){
  const w=w0/10,lr=rate/1000,g=4*(2*w-6),next=w-lr*g,L=t=>(2*t-6)**2
  const range=Math.max(3.4,Math.abs(next-3)*1.1),px=t=>240+195*(t-3)/range,py=t=>196-160*((t-3)/range)**2
  const plot=path('M30 196H453M240 196V20')+path('M45 36Q240 356 435 36')+'<path stroke="#8556de" stroke-dasharray="5 3" d="M'+px(w)+' '+py(w)+'L'+px(next)+' '+py(next)+'"/>'+circle(px(w),py(w),9,yellow)+circle(px(next),py(next),6,vio)+graphLabel(250,25,'L')+graphLabel(455,200,'w')+graphLabel(216,218,'w = 3')
- return svg(plot,'0 0 480 230',1.7)+'<div class="calc">误差 '+pretty(2*w-6)+'　梯度 '+pretty(g)+'　新 w = '+pretty(next)+'<br>损失 '+pretty(L(w))+' → '+pretty(L(next))+'　'+(Math.abs(L(w)-L(next))<1e-8?'不变':L(w)>L(next)?'下降':'上升')+'</div>'
+ return svg(plot,'0 0 480 230',1.7)+'<div class="calc">误差 '+pretty(2*w-6)+'　梯度 '+pretty(g)+'　新 w = '+pretty(next)+'<br>损失 '+fixed(L(w),6)+' → '+fixed(L(next),6)+'　'+(Math.abs(L(w)-L(next))<1e-8?'不变':L(w)>L(next)?'下降':'上升')+'</div>'
 }
 function probPlot([z,t]){
  const logits=[z/10,1,0],p=softmax(logits)
