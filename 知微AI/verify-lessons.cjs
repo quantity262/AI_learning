@@ -39,7 +39,7 @@ function python(args,input){
     encoding:'utf8',timeout:10000,cwd:path.join(__dirname,'tutorials'),input
   })
 }
-for(const name of ['tree','convolution','rope','rerank']){
+for(const name of ['tree','convolution','rope','rerank','mini_bpe','next_token','answer_mask']){
   assert.ok(python([name+'.py']).includes('PASS '+name))
 }
 const expected=JSON.parse(python(['-c',`
@@ -50,11 +50,18 @@ from tree import gains
 from convolution import feature_map
 from rope import score
 from rerank import select
+from mini_bpe import trace
+from next_token import evaluate
+from answer_mask import supervise
+ds = (1, 2, 4, 8, 16)
 print(json.dumps({
     'tree': [[i, gains(i)] for i in range(1,5)],
     'convolution': [[args, feature_map(*args)] for args in product(range(2), range(2), (1,2), range(2))],
     'rope': [[args, score(*args)] for args in product(range(13), range(13), (15,30,45,90), range(3))],
-    'rerank': [[args, select(*args)] for args in product(range(1,6), range(1,6), range(3))]
+    'rerank': [[args, select(*args)] for args in product(range(1,6), range(1,6), range(3))],
+    'bpe': [[args, trace(*args)] for args in product(range(5), range(4))],
+    'prediction': [[args, evaluate(args)] for args in product(ds, repeat=4)],
+    'mask': [[args, supervise(*args)] for args in product(range(2), (3,4,5), range(2), ds)]
 }))
 `]))
 const plain=x=>JSON.parse(JSON.stringify(x))
@@ -68,10 +75,36 @@ for(const [args,dot] of expected.rope)assert.ok(Math.abs(experiments.rope(...arg
 for(const [args,[selected,evidence]] of expected.rerank){
   assert.deepEqual(plain(experiments.rerank(...args)),{selected,evidence})
 }
+for(const [args,[history,tokens]] of expected.bpe){
+  const js=experiments.bpe(...args)
+  assert.deepEqual(plain(js.history),history)
+  assert.deepEqual(plain(js.tokens),tokens)
+}
+for(const [args,[losses,joint,mean,ppl]] of expected.prediction){
+  const js=experiments.predict(args)
+  assert.deepEqual(plain(js.losses),losses)
+  assert.equal(1/js.denom,joint)
+  assert.equal(js.mean,mean)
+  assert.ok(Math.abs(js.ppl-ppl)<1e-10)
+  const [a,b,d,c]=args
+  const others=[a,b,c]
+  assert.equal(experiments.supervise(0,5,1,d,others).mean,mean)
+  assert.equal(experiments.supervise(1,5,1,d,others).mean,(losses[2]+losses[3])/2)
+}
+for(const [args,[kept,mean]] of expected.mask){
+  const js=experiments.supervise(...args)
+  assert.deepEqual(plain(js.kept),kept)
+  assert.equal(js.mean,mean)
+}
 const snippets=experiments.defaults.map((values,i)=>experiments.replay(i,values))
+snippets.push(experiments.replay(6,[1,5,1,4,[2,2,16]]))
 const exampleOutput=python(['-c',"import sys;sys.path.insert(0, '.')\n"+snippets.join('\n')]).trim().split(/\r?\n/)
 assert.ok(Math.abs(Number(exampleOutput[0])-.3)<1e-10)
 assert.equal(Number(exampleOutput[1]),3)
 assert.equal(Number(exampleOutput[2]),.5)
 assert.match(exampleOutput[3],/R2.*R4.*09:00.*东楼/)
-console.log('4 个 Python 示例、默认复算片段及全部实验参数通过交叉验证')
+assert.match(exampleOutput[4],/小猫.*怎么.*叫/)
+assert.match(exampleOutput[5],/1\.75/)
+assert.match(exampleOutput[6],/喵.*结束.*2\.0/)
+assert.match(exampleOutput[7],/喵.*结束.*3\.0/)
+console.log('7 个 Python 示例、复算片段、实验参数与跨课概率传递验证通过')

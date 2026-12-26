@@ -1,8 +1,13 @@
 const Tutorials=(()=>{
   const list=tutorialContent
   const key=i=>'tutorial/'+i
+  const has=id=>/^(0|[1-9]\d*)$/.test(id)&&Number(id)<list.length
+  const count=list.reduce((n,t)=>n+t.quiz.length,0)
   const valid=data=>data===undefined||!!data&&typeof data==='object'&&!Array.isArray(data)&&
-    Object.entries(data).every(([k,v])=>/^[0-3]-[0-2]$/.test(k)&&Number.isInteger(v)&&v>=0&&v<3)
+    Object.entries(data).every(([k,v])=>{
+      const [id,j]=k.split('-')
+      return /^\d+-[0-2]$/.test(k)&&has(id)&&Number.isInteger(v)&&v>=0&&v<list[id].quiz[j][1].length
+    })
   const answer=(i,j)=>state.tutorialAnswers?.[i+'-'+j]
   const score=i=>list[i].quiz.filter((q,j)=>answer(i,j)===q[2]).length
   const mistakes=()=>list.flatMap((t,i)=>t.quiz.flatMap((q,j)=>
@@ -11,10 +16,20 @@ const Tutorials=(()=>{
     return list.map((t,i)=>({key:key(i),label:'专题长课 '+num(i)+' · '+t.short,title:t.title,
       search:[t.tag,t.aim,t.intro,...t.chapters.flat(),t.task,...t.quiz.flat(2)].join(' ')}))
   }
+  const series=[4,5,6]
+  function sequence(i){
+    if(!series.includes(i))return ''
+    return `<div class="tt-series" aria-label="从分词到微调">${series.map((n,j)=>
+      n===i?`<b aria-current="step">${j+1}　${list[n].short}</b>`:link(key(n),(j+1)+'　'+list[n].short)).join('')}</div>`
+  }
   function strip(labs=false){
-    return `<section class="tt-strip"><h2>${labs?'专题实验':'专题长课'}</h2><div>${list.map((t,i)=>
+    const card=(t,i)=>
       link(key(i)+(labs?'/lab':''),`<small>阶段 ${num(t.stage)} · ${t.short}</small>
-        <b>${t.title}</b><span>${labs?'动手验证':'已答对 '+score(i)+' / 3'} ${icon('arrow',16)}</span>`)).join('')}</div></section>`
+        <b>${t.title}</b><span>${labs?'动手验证':'已答对 '+score(i)+' / 3'} ${icon('arrow',16)}</span>`)
+    return `<section class="tt-strip"><h2>${labs?'专题实验':'专题长课'}</h2>
+      <div class="tt-track"><div><small>系列课 · 从分词到微调</small><b>一句话怎样变成训练样本？</b></div>
+        ${series.map(i=>card(list[i],i)).join('')}</div>
+      <div>${list.map((t,i)=>series.includes(i)?'':card(t,i)).join('')}</div></section>`
   }
   function related(id,j){
     const i=list.findIndex(t=>pathOrder[t.stage]===id&&t.base===j)
@@ -23,7 +38,7 @@ const Tutorials=(()=>{
   function progress(){
     const solved=list.reduce((sum,_,i)=>sum+score(i),0)
     const next=list.findIndex((t,i)=>score(i)<t.quiz.length)
-    return `<p>专题长课　已答对 ${solved} / 12　${link(key(Math.max(next,0)),next<0?'回看课程 →':'继续学习 · '+list[next].short+' →','plain')}</p>`
+    return `<p>专题长课　已答对 ${solved} / ${count}　${link(key(Math.max(next,0)),next<0?'回看课程 →':'继续学习 · '+list[next].short+' →','plain')}</p>`
   }
   function question(i,j){
     const [ask,options,correct,why]=list[i].quiz[j]
@@ -50,12 +65,13 @@ const Tutorials=(()=>{
       <aside class="tt-toc"><b>${t.short}</b>${parts.map(([label,id])=>`<button data-tt-go="${id}">${label}</button>`).join('')}
       <select aria-label="跳到本课小节" id="tt-jump"><option value="">本课目录 · 跳到小节</option>${parts.map(([label,id])=>`<option value="${id}">${label}</option>`).join('')}</select></aside>
       <article class="paper tt-article"><div class="kicker">专题长课 ${num(i)}　·　阶段 ${num(t.stage)} 选学</div>
-      <h1>${t.title}</h1>${toolsForLesson(key(i))}<p class="lead">${t.intro}</p>
+      <h1>${t.title}</h1>${toolsForLesson(key(i))}${sequence(i)}<p class="lead">${t.intro}</p>
       <div class="readgoal"><b>学习目标</b>${t.aim}</div>
       <p>${link('lesson/'+base+'/'+t.base,'先修课 · '+units[base].lessons[t.base][0]+' →','plain')}</p>
       ${t.chapters.map(([title,a,b,c,example],j)=>`<section id="tt-chapter-${j}">
         <h2><span>${num(j)}</span>${title}</h2><p>${a}</p><p>${b}</p><p>${c}</p>
         <div class="tt-math">${esc(example)}</div></section>${j===t.labAt?lab(t,i):''}`).join('')}
+      ${i===6?link('transformer','想看参数怎样更新？去 Transformer 实验室训练一个小模型 →','tt-more'):''}
       <section id="tt-code"><h2>用 Python 复现</h2>
         <p>下载后，在文件所在目录运行 <code>python ${t.file}</code>。只需 Python 3 标准库。看到 PASS 表示示例通过自检。</p>
         <details><summary>展开完整代码</summary><pre><code>${esc(tutorialCode[t.file])}</code></pre></details>
@@ -64,7 +80,7 @@ const Tutorials=(()=>{
         ${t.quiz.map((_,j)=>question(i,j)).join('')}
         <button data-tt-redo="${i}" class="plain">再练本节已答对的题</button></section>
       <section id="tt-notes">${notes(key(i))}</section>
-      <div class="actions">${link('library','返回课程库','btn')}${link('lesson/'+base+'/'+t.base,'回到阶段 '+num(t.stage),'btn primary')}</div>
+      <div class="actions">${series.includes(i)&&i!==series.at(-1)?link(key(i+1),'接着学 · '+list[i+1].short+' →','btn primary'):link('library','返回课程库','btn')}${link('lesson/'+base+'/'+t.base,'回到阶段 '+num(t.stage),'btn')}</div>
       </article></div>`
   }
   function jump(id){
@@ -117,5 +133,5 @@ const Tutorials=(()=>{
       focus.focus({preventScroll:true})
     })
   }
-  return {valid,listing,strip,related,page,progress,review,mistakes,install,mount}
+  return {has,valid,listing,strip,related,page,progress,review,mistakes,install,mount}
 })()

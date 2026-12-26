@@ -6,8 +6,9 @@ function safeStudy(d){
  if(d===undefined)return true
  if(!d||typeof d.recent!=='string'||(d.recent&&!/^deep\/[0-7]$/.test(d.recent)))return false
  const isMap=(obj,re,test)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.entries(obj).every(([k,v])=>re.test(k)&&test(v))
- const lessonKey=/^(tutorial\/[0-3]|advance\/(?:[0-9]|1[01])\/[01]|deep\/[0-7]|lesson\/(?:[0-9]|1[01])\/[0-2])$/
- return isMap(d.notes,lessonKey,x=>typeof x==='string')&&isMap(d.stars,lessonKey,x=>x===true)&&isMap(d.solved,/^[0-7]-[01]$/,x=>x===true)
+ const lessonKey=/^(tutorial\/\d+|advance\/(?:[0-9]|1[01])\/[01]|deep\/[0-7]|lesson\/(?:[0-9]|1[01])\/[0-2])$/
+ const validKey=k=>!k.startsWith("tutorial/")||Tutorials.has(k.slice(9))
+ return isMap(d.notes,lessonKey,x=>typeof x==='string')&&isMap(d.stars,lessonKey,x=>x===true)&&Object.keys(d.notes).every(validKey)&&Object.keys(d.stars).every(validKey)&&isMap(d.solved,/^[0-7]-[01]$/,x=>x===true)
 }
 function study(){
  return state.study??=studyData()
@@ -42,7 +43,7 @@ function libraryList(){
  return '<p class="hint">找到 '+rows.length+' 节课</p>'+rows.map(e=>link(e.key,'<span><small>'+e.label+(study().stars[e.key]?'　★ 已收藏':'')+'</small><b>'+e.title+'</b>'+(study().notes[e.key]?'<span class="preview">'+esc(study().notes[e.key])+'</span>':'')+'</span>'+icon('arrow'),'librow')).join('')+(rows.length?'':'<p>没有匹配的课程。可以更换关键词或切换分类。</p>')
 }
 function library(){
- return '<div class="narrow">'+pageTitle('课程与笔记','搜索 36 节阶段课、8 节精讲、24 节进阶课、4 节专题长课和自己的笔记。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','阶段课','精讲','收藏','笔记','进阶','专题长课'].map((t,i)=>btn('view:'+i,t,i===libraryFilter?'chosen':'')).join('')+ '</div>'+Casebook.progress()+'<div id="found">'+libraryList()+'</div></div></div>'
+ return '<div class="narrow">'+pageTitle('课程与笔记','搜索 36 节阶段课、8 节精讲、24 节进阶课、'+tutorialContent.length+' 节专题长课和自己的笔记。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','阶段课','精讲','收藏','笔记','进阶','专题长课'].map((t,i)=>btn('view:'+i,t,i===libraryFilter?'chosen':'')).join('')+ '</div>'+Casebook.progress()+'<div id="found">'+libraryList()+'</div></div></div>'
 }
 let deepParams=[]
 function deepControls(i){

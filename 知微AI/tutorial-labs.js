@@ -136,14 +136,123 @@ const TutorialLabs=(()=>{
       ${math(`已选 ${selected.join('、')||'无'}　·　字段覆盖 ${Object.keys(evidence).length}/2\n时间　${source('时间')}\n地点　${source('地点')}`)}
       <small>分数表示检索词命中数。依据人工标注填表，第三种方法在没有新增字段时停止选择。</small>`
   }
-  const defaults=[[3,1],[0,0,1,0,0,0],[3,1,30,0],[4,2,2]]
-  const plots=[plotTree,plotCNN,plotRope,plotRank]
+  // 每条纸带各自统计，按 Map 的插入顺序处理并列。
+  const corpus=['小猫怎么叫','小猫怎么睡','小猫吃什么','小狗怎么叫','喵','汪']
+  const samples=[corpus[0],'小狗怎么睡','小猫小猫','怎么叫喵']
+  function merge(row,[left,right]){
+    const out=[]
+    for(let i=0;i<row.length;i++){
+      if(row[i]===left&&row[i+1]===right){
+        out.push(left+right)
+        i++
+      }else out.push(row[i])
+    }
+    return out
+  }
+  function bpe(rounds,sample){
+    let rows=corpus.map(s=>[...s]),tokens=[...samples[sample]]
+    const history=[]
+    for(let step=0;step<=rounds;step++){
+      const counts=new Map()
+      for(const row of rows)for(let i=1;i<row.length;i++){
+        const pair=row[i-1]+'|'+row[i]
+        counts.set(pair,(counts.get(pair)||0)+1)
+      }
+      const ranked=[...counts].sort((a,b)=>b[1]-a[1])
+      if(step===rounds||!ranked.length)return {history,tokens,rows,ranked}
+      const [winner,hits]=ranked[0],pair=winner.split('|')
+      history.push([...pair,hits])
+      tokens=merge(tokens,pair)
+      rows=rows.map(row=>merge(row,pair))
+    }
+  }
+  const chips=row=>`<div class="tt-chips">${row.map(t=>`<span>${t}</span>`).join('')}</div>`
+  function plotBpe([rounds,sample]){
+    const {history,tokens,rows,ranked}=bpe(rounds,sample)
+    const leaders=ranked.filter(pair=>pair[1]===ranked[0][1])
+    const saved=samples[sample].length-tokens.length
+    const pairName=key=>key.replace('|','＋')
+    return `<div class="tt-fields">
+      ${options('已完成合并',0,range(0,4).map(n=>[n,n+' 轮']),rounds)}
+      ${options('待切文本',1,samples.map((s,i)=>[i,s]),sample)}
+      <button class="btn" data-tt-step="-1" ${rounds===0?'disabled':''}>上一步</button>
+      <button class="btn" data-tt-step="1" ${rounds===4?'disabled':''}>下一步</button></div>
+      <div class="tt-caption">对新文本应用前 ${rounds} 条规则 · ${tokens.length} 张卡，省下 ${saved} 张</div>
+      <div class="tt-output">${chips(tokens)}</div>
+      <div class="tt-caption">训练纸带 · 每行单独统计</div>
+      <div class="tt-tapes">${rows.map((row,i)=>`<div><small>${i+1}</small>${chips(row)}</div>`).join('')}</div>
+      ${math('已合并　'+(history.map(([a,b,n])=>a+'＋'+b+'（'+n+' 次）').join(' → ')||'暂无')+'\n'+
+        (rounds===4?'本次练习到此为止，保留四条规则。':
+        '下轮最高频　'+leaders.map(([k])=>pairName(k)).join('、')+'　各 '+ranked[0][1]+' 次\n'+
+        (leaders.length>1?'并列时取先出现的组合，':'')+'下轮合并 '+pairName(ranked[0][0])+'。'))}
+      <details><summary>查看当前所有相邻对和次数</summary><div class="tt-chips">${ranked.map(([k,n])=>`<span>${pairName(k)} × ${n}</span>`).join('')}</div></details>`
+  }
+
+  const tape=['小猫','怎么','叫','喵','结束']
+  const targets=tape.slice(1)
+  const fractions=[1,2,4,8,16].map(d=>[d,d===1?'1':'1/'+d])
+  function predict(ds){
+    const losses=ds.map(d=>Math.log2(d))
+    const denom=ds.reduce((a,d)=>a*d,1)
+    const mean=losses.reduce((a,b)=>a+b,0)/losses.length
+    return {losses,denom,mean,ppl:2**mean}
+  }
+  function supervise(answerOnly,length,includeEnd,d,others=[2,4,2]){
+    const ds=[others[0],others[1],d,others[2]]
+    const active=targets.map((_,i)=>i+1<length&&(!answerOnly||i>=2)&&(includeEnd||i!==3))
+    const kept=targets.filter((_,i)=>active[i])
+    const scored=predict(ds).losses.filter((_,i)=>active[i])
+    return {ds,active,kept,scored,mean:kept.length?scored.reduce((a,b)=>a+b,0)/kept.length:null}
+  }
+  function scoreTable(ds,active,length){
+    const {losses}=predict(ds)
+    return `<div class="tt-scores">
+      <div><b>已读前缀</b><b>目标</b><b>概率</b><b>损失 · 比特</b></div>
+      ${targets.map((word,i)=>{
+        const missing=i+1>=length
+        const prefix=tape.slice(0,Math.min(i+1,length)).join(' ')
+        const bar=`<span class="tt-cost"><i style="width:${losses[i]*25}%"></i></span>${losses[i]}`
+        return `<div class="${active[i]?'':'tt-muted'}">
+          <span>${i>=length?'—':prefix}</span><strong>${missing?'—':word}</strong>
+          <span>${missing?'—':ds[i]===1?'1':'1/'+ds[i]}</span>
+          <span>${missing?'已截断':active[i]?bar:'不计分'}</span></div>`
+      }).join('')}</div>`
+  }
+  function plotPredict(ds){
+    const {losses,denom,mean,ppl}=predict(ds)
+    return `<div class="tt-caption">分给正确目标的概率 · 每列可单独调整</div>
+      <div class="tt-fields">${targets.map((w,i)=>options(w,i,fractions,ds[i])).join('')}</div>
+      ${scoreTable(ds,[true,true,true,true],5)}
+      ${math(`指定续写概率 = ${denom===1?'1':'1/'+denom}\n平均损失 = (${losses.join(' + ')}) ÷ 4 = ${mean} 比特\n困惑度 = 2^${mean} ≈ ${fmt(ppl)}`)}
+      <small>每行只展示真实目标的概率。柱长表示该题的损失，越长表示模型越意外。</small>
+      <a href="#tutorial/6/lab/${ds.join('-')}" class="tt-more">带着这四个概率去做微调实验 →</a>`
+  }
+  function plotMask([only,length,eos,d,others]){
+    const {ds,active,kept,scored,mean}=supervise(only,length,eos,d,others)
+    return `${others?'<div class="tt-caption">已带入预测实验的概率。可以单独调整“喵”，点复位恢复课文示例。</div>':''}<div class="tt-fields">
+      ${options('计分范围',0,[[0,'全部目标'],[1,'只评回答']],only)}
+      ${options('保留卡片',1,[5,4,3],length)}
+      ${options('结束标记',2,[[1,'计分'],[0,'忽略']],eos)}
+      ${options('“喵”的概率',3,fractions,d)}</div>
+      <div class="tt-caption">保留的输入 · 绿色为提问，紫色为回答</div>
+      <div class="tt-chips tt-mask">${tape.map((w,i)=>`<span class="${i>=length?'gone':i<3?'':'reply'}">${i>=length?'空':w}</span>`).join('')}</div>
+      ${scoreTable(ds,active,length)}
+      ${math(kept.length?`有效目标　${kept.join('、')}（${kept.length} 个）\n平均损失 = (${scored.join(' + ')}) ÷ ${kept.length} = ${fmt(mean)} 比特`:
+        '没有可计分的回答。分母为 0，应跳过该样本或保留更多卡片。')}
+      <small>保留数含第一张“小猫”。只评回答时，问题仍在前缀中。忽略结束标记只改变计分范围。</small>`
+  }
+
+  const defaults=[[3,1],[0,0,1,0,0,0],[3,1,30,0],[4,2,2],[2,0],[2,4,8,2],[1,5,1,8]]
+  const plots=[plotTree,plotCNN,plotRope,plotRank,plotBpe,plotPredict,plotMask]
   // 用可直接粘贴到 Python 交互环境的调用重现实验。网页本身不执行 Python。
   function replay(i,v){
     switch(i){
       case 0:return `from tree import gains\nprint(gains(${v[1]})[${v[0]-1}])`
       case 1:return `from convolution import feature_map\noutput = feature_map(${v.slice(0,4).join(', ')})\nprint(output[${v[4]}][${v[5]}])`
       case 2:return `from rope import score\nprint(round(score(${v.join(', ')}), 4))`
+      case 4:return `from mini_bpe import trace\nprint(trace(${v.join(', ')}))`
+      case 5:return `from next_token import evaluate\nprint(evaluate([${v.join(', ')}]))`
+      case 6:return `from answer_mask import supervise\nprint(supervise(${v.slice(0,4).join(', ')}${v[4]?', ['+v[4].join(', ')+']':''}))`
       case 3:return `from rerank import select\nprint(select(${v.join(', ')}))`
     }
   }
@@ -153,9 +262,18 @@ const TutorialLabs=(()=>{
         '返回所选分界线的下降量。None 表示该分法不可用。',
         '前两个参数控制横向边缘和交换黑白，1 表示开启，0 表示关闭。最后一行取出选中格的值。',
         '最后一个参数从 0 到 2，依次代表三种初始 K。结果保留四位小数。',
-        '最后一个参数从 0 到 2，依次代表三种选法。输出包含入选编号和有证据的字段。'
+        '最后一个参数从 0 到 2，依次代表三种选法。输出包含入选编号和有证据的字段。',
+        '参数依次为合并轮数和待切文本的下标。输出包含合并记录和切分结果。',
+        '依次填入四个目标概率的分母。输出为各项损失、续写概率、平均损失和困惑度。',
+        '前四个参数为只评回答、保留卡片数、结束标记计分和“喵”的概率分母。开关用 1 表示开启。可选列表依次给出“怎么”“叫”和结束标记的概率分母。'
       ][i]}</p><pre><code>${replay(i,v)}</code></pre>
       <button class="plain" data-tt-download="${i}">下载本课 Python 文件</button></details>`
+  }
+  function carried(hash){
+    const match=/^#tutorial\/6\/lab\/(\d+-\d+-\d+-\d+)$/.exec(hash)
+    if(!match)return null
+    const ds=match[1].split('-').map(Number)
+    return ds.every(d=>fractions.some(([v])=>v===d))?ds:null
   }
   function install(){
     const lab=document.querySelector('#tt-lab')
@@ -168,6 +286,12 @@ const TutorialLabs=(()=>{
       lab.querySelector('.tt-replay').open=opened
       lab.querySelector(selector)?.focus({preventScroll:true})
     }
+    const incoming=carried(location.hash)
+    if(incoming){
+      const [a,b,d,c]=incoming
+      values=[1,5,1,d,[a,b,c]]
+      lab.innerHTML=draw(i,values)
+    }
     lab.onchange=e=>{
       const id=e.target.dataset.ttField
       if(id===undefined)return
@@ -179,12 +303,22 @@ const TutorialLabs=(()=>{
       const target=e.target.closest('button')
       if(!target||target.hasAttribute('data-tt-download'))return
       const {ttSplit,ttCell,ttShift}=target.dataset
+      if(target.dataset.ttStep){
+        values[0]+=Number(target.dataset.ttStep)
+        redraw('[data-tt-step="'+target.dataset.ttStep+'"]:enabled')
+        if(!lab.contains(document.activeElement))lab.querySelector('[data-tt-step]:enabled').focus({preventScroll:true})
+        return
+      }
       if(ttSplit)values[0]=Number(ttSplit)
       if(ttCell)[values[4],values[5]]=ttCell.split(',').map(Number)
       if(ttShift!==undefined){values[0]++;values[1]++}
       redraw(ttShift!==undefined?'[data-tt-shift]':'[aria-pressed=true]')
     }
-    document.querySelector('#tt-reset').onclick=()=>{values=defaults[i].slice();redraw('select')}
+    document.querySelector('#tt-reset').onclick=()=>{
+      if(carried(location.hash))history.replaceState(null,'','#tutorial/6/lab')
+      values=defaults[i].slice()
+      redraw('select')
+    }
   }
-  return {tree,convolution,rope,rerank,install,draw,replay,defaults}
+  return {tree,convolution,rope,rerank,bpe,predict,supervise,carried,install,draw,replay,defaults}
 })()

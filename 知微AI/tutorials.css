@@ -85,3 +85,33 @@
  .tt-pair{gap:6px}.tt-pair>div{padding:8px;font-size:13px}
  .tt-strip>div{gap:9px}.tt-strip a{padding:13px;font-size:14px}.tt-strip small{font-size:12px}
 }
+.tt-track{margin-bottom:14px}
+.tt-track>div{display:flex;flex-direction:column;justify-content:center;padding:18px 20px;background:#25223f;color:#fff;border-radius:16px;gap:9px}
+.tt-track>div small{color:#c6b9ff}.tt-track>div b{font-size:19px;line-height:1.5}
+.tt-series{display:flex;margin:22px 0;border-radius:12px;background:#f6f5fa;padding:5px;gap:4px}
+.tt-series>*{padding:9px 4px;text-align:center;flex:1;font-size:14px;border-radius:9px}
+.tt-series b{background:var(--main);color:white}.tt-series a:hover{background:#e7e1ff}
+.tt-chips,.tt-tapes>div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tt-tapes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 6px}
+.tt-tapes small{width:1.2em}
+.tt-chips span{padding:3px 8px;background:#e0f3ed;color:#175c51;border:1px solid #b9ded3;border-radius:7px;font-size:14px}
+details .tt-chips,.tt-mask{margin-top:12px}
+.tt-output,.tt-mask{margin-bottom:20px}
+.tt-output span,.tt-mask .reply{background:#ece7ff;color:#5437b6;border-color:#cfc5ef;font-weight:bold}
+.tt-mask .gone{color:#646478;border-color:#c7c5da;background:#f1f1f4;border-style:dashed}
+.tt-scores{display:grid;font-size:14px;gap:4px;font-variant-numeric:tabular-nums}
+.tt-scores>div{display:grid;grid-template-columns:2fr 1fr 1fr 1.6fr;align-items:center;background:white;border-radius:8px;padding:10px;gap:6px}
+.tt-scores>div:first-child{background:none;color:#3a5260;font-size:13px}
+.tt-scores strong{color:#5740b7}
+.tt-scores span:last-child{display:flex;align-items:center;gap:6px}
+.tt-cost{display:block;flex:1;height:9px;background:#eeedf6;border-radius:4px;overflow:hidden}
+.tt-cost i{display:block;height:100%;background:#7157cd}
+.tt-scores .tt-muted{background:#edeff2;color:#626375}
+.tt-muted strong{color:inherit}
+.tt-fields button:disabled{opacity:.55;cursor:default}
+@media(max-width:700px){
+ .tt-tapes{grid-template-columns:1fr}
+ .tt-scores>div{font-size:13px;padding:8px 5px;grid-template-columns:1.7fr .85fr .85fr 1.2fr;gap:4px}
+ .tt-scores>div:first-child{font-size:12px}
+ .tt-series>*{font-size:12px}.tt-track>div{padding:13px}.tt-track>div b{font-size:16px}
+}

@@ -345,6 +345,36 @@ pre{font:14px/1.8 Consolas,monospace;padding:17px;border-radius:12px;overflow:au
  .tt-pair{gap:6px}.tt-pair>div{padding:8px;font-size:13px}
  .tt-strip>div{gap:9px}.tt-strip a{padding:13px;font-size:14px}.tt-strip small{font-size:12px}
 }
+.tt-track{margin-bottom:14px}
+.tt-track>div{display:flex;flex-direction:column;justify-content:center;padding:18px 20px;background:#25223f;color:#fff;border-radius:16px;gap:9px}
+.tt-track>div small{color:#c6b9ff}.tt-track>div b{font-size:19px;line-height:1.5}
+.tt-series{display:flex;margin:22px 0;border-radius:12px;background:#f6f5fa;padding:5px;gap:4px}
+.tt-series>*{padding:9px 4px;text-align:center;flex:1;font-size:14px;border-radius:9px}
+.tt-series b{background:var(--main);color:white}.tt-series a:hover{background:#e7e1ff}
+.tt-chips,.tt-tapes>div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tt-tapes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 6px}
+.tt-tapes small{width:1.2em}
+.tt-chips span{padding:3px 8px;background:#e0f3ed;color:#175c51;border:1px solid #b9ded3;border-radius:7px;font-size:14px}
+details .tt-chips,.tt-mask{margin-top:12px}
+.tt-output,.tt-mask{margin-bottom:20px}
+.tt-output span,.tt-mask .reply{background:#ece7ff;color:#5437b6;border-color:#cfc5ef;font-weight:bold}
+.tt-mask .gone{color:#646478;border-color:#c7c5da;background:#f1f1f4;border-style:dashed}
+.tt-scores{display:grid;font-size:14px;gap:4px;font-variant-numeric:tabular-nums}
+.tt-scores>div{display:grid;grid-template-columns:2fr 1fr 1fr 1.6fr;align-items:center;background:white;border-radius:8px;padding:10px;gap:6px}
+.tt-scores>div:first-child{background:none;color:#3a5260;font-size:13px}
+.tt-scores strong{color:#5740b7}
+.tt-scores span:last-child{display:flex;align-items:center;gap:6px}
+.tt-cost{display:block;flex:1;height:9px;background:#eeedf6;border-radius:4px;overflow:hidden}
+.tt-cost i{display:block;height:100%;background:#7157cd}
+.tt-scores .tt-muted{background:#edeff2;color:#626375}
+.tt-muted strong{color:inherit}
+.tt-fields button:disabled{opacity:.55;cursor:default}
+@media(max-width:700px){
+ .tt-tapes{grid-template-columns:1fr}
+ .tt-scores>div{font-size:13px;padding:8px 5px;grid-template-columns:1.7fr .85fr .85fr 1.2fr;gap:4px}
+ .tt-scores>div:first-child{font-size:12px}
+ .tt-series>*{font-size:12px}.tt-track>div{padding:13px}.tt-track>div b{font-size:16px}
+}
 
 </style>
 <style>
@@ -906,8 +936,9 @@ function safeStudy(d){
  if(d===undefined)return true
  if(!d||typeof d.recent!=='string'||(d.recent&&!/^deep\/[0-7]$/.test(d.recent)))return false
  const isMap=(obj,re,test)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.entries(obj).every(([k,v])=>re.test(k)&&test(v))
- const lessonKey=/^(tutorial\/[0-3]|advance\/(?:[0-9]|1[01])\/[01]|deep\/[0-7]|lesson\/(?:[0-9]|1[01])\/[0-2])$/
- return isMap(d.notes,lessonKey,x=>typeof x==='string')&&isMap(d.stars,lessonKey,x=>x===true)&&isMap(d.solved,/^[0-7]-[01]$/,x=>x===true)
+ const lessonKey=/^(tutorial\/\d+|advance\/(?:[0-9]|1[01])\/[01]|deep\/[0-7]|lesson\/(?:[0-9]|1[01])\/[0-2])$/
+ const validKey=k=>!k.startsWith("tutorial/")||Tutorials.has(k.slice(9))
+ return isMap(d.notes,lessonKey,x=>typeof x==='string')&&isMap(d.stars,lessonKey,x=>x===true)&&Object.keys(d.notes).every(validKey)&&Object.keys(d.stars).every(validKey)&&isMap(d.solved,/^[0-7]-[01]$/,x=>x===true)
 }
 function study(){
  return state.study??=studyData()
@@ -942,7 +973,7 @@ function libraryList(){
  return '<p class="hint">找到 '+rows.length+' 节课</p>'+rows.map(e=>link(e.key,'<span><small>'+e.label+(study().stars[e.key]?'　★ 已收藏':'')+'</small><b>'+e.title+'</b>'+(study().notes[e.key]?'<span class="preview">'+esc(study().notes[e.key])+'</span>':'')+'</span>'+icon('arrow'),'librow')).join('')+(rows.length?'':'<p>没有匹配的课程。可以更换关键词或切换分类。</p>')
 }
 function library(){
- return '<div class="narrow">'+pageTitle('课程与笔记','搜索 36 节阶段课、8 节精讲、24 节进阶课、4 节专题长课和自己的笔记。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','阶段课','精讲','收藏','笔记','进阶','专题长课'].map((t,i)=>btn('view:'+i,t,i===libraryFilter?'chosen':'')).join('')+ '</div>'+Casebook.progress()+'<div id="found">'+libraryList()+'</div></div></div>'
+ return '<div class="narrow">'+pageTitle('课程与笔记','搜索 36 节阶段课、8 节精讲、24 节进阶课、'+tutorialContent.length+' 节专题长课和自己的笔记。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','阶段课','精讲','收藏','笔记','进阶','专题长课'].map((t,i)=>btn('view:'+i,t,i===libraryFilter?'chosen':'')).join('')+ '</div>'+Casebook.progress()+'<div id="found">'+libraryList()+'</div></div></div>'
 }
 let deepParams=[]
 function deepControls(i){
@@ -3618,6 +3649,249 @@ const tutorialContent = [
       "R5 命中了周六和集合，但属于绘画课。只有活动归属正确的地点才能填进答案。"
     ]
   ]
+},
+{
+  "stage": 5,
+  "base": 0,
+  "short": "BPE 分词",
+  "title": "“小猫怎么叫”为什么能切成三个 Token？",
+  "file": "mini_bpe.py",
+  "tag": "BPE 分词器 词表 合并规则 字节对编码 子词 tokenizer",
+  "aim": "从六条短文本里数出相邻组合，按顺序学出合并规则。拿到一句没见过的话，也能用这份规则亲手切一次。",
+  "intro": "拿出五张卡片，依次写上“小、猫、怎、么、叫”。如果每递一张卡就要占用一个位置，能不能把常常一起出现的字印到一张卡上？先别凭语感把“小猫”圈起来，试试只用出现次数做决定。",
+  "chapters": [
+    [
+      "先决定什么可以挨在一起",
+      "桌上有六条纸带，前四条写着“小猫怎么叫”“小猫怎么睡”“小猫吃什么”“小狗怎么叫”，另外两条各写一个字“喵”和“汪”。每条纸带各自代表一段文本。先把它们剪成单字，按原顺序排好。每张小卡片暂时就是一个 Token，也就是这台分词器一次交给后续模型处理的单位。",
+      "试着沿着第一条纸带，把手指分别放在第一个和第二个字上，记下“小＋猫”。两根手指一起向右移一格，记下“猫＋怎”。注意“猫”参与了前后两次统计。我们想知道哪些相邻组合经常出现，先把可能性都数一遍，等选定一个组合才真的动剪刀。五张卡之间只有四条缝，所以这条纸带贡献四次计数。",
+      "到了最右边就抬手，再去下一条的开头。“叫”和第二条开头的“小”刚好写在上下两行，不能凭空拼成“叫小”。同理，“喵”和“汪”都在初始词表里，但各自独占一条纸带，没给任何相邻组合加分。如果直接把六条记录粘成一长串再计数，这些额外的接缝也会参加竞争，学到的规则就可能不同。",
+      "第 1 条　小｜猫｜怎｜么｜叫\n相邻对　小＋猫　猫＋怎　怎＋么　么＋叫\n六条纸带一共贡献 4 + 4 + 4 + 4 + 0 + 0 = 16 次计数"
+    ],
+    [
+      "第一轮有两个冠军",
+      "在前三条纸带的开头都能找到“小＋猫”，共三次。第一、二、四条的中间都能找到“怎＋么”，也是三次。别把“小猫吃什么”最后一个“么”也加进去，它左边是“什”，所以它给“什＋么”贡献了一次。我们统计的是两个相邻单位按照这个方向一起出现了几次，单个字很常见并不能保证这个组合也常见。",
+      "现在出现并列。为了让每个读者都能复算出同一份结果，本课从第一条开始，逐条由左向右扫描，次数相同就选最先遇到的那一对。第一条纸带上的第一条缝就是“小＋猫”，于是它胜出。把所有纸带上符合条件的两张卡合成一张，三处都替换。原来的“小”和“猫”仍可以单独使用，只是词表里多了一种写法“小猫”。",
+      "这就是这里使用的 BPE 合并思路。英文名称是 Byte Pair Encoding，常译为字节对编码。为了让每一步都能直接读出来，这个教学版本从汉字开始。以字节为起点的版本还会经历文本转字节的步骤。这里算出的数量只适用于这份小词表，也没有加入空格处理、标点切分和特殊标记等额外规则。",
+      "第一轮　小＋猫 3 次，怎＋么 3 次，猫＋怎 2 次，么＋叫 2 次\n替换后　小猫｜怎｜么｜叫　　小猫｜怎｜么｜睡\n　　　　小猫｜吃｜什｜么　　小｜狗｜怎｜么｜叫"
+    ],
+    [
+      "为什么合并之后要重新数",
+      "第一轮结束后，试着在第一条里找“猫＋怎”。你眼睛仍能看见“猫”这个字，但现在它和“小”印在同一张卡上。手指能同时按住的是“小猫”和“怎”，原先那一对已经不存在。若把开头排好的频次表一路用到底，程序迟早会拿着一条过时的规则去寻找已经消失的边界。",
+      "重新数一次，“怎＋么”还是出现三次，第二轮就把它合为“怎么”。这时第一条只剩“小猫｜怎么｜叫”。第三轮又有两个组合打平。“小猫＋怎么”出现在第一、二条，“怎么＋叫”出现在第一、四条。按刚才的规则，先遇到“小猫＋怎么”，所以合成“小猫怎么”。这四个字放在一起有点奇怪，却完全符合我们定下的统计办法。",
+      "继续到第四轮，第一条能合成整张“小猫怎么叫”。注意这次入选的组合只出现了一次。若只看第一条，似乎越合越省。可每新增一个单位都要给它分配编号，模型里还可能需要一行新的向量。为了一个罕见整句占用词表空间合不合算，要看它在将来还会出现多少次。实际训练通常会限制词表大小或合并次数。",
+      "前两轮结束　小猫｜怎么｜叫\n第三轮结束　小猫怎么｜叫\n第四轮结束　小猫怎么叫"
+    ],
+    [
+      "新句子只能沿用学到的规则",
+      "现在把训练纸带收起来，递给你一张“小狗怎么睡”。词表训练阶段没见过这句话。假设我们冻结前两条规则，先检查“小＋猫”，这里没有。再检查“怎＋么”，找到一次，于是结果是“小｜狗｜怎么｜睡”。虽然“小狗”是很自然的词，前两轮并没有学过把它合在一起。分词器不会临时为新句子发明一个编号。",
+      "切换到“小猫小猫”再试。同一个组合在这句里出现两次，并且两处不共享卡片，所以第一轮就能把四张卡变成两张。对照想象一个特殊例子，假如规则是“喵＋喵”，输入却是“喵喵喵”。计数时可以找到两条相邻缝，实际从左往右合并时，中间那张卡已经用过，只能得到“喵喵｜喵”。",
+      "还可以把第三轮规则单独拿出来看。它的左边要求已经有“小猫”，右边要求已经有“怎么”。若起手就拿它去匹配一排单字，左右两张大卡都还没做出来。保存一套分词器时，除了记住可以使用哪些编号，还需要记下组合之间的优先顺序，才能在下次读到相同文本时稳定地重现切法。",
+      "冻结两轮规则　小狗怎么睡 → 小｜狗｜怎么｜睡\n同一组规则　　小猫小猫 → 小猫｜小猫"
+    ],
+    [
+      "把分词器交给下一节的模型",
+      "我们选择停在第二轮，分别处理提问“小猫怎么叫”和回答“喵”。把标点和说话人标记暂时省去，最后加一张专门表示回答结束的卡。你会拿到五张卡。这里的“结束”是单独保留的特殊单位，不需要先在训练纸带里学出“结＋束”。这一步是我们构造练习样本时加上的约定。",
+      "假设“小猫”“怎么”“叫”“喵”和结束标记在词表里的编号依次是 12、13、4、9、0。编号只用于找到对应的那一行向量。13 比 12 大一，不能推出“怎么”和“小猫”的含义就更接近。若把分词器换掉，新编号 12 可能对应另一个单位，继续查旧模型的第 12 行就会把错误的线索递进去。",
+      "最后试着把所有普通卡片拼回去，检查文字有没有丢失。再问一个不同的问题，同样几句话平均需要多少张卡？前者检查能不能还原，后者衡量长度。在一条训练纸带上省了几格，不能保证所有新句子也会变短。下一节固定使用这五张卡，看看为什么它们会带来四次预测机会，以及哪一次最让模型意外。",
+      "提问　小猫｜怎么｜叫　　回答　喵｜〈结束〉\n教学编号　12　13　4　9　0"
+    ]
+  ],
+  "labAt": 2,
+  "task": "从第 0 轮走到第 4 轮，找出哪一轮把“小猫怎么”合在了一起。然后换成“小狗怎么睡”，看看同一套规则还能省下几张卡。",
+  "quiz": [
+    [
+      "“小猫吃什么”对“怎＋么”的计数贡献几次？",
+      [
+        "0 次",
+        "1 次",
+        "2 次"
+      ],
+      0,
+      "“么”前面是“什”。必须两个相邻单位和顺序都对得上。"
+    ],
+    [
+      "按前两轮规则，“小狗怎么睡”会分成几张卡？",
+      [
+        "2 张",
+        "3 张",
+        "4 张"
+      ],
+      2,
+      "只有“怎＋么”被合并，结果是小｜狗｜怎么｜睡。"
+    ],
+    [
+      "已有“喵＋喵”规则，从左向右合并“喵喵喵”，为什么只能合一次？",
+      [
+        "因为规则只能用一次",
+        "两个候选共享中间那张卡",
+        "最后一个字没有编号"
+      ],
+      1,
+      "统计时两处都算，实际替换不能重复使用已经合入新单位的卡片。"
+    ]
+  ]
+},
+{
+  "stage": 7,
+  "base": 0,
+  "short": "下一词预测",
+  "title": "五个 Token 怎样变成四道预测题？",
+  "file": "next_token.py",
+  "tag": "自回归 预训练 交叉熵 损失 困惑度 perplexity PPL 负对数似然 教师强制 移位 标签 条件概率",
+  "aim": "把输入和目标错开一格，算出每一步的损失。再用同一张表解释平均交叉熵、整段续写概率和困惑度之间的关系。",
+  "intro": "把“小猫｜怎么｜叫｜喵｜〈结束〉”写在纸上。用另一张纸盖住后面四格，只露出“小猫”。你觉得下一格会写什么？“吃”“在”“怎么”都说得通。训练时，模型要给这些可能的续写分别分配概率。",
+  "chapters": [
+    [
+      "让右边的卡片当答案",
+      "先只露出“小猫”。模型读到这张卡后，给词表中的每个候选打分，通过 Softmax 把分数换成一组加起来等于 1 的概率。掀开下一张卡，实际出现的是“怎么”。记下模型刚才分给“怎么”的概率。你刚做完第一道题，题面只有一个单位，答案也只有一个单位。",
+      "接着露出前两张卡“小猫｜怎么”，要预测的是“叫”。再露出第三张卡，才轮到我们最关心的“喵”。最后，在已经读到“喵”的情况下，还有一道题要预测结束标记。这能让模型有机会学习什么时候应该停下来。哪怕结束标记不会作为普通文字显示给读者，训练中仍然可以把它当作明确的目标。",
+      "把原来的五张卡抄两行。第一行去掉最后一张，第二行去掉第一张，再把两行的左边对齐。上面一行表示当前新读到的单位，下面一行才是这一列要猜的答案。第一列没有给“小猫”本身打分，因为我们没放句首标记作为它的前一个位置。若额外补上句首标记，就可以再多做一道题。",
+      "新读到　小猫　怎么　叫　喵\n要预测　怎么　叫　　喵　〈结束〉\n第三列还可以看见前两列。因此“叫”这一格用的是整个前缀。"
+    ],
+    [
+      "同时批改四道题，答案会泄露吗",
+      "整条训练文本已经存放在电脑里，为了提高效率，可以让模型在同一次前向计算里处理多个位置。这时有件事需要格外小心，第一列旁边就摆着它应该猜的“怎么”。如果第一列能直接读到第二列的内容，模型只需把邻居抄过来，训练分数就会很好看。真正续写时，邻居却还没出现。",
+      "前面学过的因果掩码在这里发挥作用。把四个输入位置看成四个座位，第一位只许看自己，第二位可以看自己和第一位，第三位可以看前三位。每个位置只从允许的范围拿信息。核对标签发生在模型给出概率之后，所以训练程序能读到整行答案，和每个位置能看到哪些输入，是两个独立的问题。",
+      "假如第一道题模型最看好“吃”，实际纸带上却写着“怎么”，第二题该接着谁往下猜？本例采用教师强制，继续喂给它真实的“怎么”，这样每个位置都能在正确前缀下接受检查。自己生成时没有现成的正确纸带，如果第一步真选了“吃”，第二步就要在“小猫吃”这个新前缀下重新计算。",
+      "训练时的第三题　已知 小猫｜怎么｜叫 → 给“喵”多少概率？\n生成时若走了别的分支，原表中第三题的概率就不能直接沿用。"
+    ],
+    [
+      "给一次意外标上代价",
+      "假设四次预测给真实目标的概率依次是 1/2、1/4、1/8、1/2。先看第三次，只有八分之一的概率留给“喵”。为了比较这些概率，可以从 1 开始反复对半分。分一次到 1/2，分两次到 1/4，分三次到 1/8。要对半分得越多，真实目标越出乎模型意料，记下的损失也就越大。",
+      "数学上把这个次数写成 −log₂ p。前面的负号让小于 1 的概率对应正的代价，底数 2 表示我们用比特为单位。概率不一定正好是二的负整数次幂，像 0.3 就落在 1/4 和 1/2 之间，它的损失也自然落在 1 和 2 之间。如果正确目标得到了全部概率，损失为 0。越接近零概率，损失就越大。",
+      "为什么只拿出正确目标那一项？把本次答案写成一长排格子，“喵”的位置写 1，其余都写 0。用这排数给每个候选的负对数概率加权求和，这种损失称为交叉熵。只有写 1 的那格留下来。其他词依然参与竞争，因为所有概率加起来只有 1，给别的候选分得更多，可能就会挤掉“喵”的份额。",
+      "目标　　怎么　叫　　喵　　〈结束〉\n概率　　1/2　 1/4　 1/8　 1/2\n损失　　 1　　 2　　 3　　 1　比特\n四题平均 = (1 + 2 + 3 + 1) ÷ 4 = 1.75 比特"
+    ],
+    [
+      "一段续写的概率为什么要相乘",
+      "现在退后一步，想象让模型从“小猫”出发，按刚才的分布逐次随机抽取下一张卡。第一步只有一半机会走到“怎么”。在已经走对这一步的分支里，只有四分之一接着抽到“叫”。两步都走对的概率就是 1/2 × 1/4，等于 1/8。沿着指定路线继续相乘，得到整段目标续写连同结束标记出现的概率。",
+      "这个乘法没有假设每个词彼此独立。恰恰相反，每个数字都以之前的真实前缀为条件。若把“喵”出现的全局频率拿来代替“读到小猫怎么叫之后出现喵的概率”，你就丢掉了前文提供的线索。也别把这个结果当成一次确定选最高分时答对的概率，那种选法并没有按原分布抽签。",
+      "四个概率相乘是 1/128。从 1 连续对半分七次也会得到这个数，七恰好等于四个损失相加。取对数能把沿途的连乘变成相加。长文本里很多小数相乘会小到计算机难以表示，逐个加对数更便于处理。想比较每一步通常有多难，还要除以参与计分的目标数量，这才得到刚才的 1.75。",
+      "给定“小猫”，指定续写的概率 = 1/2 × 1/4 × 1/8 × 1/2 = 1/128\n总损失 = −log₂(1/128) = 7 比特"
+    ],
+    [
+      "把平均损失换回直观的选择数量",
+      "想象每道题都有四个同样可能的选项，正确项每次都分到 1/4。按前面的算法，每题损失是 2 比特。把过程倒过来，2 的二次方等于 4，就找回了原来的选择数量。这个由平均损失反推出来的等效选项数叫困惑度。我们的四道题难度不同，算出来的等效数量约为 3.36，完全可以带小数。你可以把 3.36 理解成一个参照。假设每一步都均匀地猜，平均要在三到四个选项之间犹豫，才和这条纸带记录的平均代价差不多。它并没有告诉你词表里只剩三四个词。",
+      "把第三题真实目标的概率从 1/8 提高到 1/2，它的损失从 3 降到 1，四题总共少了 2 比特，平均减少 0.5。整段续写概率变成原来的四倍。即便如此，光看目标概率仍然无法判断它是否排名第一。例如真实目标占 1/4，余下的 3/4 可能集中给一个词，也可能分散给十几个词。",
+      "比较两份结果时，先确认用了同一份评测文本、同一套切分规则和相同的计分范围。把一句话切成三个大块或五个小块，每一步的任务都变了。看到另一份报告用自然对数计算损失，也要改用自然指数还原困惑度。下一节我们会保持四个概率原封不动，只改变批改哪些题，看看平均分为什么会变。",
+      "本例困惑度 = 2^1.75 ≈ 3.36\n只改第三题后　总损失 5 比特，平均 1.25 比特，困惑度约 2.38"
+    ]
+  ],
+  "labAt": 3,
+  "task": "先找出哪一题损失最大。只把“喵”的概率从 1/8 调成 1/2，比较续写概率和平均损失。再把四题都设为 1/4，猜猜困惑度会是多少。",
+  "quiz": [
+    [
+      "在“叫”这个输入位置，模型要预测什么？",
+      [
+        "叫",
+        "喵",
+        "怎么"
+      ],
+      1,
+      "这一列可以看到“小猫怎么叫”，目标在它右侧一格。"
+    ],
+    [
+      "目标概率从 1/8 增加到 1/4，这一项损失如何变化？",
+      [
+        "下降 1 比特",
+        "上升 1 比特",
+        "下降 2 比特"
+      ],
+      0,
+      "从对半分三次变成两次，所以减少 1 比特。"
+    ],
+    [
+      "四个正确目标的概率都为 1/4，困惑度是多少？",
+      [
+        "2",
+        "256",
+        "4"
+      ],
+      2,
+      "平均每步 2 比特，2 的二次方是 4。256 是整段续写概率的倒数。"
+    ]
+  ]
+},
+{
+  "stage": 7,
+  "base": 1,
+  "short": "指令微调",
+  "title": "只给回答打分，模型还能读懂问题吗？",
+  "file": "answer_mask.py",
+  "tag": "SFT 监督微调 指令微调 标签掩码 损失掩码 padding 截断 EOS 忽略索引 有效目标",
+  "aim": "跟着一个问答样本生成标签，区分能看见的内容和需要计分的目标。亲手排查错一格、提前截断、补齐位置误计分三类问题。",
+  "intro": "同学请你检查一份问答练习。问题是“小猫怎么叫”，参考回答只有一个字“喵”。如果你只想给回答打分，会把题目从纸上剪掉吗？一旦没了题目，回答“汪”又为什么会错？",
+  "chapters": [
+    [
+      "在一张纸上分清三种工作",
+      "还用上一节的五张卡“小猫｜怎么｜叫｜喵｜〈结束〉”。前三张来自提问，后两张来自回答和人为补上的结束标记。监督微调（SFT）常常会把一批示范问答整理成这样的训练材料，利用已经训练过的模型继续调整参数。示范里怎样组织答案、何时停止、怎样回应用户要求，都可能成为它学习的线索。",
+      "准备三支不同颜色的笔。第一支圈出哪些文字来自提问，哪些来自回答，这一步在标注角色。第二支沿着从左到右的方向画箭头，规定每个位置可以参考哪些内容，这一步在限制信息流动。第三支只勾选我们希望纳入损失的答案，这一步才叫选择监督目标。三支笔分别解决不同的问题。",
+      "本课比较两种做法。一种对所有可以预测的位置计分，另一种只对回答及其结束标记计分。两种做法都能保留原来的问题，训练目标却不同。前者也会要求模型学会接写提问，后者把直接评分集中在如何回应这件事上。选择时要看你希望模型练习什么，不能单凭哪张成绩单上的数字小就下结论。",
+      "内容　　小猫｜怎么｜叫｜喵｜〈结束〉\n角色　　提问　提问　提问　回答　回答结束\n只评回答时，仍然把前三张卡放在输入里。"
+    ],
+    [
+      "把勾画在正确的那一格",
+      "把第一行写成“小猫、怎么、叫、喵”，第二行写成“怎么、叫、喵、结束”。我们已经把目标向左移动了一格。现在问自己，第一道关于回答的题在哪里？找到第二行中的“喵”，沿着这一列往上看，看到的是“叫”。模型读完“叫”就该预测“喵”，不必等它真的读到“喵”才开始评分。",
+      "如果沿着输入行去找答案开头，直到看到“喵”才打勾，实际上只会给预测结束标记的那一道题打分。一字回答最容易暴露这种错误，程序每次都能算出正常的损失，最重要的那个字却一直没有接受直接检查。检查自己的代码时，可以打印每一对“当前输入、下一目标、是否计分”，然后逐列念出来。",
+      "有些训练程序让你传入与原文等长的标签，内部再做一次错位。遇到这种约定，就先在原文的回答位置保留标签，提问位置标为忽略，由程序负责对齐。若自己先移一次，程序又移一次，就会隔着一个词去找答案。实验直接展示已经完成对齐的四列，因此每个开关都对应下排的目标。",
+      "上排输入　小猫　怎么　叫　喵\n下排目标　怎么　叫　　喵　〈结束〉\n计分标记　 0　　 0　　 1　　 1"
+    ],
+    [
+      "保留同一份答卷，换一种平均方法",
+      "沿用上一节给出的四个目标概率，分别是 1/2、1/4、1/8、1/2。以比特为单位，对应的损失是 1、2、3、1。全部计分就是四题七分，平均 1.75。只看回答时，跳过前两道，把预测“喵”的 3 和预测结束的 1 相加，再除以两道真正计分的题，结果为 2。",
+      "有一个很隐蔽的分母错误。假设你先把忽略项都乘上零，得到 0、0、3、1，接着对四格直接求平均，就会算出 1。试想把提问再写长十个字，虽然两个回答位置的损失完全没变，这种做法却可能让分数继续变小。要比较每个有效目标的平均难度，分子和分母就得对着同一批题。",
+      "平均损失从 1.75 升到 2，可以说模型变差了吗？回头看一眼，整个过程根本没有更新过模型。变化来自较容易的两道题被移出统计。要看训练有没有真的改善回答，可以固定只评回答，再把“喵”的概率从 1/8 调成 1/2。此时两个有效位置的损失都为 1，平均也变成 1。前后比较的对象终于相同了。",
+      "只评回答　(0 × 1 + 0 × 2 + 1 × 3 + 1 × 1) ÷ (0 + 0 + 1 + 1) = 2\n错误做法　(0 + 0 + 3 + 1) ÷ 4 = 1"
+    ],
+    [
+      "短回答最怕在哪一步被截掉",
+      "假设训练时最多只能放四张卡，从右侧截断。原来的五张卡剩下“小猫｜怎么｜叫｜喵”。现在还可以学会接出“喵”，但是没有下一张卡告诉模型应该停止。再把上限降到三张，只剩问题。此时即使资料库里的原始问答完整无缺，送进训练的这份样本也已经失去了所有回答目标。",
+      "打开只评回答的设置，试着只保留三张卡。分子里没有任何损失项，分母也为零。不能把它记成满分，更不能直接拿零作除数。实际准备数据时可以重新分配给问题和回答的空间，或者跳过无有效目标的样本并记录数量。如果一整个批次都没有目标，应该在参数更新之前先查清发生了什么。",
+      "还有一种看起来像空白的东西叫填充。为了把长短不同的记录放进同一张表里，可以在短行后面补上占位符。原来有几个真实目标，补齐后仍然只有几个。尤其要注意，填充和结束标记的工作完全不同。前者只负责对齐，后者可以是需要预测的真实信号。实验用灰色空位显示被截掉的内容，不会凭空给末尾添上新的结束标记。",
+      "保留 5 张　计分 喵、结束　平均 2\n保留 4 张　计分 喵　　　　平均 3\n保留 3 张　无有效回答目标，跳过该样本"
+    ],
+    [
+      "问题没有直接得分，为什么仍然重要",
+      "把问题换成“小狗怎么叫”。按第一节的两条合并规则，“小狗”得拆成“小”和“狗”，所以“叫”的位置会往后挪一格。读到“叫”时，模型能参考的前文发生了变化。我们希望它把更多概率放到“汪”上。若把问题整段删掉，两条训练记录在作答前就没有了这条用来区分动物的线索。只给回答打分，恰好还允许模型利用这项差异。",
+      "进一步想，模型是怎样知道要重视“小猫”这张卡的？在预测“喵”的过程中，注意力可以读取问题位置提供的信息。如果回答的损失依赖这些信息，反向传播就能沿着计算路径把影响传回去。即便提问位置没有自己的直接损失项，用来表示和处理问题的可训练参数仍然可能得到梯度。是否真的更新还取决于哪些参数开放训练。",
+      "最后给自己留一道排查题。真实对话可能有多轮，模板还会加上角色标记和换行。先把格式化后的整条记录还原给人读，再把会计分的目标单独列出来。检查第一字、最后一字以及结束标记，最后数一数每条记录剩下几个有效目标。若只打算学习末轮回答，前面几轮仍可以作为上下文，但哪些轮次贡献损失需要明确约定。例如第一轮示范给出“喵”，第二轮问“那小狗呢”，只监督末轮时，第一轮的“喵”可以帮助理解“那”指什么，最后要核对的却只有“汪”和约定的结束标记。",
+      "检查顺序　还原原文 → 核对角色 → 检查错位 → 应用截断与计分规则 → 数有效目标\n实验固定给出概率，只演示标签与损失计算。"
+    ]
+  ],
+  "labAt": 3,
+  "task": "固定“喵”的概率，切换两种计分范围。再选“只评回答”，依次保留 5、4、3 张卡，观察分母。试着解释为什么最后一次不显示平均分。",
+  "quiz": [
+    [
+      "目标已经向左对齐。预测“喵”的输入位置是哪张卡？",
+      [
+        "喵",
+        "叫",
+        "怎么"
+      ],
+      1,
+      "读到“叫”时已经拥有完整的问题，下一格才是“喵”。"
+    ],
+    [
+      "四个损失为 1、2、3、1，只评最后两个目标时平均损失是多少？",
+      [
+        "2",
+        "1",
+        "1.75"
+      ],
+      0,
+      "只剩两道有效题，应该用 4 除以 2。"
+    ],
+    [
+      "只评回答，截断后只剩“小猫｜怎么｜叫”，应该怎样处理？",
+      [
+        "记为损失 0",
+        "把“叫”改成回答",
+        "标记无有效目标，跳过或重新处理"
+      ],
+      2,
+      "没有回答可用于计算平均值。应先恢复有效目标，或将这条记录排除。"
+    ]
+  ]
 }
 ]
 
@@ -3627,7 +3901,10 @@ const tutorialCode = {
   "tree.py": "\"\"\"只用标准库，比较决策树根节点的七条分界线。\"\"\"\nfrom math import isclose\n\nLABELS = [0, 0, 0, 1, 0, 1, 1, 1]\n\n\ndef gini(group):\n    p = sum(group) / len(group)\n    return 2 * p * (1 - p)\n\n\ndef gains(min_leaf=1):\n    result = []\n    for i in range(1, len(LABELS)):\n        left, right = LABELS[:i], LABELS[i:]\n        if min(len(left), len(right)) < min_leaf:\n            result.append(None)\n            continue\n        after = (len(left)*gini(left) + len(right)*gini(right)) / len(LABELS)\n        result.append(gini(LABELS) - after)\n    return result\n\n\nif __name__ == \"__main__\":\n    scores = gains()\n    for i, gain in enumerate(scores):\n        print(f\"分界线 {i+1.5}，不纯度下降 {gain:.4f}\")\n    assert isclose(scores[2], 0.3) and isclose(scores[4], 0.3)\n    assert gains(4) == [None, None, None, 0.125, None, None, None]\n    print(\"PASS tree\")\n",
   "convolution.py": "\"\"\"单通道滑动窗口。按神经网络的常见写法，不翻转卷积核。\"\"\"\n\n\ndef feature_map(horizontal=False, reverse=False, stride=1, pad=0):\n    side = 5 + 2 * pad\n    image = [[0] * side for _ in range(side)]\n    for y in range(5):\n        for x in range(5):\n            bright = (y if horizontal else x) >= 2\n            image[y + pad][x + pad] = int(not bright if reverse else bright)\n\n    kernel = [[-1, 0, 1]] * 3\n    output = []\n    for top in range(0, side - 2, stride):\n        row = []\n        for left in range(0, side - 2, stride):\n            value = sum(image[top+i][left+j] * kernel[i][j]\n                        for i in range(3) for j in range(3))\n            row.append(value)\n        output.append(row)\n    return output\n\n\nif __name__ == \"__main__\":\n    for row in feature_map():\n        print(row)\n    assert feature_map() == [[3, 3, 0]] * 3\n    assert feature_map(horizontal=True) == [[0, 0, 0]] * 3\n    assert feature_map(reverse=True, stride=2) == [[-3, 0]] * 2\n    assert feature_map(pad=1)[0][-1] == -2\n    print(\"PASS convolution\")\n",
   "rope.py": "\"\"\"用一对坐标复算旋转后的点积。角度输入采用度，计算前转成弧度。\"\"\"\nfrom math import cos, sin, radians, isclose\n\nKEYS = [(1, 0), (0, 1), (2, 0)]\n\n\ndef rotate(vector, degrees):\n    x, y = vector\n    a = radians(degrees)\n    return x*cos(a) - y*sin(a), x*sin(a) + y*cos(a)\n\n\ndef score(m, n, step=30, key=0):\n    q = rotate((1, 0), m * step)\n    k = rotate(KEYS[key], n * step)\n    return sum(a*b for a, b in zip(q, k))\n\n\nif __name__ == \"__main__\":\n    for m, n in [(3, 1), (4, 2), (4, 1)]:\n        print(m, n, round(score(m, n), 6))\n    assert isclose(score(3, 1), 0.5)\n    assert isclose(score(4, 2), score(3, 1))\n    assert isclose(score(4, 1), 0, abs_tol=1e-12)\n    assert isclose(score(3, 1, key=2), 1)\n    print(\"PASS rope\")\n",
-  "rerank.py": "\"\"\"对固定的已标注资料做检索和重排。facts 为人工核实的字段。\"\"\"\nQUERY = {\"摄影\", \"周六\", \"集合\"}\nDOCS = [\n    (\"R1\", \"摄影 周六 集合 说明 另行通知\", {}),\n    (\"R2\", \"摄影 周六 09:00\", {\"时间\": \"09:00\"}),\n    (\"R3\", \"摄影 周六 九点\", {\"时间\": \"09:00\"}),\n    (\"R4\", \"摄影 集合 东楼\", {\"地点\": \"东楼\"}),\n    (\"R5\", \"绘画 周六 集合 西楼\", {\"地点\": \"西楼\"}),\n]\n\n\ndef overlap(item):\n    return len(QUERY & set(item[1].split()))\n\n\ndef select(depth=4, limit=2, mode=2):\n    pool = sorted(DOCS, key=lambda d: (-overlap(d), d[0]))[:depth]\n    chosen, evidence = [], {}\n    for _ in range(min(limit, len(pool))):\n        def priority(d):\n            if mode == 0:\n                return overlap(d)\n            if \"摄影\" not in d[1].split():\n                return -1\n            fields = set(d[2])\n            if mode == 2:\n                fields -= evidence.keys()\n            return len(fields)\n\n        # max 在分数相同时保留原顺序中的第一条\n        doc = max(pool, key=priority)\n        if mode and priority(doc) <= 0:\n            break\n        pool.remove(doc)\n        chosen.append(doc[0])\n        if \"摄影\" in doc[1].split():\n            for field, value in doc[2].items():\n                evidence.setdefault(field, (value, doc[0]))\n    return chosen, evidence\n\n\nif __name__ == \"__main__\":\n    for mode in range(3):\n        print(select(mode=mode))\n    assert select(mode=0)[0] == [\"R1\", \"R2\"]\n    assert select(mode=1)[0] == [\"R2\", \"R3\"]\n    assert select(mode=2)[0] == [\"R2\", \"R4\"]\n    assert \"地点\" not in select(depth=3)[1]\n    print(\"PASS rerank\")\n"
+  "rerank.py": "\"\"\"对固定的已标注资料做检索和重排。facts 为人工核实的字段。\"\"\"\nQUERY = {\"摄影\", \"周六\", \"集合\"}\nDOCS = [\n    (\"R1\", \"摄影 周六 集合 说明 另行通知\", {}),\n    (\"R2\", \"摄影 周六 09:00\", {\"时间\": \"09:00\"}),\n    (\"R3\", \"摄影 周六 九点\", {\"时间\": \"09:00\"}),\n    (\"R4\", \"摄影 集合 东楼\", {\"地点\": \"东楼\"}),\n    (\"R5\", \"绘画 周六 集合 西楼\", {\"地点\": \"西楼\"}),\n]\n\n\ndef overlap(item):\n    return len(QUERY & set(item[1].split()))\n\n\ndef select(depth=4, limit=2, mode=2):\n    pool = sorted(DOCS, key=lambda d: (-overlap(d), d[0]))[:depth]\n    chosen, evidence = [], {}\n    for _ in range(min(limit, len(pool))):\n        def priority(d):\n            if mode == 0:\n                return overlap(d)\n            if \"摄影\" not in d[1].split():\n                return -1\n            fields = set(d[2])\n            if mode == 2:\n                fields -= evidence.keys()\n            return len(fields)\n\n        # max 在分数相同时保留原顺序中的第一条\n        doc = max(pool, key=priority)\n        if mode and priority(doc) <= 0:\n            break\n        pool.remove(doc)\n        chosen.append(doc[0])\n        if \"摄影\" in doc[1].split():\n            for field, value in doc[2].items():\n                evidence.setdefault(field, (value, doc[0]))\n    return chosen, evidence\n\n\nif __name__ == \"__main__\":\n    for mode in range(3):\n        print(select(mode=mode))\n    assert select(mode=0)[0] == [\"R1\", \"R2\"]\n    assert select(mode=1)[0] == [\"R2\", \"R3\"]\n    assert select(mode=2)[0] == [\"R2\", \"R4\"]\n    assert \"地点\" not in select(depth=3)[1]\n    print(\"PASS rerank\")\n",
+  "mini_bpe.py": "\"\"\"在六条独立文本中学习合并顺序。平局时取从上到下首次出现的组合。\"\"\"\nfrom collections import Counter\n\nCORPUS = [\"小猫怎么叫\", \"小猫怎么睡\", \"小猫吃什么\", \"小狗怎么叫\", \"喵\", \"汪\"]\nSAMPLES = [\"小猫怎么叫\", \"小狗怎么睡\", \"小猫小猫\", \"怎么叫喵\"]\n\n\ndef merge(tokens, pair):\n    out = []\n    i = 0\n    while i < len(tokens):\n        if tuple(tokens[i:i+2]) == pair:\n            out.append(\"\".join(pair))\n            i += 2\n        else:\n            out.append(tokens[i])\n            i += 1\n    return out\n\n\ndef trace(rounds=2, sample=0):\n    rows = [list(text) for text in CORPUS]\n    tokens = list(SAMPLES[sample])\n    history = []\n    for _ in range(rounds):\n        counts = Counter(pair for row in rows for pair in zip(row, row[1:]))\n        if not counts:\n            break\n        pair, hits = counts.most_common(1)[0]\n        rows = [merge(row, pair) for row in rows]\n        tokens = merge(tokens, pair)\n        history.append([*pair, hits])\n    return history, tokens\n\n\nif __name__ == \"__main__\":\n    for n in range(5):\n        print(n, trace(n))\n    assert trace(2)[1] == [\"小猫\", \"怎么\", \"叫\"]\n    assert trace(3, 1)[1] == [\"小\", \"狗\", \"怎么\", \"睡\"]\n    assert merge(list(\"喵喵喵\"), (\"喵\", \"喵\")) == [\"喵喵\", \"喵\"]\n    print(\"PASS mini_bpe\")\n",
+  "next_token.py": "\"\"\"输入四个正确目标的概率分母，计算以比特为单位的平均损失。\"\"\"\nfrom math import log2, prod, isclose\n\n\ndef evaluate(denominators=(2, 4, 8, 2)):\n    probabilities = [1/d for d in denominators]\n    losses = [0.0 if p == 1 else -log2(p) for p in probabilities]\n    mean = sum(losses)/len(losses)\n    return losses, prod(probabilities), mean, 2**mean\n\n\nif __name__ == \"__main__\":\n    losses, joint, mean, perplexity = evaluate()\n    print(\"各项损失、续写概率、平均损失、困惑度\")\n    print(losses, joint, mean, perplexity)\n    assert losses == [1, 2, 3, 1]\n    assert joint == 1/128 and mean == 1.75\n    assert isclose(perplexity, 128**0.25)\n    assert evaluate((2, 4, 2, 2))[2] == 1.25\n    print(\"PASS next_token\")\n",
+  "answer_mask.py": "\"\"\"对已经错位对齐的四个目标做筛选。没有有效目标时返回 None。\"\"\"\nfrom math import log2\n\nTARGETS = [\"怎么\", \"叫\", \"喵\", \"结束\"]\n\n\ndef supervise(answer_only=1, length=5, include_end=1, denominator=8, others=(2, 4, 2)):\n    # length 含开头的“小猫”。补齐的空位不参与损失。\n    keep = []\n    losses = []\n    for pos, d in enumerate((others[0], others[1], denominator, others[2]), start=1):\n        if pos >= length or (answer_only and pos < 3):\n            continue\n        if pos == 4 and not include_end:\n            continue\n        keep.append(TARGETS[pos-1])\n        losses.append(log2(d))\n    return keep, sum(losses)/len(losses) if losses else None\n\n\nif __name__ == \"__main__\":\n    print(supervise(), supervise(answer_only=0))\n    assert supervise() == ([\"喵\", \"结束\"], 2)\n    assert supervise(answer_only=0)[1] == 1.75\n    assert supervise(length=4)[1] == 3\n    assert supervise(length=3) == ([], None)\n    print(\"PASS answer_mask\")\n"
 }
 
 </script>
@@ -3770,14 +4047,123 @@ const TutorialLabs=(()=>{
       ${math(`已选 ${selected.join('、')||'无'}　·　字段覆盖 ${Object.keys(evidence).length}/2\n时间　${source('时间')}\n地点　${source('地点')}`)}
       <small>分数表示检索词命中数。依据人工标注填表，第三种方法在没有新增字段时停止选择。</small>`
   }
-  const defaults=[[3,1],[0,0,1,0,0,0],[3,1,30,0],[4,2,2]]
-  const plots=[plotTree,plotCNN,plotRope,plotRank]
+  // 每条纸带各自统计，按 Map 的插入顺序处理并列。
+  const corpus=['小猫怎么叫','小猫怎么睡','小猫吃什么','小狗怎么叫','喵','汪']
+  const samples=[corpus[0],'小狗怎么睡','小猫小猫','怎么叫喵']
+  function merge(row,[left,right]){
+    const out=[]
+    for(let i=0;i<row.length;i++){
+      if(row[i]===left&&row[i+1]===right){
+        out.push(left+right)
+        i++
+      }else out.push(row[i])
+    }
+    return out
+  }
+  function bpe(rounds,sample){
+    let rows=corpus.map(s=>[...s]),tokens=[...samples[sample]]
+    const history=[]
+    for(let step=0;step<=rounds;step++){
+      const counts=new Map()
+      for(const row of rows)for(let i=1;i<row.length;i++){
+        const pair=row[i-1]+'|'+row[i]
+        counts.set(pair,(counts.get(pair)||0)+1)
+      }
+      const ranked=[...counts].sort((a,b)=>b[1]-a[1])
+      if(step===rounds||!ranked.length)return {history,tokens,rows,ranked}
+      const [winner,hits]=ranked[0],pair=winner.split('|')
+      history.push([...pair,hits])
+      tokens=merge(tokens,pair)
+      rows=rows.map(row=>merge(row,pair))
+    }
+  }
+  const chips=row=>`<div class="tt-chips">${row.map(t=>`<span>${t}</span>`).join('')}</div>`
+  function plotBpe([rounds,sample]){
+    const {history,tokens,rows,ranked}=bpe(rounds,sample)
+    const leaders=ranked.filter(pair=>pair[1]===ranked[0][1])
+    const saved=samples[sample].length-tokens.length
+    const pairName=key=>key.replace('|','＋')
+    return `<div class="tt-fields">
+      ${options('已完成合并',0,range(0,4).map(n=>[n,n+' 轮']),rounds)}
+      ${options('待切文本',1,samples.map((s,i)=>[i,s]),sample)}
+      <button class="btn" data-tt-step="-1" ${rounds===0?'disabled':''}>上一步</button>
+      <button class="btn" data-tt-step="1" ${rounds===4?'disabled':''}>下一步</button></div>
+      <div class="tt-caption">对新文本应用前 ${rounds} 条规则 · ${tokens.length} 张卡，省下 ${saved} 张</div>
+      <div class="tt-output">${chips(tokens)}</div>
+      <div class="tt-caption">训练纸带 · 每行单独统计</div>
+      <div class="tt-tapes">${rows.map((row,i)=>`<div><small>${i+1}</small>${chips(row)}</div>`).join('')}</div>
+      ${math('已合并　'+(history.map(([a,b,n])=>a+'＋'+b+'（'+n+' 次）').join(' → ')||'暂无')+'\n'+
+        (rounds===4?'本次练习到此为止，保留四条规则。':
+        '下轮最高频　'+leaders.map(([k])=>pairName(k)).join('、')+'　各 '+ranked[0][1]+' 次\n'+
+        (leaders.length>1?'并列时取先出现的组合，':'')+'下轮合并 '+pairName(ranked[0][0])+'。'))}
+      <details><summary>查看当前所有相邻对和次数</summary><div class="tt-chips">${ranked.map(([k,n])=>`<span>${pairName(k)} × ${n}</span>`).join('')}</div></details>`
+  }
+
+  const tape=['小猫','怎么','叫','喵','结束']
+  const targets=tape.slice(1)
+  const fractions=[1,2,4,8,16].map(d=>[d,d===1?'1':'1/'+d])
+  function predict(ds){
+    const losses=ds.map(d=>Math.log2(d))
+    const denom=ds.reduce((a,d)=>a*d,1)
+    const mean=losses.reduce((a,b)=>a+b,0)/losses.length
+    return {losses,denom,mean,ppl:2**mean}
+  }
+  function supervise(answerOnly,length,includeEnd,d,others=[2,4,2]){
+    const ds=[others[0],others[1],d,others[2]]
+    const active=targets.map((_,i)=>i+1<length&&(!answerOnly||i>=2)&&(includeEnd||i!==3))
+    const kept=targets.filter((_,i)=>active[i])
+    const scored=predict(ds).losses.filter((_,i)=>active[i])
+    return {ds,active,kept,scored,mean:kept.length?scored.reduce((a,b)=>a+b,0)/kept.length:null}
+  }
+  function scoreTable(ds,active,length){
+    const {losses}=predict(ds)
+    return `<div class="tt-scores">
+      <div><b>已读前缀</b><b>目标</b><b>概率</b><b>损失 · 比特</b></div>
+      ${targets.map((word,i)=>{
+        const missing=i+1>=length
+        const prefix=tape.slice(0,Math.min(i+1,length)).join(' ')
+        const bar=`<span class="tt-cost"><i style="width:${losses[i]*25}%"></i></span>${losses[i]}`
+        return `<div class="${active[i]?'':'tt-muted'}">
+          <span>${i>=length?'—':prefix}</span><strong>${missing?'—':word}</strong>
+          <span>${missing?'—':ds[i]===1?'1':'1/'+ds[i]}</span>
+          <span>${missing?'已截断':active[i]?bar:'不计分'}</span></div>`
+      }).join('')}</div>`
+  }
+  function plotPredict(ds){
+    const {losses,denom,mean,ppl}=predict(ds)
+    return `<div class="tt-caption">分给正确目标的概率 · 每列可单独调整</div>
+      <div class="tt-fields">${targets.map((w,i)=>options(w,i,fractions,ds[i])).join('')}</div>
+      ${scoreTable(ds,[true,true,true,true],5)}
+      ${math(`指定续写概率 = ${denom===1?'1':'1/'+denom}\n平均损失 = (${losses.join(' + ')}) ÷ 4 = ${mean} 比特\n困惑度 = 2^${mean} ≈ ${fmt(ppl)}`)}
+      <small>每行只展示真实目标的概率。柱长表示该题的损失，越长表示模型越意外。</small>
+      <a href="#tutorial/6/lab/${ds.join('-')}" class="tt-more">带着这四个概率去做微调实验 →</a>`
+  }
+  function plotMask([only,length,eos,d,others]){
+    const {ds,active,kept,scored,mean}=supervise(only,length,eos,d,others)
+    return `${others?'<div class="tt-caption">已带入预测实验的概率。可以单独调整“喵”，点复位恢复课文示例。</div>':''}<div class="tt-fields">
+      ${options('计分范围',0,[[0,'全部目标'],[1,'只评回答']],only)}
+      ${options('保留卡片',1,[5,4,3],length)}
+      ${options('结束标记',2,[[1,'计分'],[0,'忽略']],eos)}
+      ${options('“喵”的概率',3,fractions,d)}</div>
+      <div class="tt-caption">保留的输入 · 绿色为提问，紫色为回答</div>
+      <div class="tt-chips tt-mask">${tape.map((w,i)=>`<span class="${i>=length?'gone':i<3?'':'reply'}">${i>=length?'空':w}</span>`).join('')}</div>
+      ${scoreTable(ds,active,length)}
+      ${math(kept.length?`有效目标　${kept.join('、')}（${kept.length} 个）\n平均损失 = (${scored.join(' + ')}) ÷ ${kept.length} = ${fmt(mean)} 比特`:
+        '没有可计分的回答。分母为 0，应跳过该样本或保留更多卡片。')}
+      <small>保留数含第一张“小猫”。只评回答时，问题仍在前缀中。忽略结束标记只改变计分范围。</small>`
+  }
+
+  const defaults=[[3,1],[0,0,1,0,0,0],[3,1,30,0],[4,2,2],[2,0],[2,4,8,2],[1,5,1,8]]
+  const plots=[plotTree,plotCNN,plotRope,plotRank,plotBpe,plotPredict,plotMask]
   // 用可直接粘贴到 Python 交互环境的调用重现实验。网页本身不执行 Python。
   function replay(i,v){
     switch(i){
       case 0:return `from tree import gains\nprint(gains(${v[1]})[${v[0]-1}])`
       case 1:return `from convolution import feature_map\noutput = feature_map(${v.slice(0,4).join(', ')})\nprint(output[${v[4]}][${v[5]}])`
       case 2:return `from rope import score\nprint(round(score(${v.join(', ')}), 4))`
+      case 4:return `from mini_bpe import trace\nprint(trace(${v.join(', ')}))`
+      case 5:return `from next_token import evaluate\nprint(evaluate([${v.join(', ')}]))`
+      case 6:return `from answer_mask import supervise\nprint(supervise(${v.slice(0,4).join(', ')}${v[4]?', ['+v[4].join(', ')+']':''}))`
       case 3:return `from rerank import select\nprint(select(${v.join(', ')}))`
     }
   }
@@ -3787,9 +4173,18 @@ const TutorialLabs=(()=>{
         '返回所选分界线的下降量。None 表示该分法不可用。',
         '前两个参数控制横向边缘和交换黑白，1 表示开启，0 表示关闭。最后一行取出选中格的值。',
         '最后一个参数从 0 到 2，依次代表三种初始 K。结果保留四位小数。',
-        '最后一个参数从 0 到 2，依次代表三种选法。输出包含入选编号和有证据的字段。'
+        '最后一个参数从 0 到 2，依次代表三种选法。输出包含入选编号和有证据的字段。',
+        '参数依次为合并轮数和待切文本的下标。输出包含合并记录和切分结果。',
+        '依次填入四个目标概率的分母。输出为各项损失、续写概率、平均损失和困惑度。',
+        '前四个参数为只评回答、保留卡片数、结束标记计分和“喵”的概率分母。开关用 1 表示开启。可选列表依次给出“怎么”“叫”和结束标记的概率分母。'
       ][i]}</p><pre><code>${replay(i,v)}</code></pre>
       <button class="plain" data-tt-download="${i}">下载本课 Python 文件</button></details>`
+  }
+  function carried(hash){
+    const match=/^#tutorial\/6\/lab\/(\d+-\d+-\d+-\d+)$/.exec(hash)
+    if(!match)return null
+    const ds=match[1].split('-').map(Number)
+    return ds.every(d=>fractions.some(([v])=>v===d))?ds:null
   }
   function install(){
     const lab=document.querySelector('#tt-lab')
@@ -3802,6 +4197,12 @@ const TutorialLabs=(()=>{
       lab.querySelector('.tt-replay').open=opened
       lab.querySelector(selector)?.focus({preventScroll:true})
     }
+    const incoming=carried(location.hash)
+    if(incoming){
+      const [a,b,d,c]=incoming
+      values=[1,5,1,d,[a,b,c]]
+      lab.innerHTML=draw(i,values)
+    }
     lab.onchange=e=>{
       const id=e.target.dataset.ttField
       if(id===undefined)return
@@ -3813,14 +4214,24 @@ const TutorialLabs=(()=>{
       const target=e.target.closest('button')
       if(!target||target.hasAttribute('data-tt-download'))return
       const {ttSplit,ttCell,ttShift}=target.dataset
+      if(target.dataset.ttStep){
+        values[0]+=Number(target.dataset.ttStep)
+        redraw('[data-tt-step="'+target.dataset.ttStep+'"]:enabled')
+        if(!lab.contains(document.activeElement))lab.querySelector('[data-tt-step]:enabled').focus({preventScroll:true})
+        return
+      }
       if(ttSplit)values[0]=Number(ttSplit)
       if(ttCell)[values[4],values[5]]=ttCell.split(',').map(Number)
       if(ttShift!==undefined){values[0]++;values[1]++}
       redraw(ttShift!==undefined?'[data-tt-shift]':'[aria-pressed=true]')
     }
-    document.querySelector('#tt-reset').onclick=()=>{values=defaults[i].slice();redraw('select')}
+    document.querySelector('#tt-reset').onclick=()=>{
+      if(carried(location.hash))history.replaceState(null,'','#tutorial/6/lab')
+      values=defaults[i].slice()
+      redraw('select')
+    }
   }
-  return {tree,convolution,rope,rerank,install,draw,replay,defaults}
+  return {tree,convolution,rope,rerank,bpe,predict,supervise,carried,install,draw,replay,defaults}
 })()
 
 </script>
@@ -3828,8 +4239,13 @@ const TutorialLabs=(()=>{
 const Tutorials=(()=>{
   const list=tutorialContent
   const key=i=>'tutorial/'+i
+  const has=id=>/^(0|[1-9]\d*)$/.test(id)&&Number(id)<list.length
+  const count=list.reduce((n,t)=>n+t.quiz.length,0)
   const valid=data=>data===undefined||!!data&&typeof data==='object'&&!Array.isArray(data)&&
-    Object.entries(data).every(([k,v])=>/^[0-3]-[0-2]$/.test(k)&&Number.isInteger(v)&&v>=0&&v<3)
+    Object.entries(data).every(([k,v])=>{
+      const [id,j]=k.split('-')
+      return /^\d+-[0-2]$/.test(k)&&has(id)&&Number.isInteger(v)&&v>=0&&v<list[id].quiz[j][1].length
+    })
   const answer=(i,j)=>state.tutorialAnswers?.[i+'-'+j]
   const score=i=>list[i].quiz.filter((q,j)=>answer(i,j)===q[2]).length
   const mistakes=()=>list.flatMap((t,i)=>t.quiz.flatMap((q,j)=>
@@ -3838,10 +4254,20 @@ const Tutorials=(()=>{
     return list.map((t,i)=>({key:key(i),label:'专题长课 '+num(i)+' · '+t.short,title:t.title,
       search:[t.tag,t.aim,t.intro,...t.chapters.flat(),t.task,...t.quiz.flat(2)].join(' ')}))
   }
+  const series=[4,5,6]
+  function sequence(i){
+    if(!series.includes(i))return ''
+    return `<div class="tt-series" aria-label="从分词到微调">${series.map((n,j)=>
+      n===i?`<b aria-current="step">${j+1}　${list[n].short}</b>`:link(key(n),(j+1)+'　'+list[n].short)).join('')}</div>`
+  }
   function strip(labs=false){
-    return `<section class="tt-strip"><h2>${labs?'专题实验':'专题长课'}</h2><div>${list.map((t,i)=>
+    const card=(t,i)=>
       link(key(i)+(labs?'/lab':''),`<small>阶段 ${num(t.stage)} · ${t.short}</small>
-        <b>${t.title}</b><span>${labs?'动手验证':'已答对 '+score(i)+' / 3'} ${icon('arrow',16)}</span>`)).join('')}</div></section>`
+        <b>${t.title}</b><span>${labs?'动手验证':'已答对 '+score(i)+' / 3'} ${icon('arrow',16)}</span>`)
+    return `<section class="tt-strip"><h2>${labs?'专题实验':'专题长课'}</h2>
+      <div class="tt-track"><div><small>系列课 · 从分词到微调</small><b>一句话怎样变成训练样本？</b></div>
+        ${series.map(i=>card(list[i],i)).join('')}</div>
+      <div>${list.map((t,i)=>series.includes(i)?'':card(t,i)).join('')}</div></section>`
   }
   function related(id,j){
     const i=list.findIndex(t=>pathOrder[t.stage]===id&&t.base===j)
@@ -3850,7 +4276,7 @@ const Tutorials=(()=>{
   function progress(){
     const solved=list.reduce((sum,_,i)=>sum+score(i),0)
     const next=list.findIndex((t,i)=>score(i)<t.quiz.length)
-    return `<p>专题长课　已答对 ${solved} / 12　${link(key(Math.max(next,0)),next<0?'回看课程 →':'继续学习 · '+list[next].short+' →','plain')}</p>`
+    return `<p>专题长课　已答对 ${solved} / ${count}　${link(key(Math.max(next,0)),next<0?'回看课程 →':'继续学习 · '+list[next].short+' →','plain')}</p>`
   }
   function question(i,j){
     const [ask,options,correct,why]=list[i].quiz[j]
@@ -3877,12 +4303,13 @@ const Tutorials=(()=>{
       <aside class="tt-toc"><b>${t.short}</b>${parts.map(([label,id])=>`<button data-tt-go="${id}">${label}</button>`).join('')}
       <select aria-label="跳到本课小节" id="tt-jump"><option value="">本课目录 · 跳到小节</option>${parts.map(([label,id])=>`<option value="${id}">${label}</option>`).join('')}</select></aside>
       <article class="paper tt-article"><div class="kicker">专题长课 ${num(i)}　·　阶段 ${num(t.stage)} 选学</div>
-      <h1>${t.title}</h1>${toolsForLesson(key(i))}<p class="lead">${t.intro}</p>
+      <h1>${t.title}</h1>${toolsForLesson(key(i))}${sequence(i)}<p class="lead">${t.intro}</p>
       <div class="readgoal"><b>学习目标</b>${t.aim}</div>
       <p>${link('lesson/'+base+'/'+t.base,'先修课 · '+units[base].lessons[t.base][0]+' →','plain')}</p>
       ${t.chapters.map(([title,a,b,c,example],j)=>`<section id="tt-chapter-${j}">
         <h2><span>${num(j)}</span>${title}</h2><p>${a}</p><p>${b}</p><p>${c}</p>
         <div class="tt-math">${esc(example)}</div></section>${j===t.labAt?lab(t,i):''}`).join('')}
+      ${i===6?link('transformer','想看参数怎样更新？去 Transformer 实验室训练一个小模型 →','tt-more'):''}
       <section id="tt-code"><h2>用 Python 复现</h2>
         <p>下载后，在文件所在目录运行 <code>python ${t.file}</code>。只需 Python 3 标准库。看到 PASS 表示示例通过自检。</p>
         <details><summary>展开完整代码</summary><pre><code>${esc(tutorialCode[t.file])}</code></pre></details>
@@ -3891,7 +4318,7 @@ const Tutorials=(()=>{
         ${t.quiz.map((_,j)=>question(i,j)).join('')}
         <button data-tt-redo="${i}" class="plain">再练本节已答对的题</button></section>
       <section id="tt-notes">${notes(key(i))}</section>
-      <div class="actions">${link('library','返回课程库','btn')}${link('lesson/'+base+'/'+t.base,'回到阶段 '+num(t.stage),'btn primary')}</div>
+      <div class="actions">${series.includes(i)&&i!==series.at(-1)?link(key(i+1),'接着学 · '+list[i+1].short+' →','btn primary'):link('library','返回课程库','btn')}${link('lesson/'+base+'/'+t.base,'回到阶段 '+num(t.stage),'btn')}</div>
       </article></div>`
   }
   function jump(id){
@@ -3944,7 +4371,7 @@ const Tutorials=(()=>{
       focus.focus({preventScroll:true})
     })
   }
-  return {valid,listing,strip,related,page,progress,review,mistakes,install,mount}
+  return {has,valid,listing,strip,related,page,progress,review,mistakes,install,mount}
 })()
 
 </script>
@@ -4073,7 +4500,7 @@ function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  if(page==='advance'&&(!/^(?:[0-9]|1[01])$/.test(si)||!/^[01]$/.test(sj)))page='academy'
  if(page==='project'&&!/^[0-3]$/.test(si))page='academy'
  if(page==='interview'&&!/^(?:[0-9]|1[01])$/.test(si))page='academy'
- if(page==='tutorial'&&!/^#tutorial\/[0-3](?:\/(?:lab|quiz))?$/.test(location.hash))page='library'
+ if(page==='tutorial'&&!TutorialLabs.carried(location.hash)&&(!Tutorials.has(si)||!/^#tutorial\/\d+(?:\/(?:lab|quiz))?$/.test(location.hash)))page='library'
  header(page)
  app.className='wrap '+page
  app.innerHTML=({home,library,tutorial:()=>Tutorials.page(i),casebook:Casebook.directory,academy:Expansion.hub,interview:()=>Interview.page(i),advance:()=>Expansion.page(i,j),project:()=>Expansion.project(i),gallery:Comparison.gallery,visual:()=>Comparison.page(i-1),transformer:Workshop.page,deep:()=>deep(i),lesson:()=>lesson(i,j),labs:()=>pageTitle('互动实验','任选一个问题动手验证。改变一个条件，比较两次结果，再写下你的发现。')+link('gallery','查看 12 组动态对照图解 →','btn light')+Tutorials.strip(true)+Workshop.banner()+Expansion.labLinks()+'<div class="sectionhead"><h2>阶段实验</h2></div><div class="grid labgrid">'+cards()+'</div><div class="sectionhead"><h2>精讲中的互动推导</h2></div><div class="grid">'+deepTopics.map((t,n)=>link('deep/'+n,'<small>精讲 '+num(n)+'</small><h3>'+t.short+'</h3><p>'+t.aim+'</p>','card cardbody')).join('')+'</div>',lab:()=>lab(i),quiz:()=>quiz(i),review,challenge,profile})[page]()
