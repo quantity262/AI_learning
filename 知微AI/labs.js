@@ -89,9 +89,9 @@ const labs=[
  let a=-1
  for(let i=0;i<steps;i++)a-=.25*2*(2+a)
  let correct=0
- const rows=['00','01','10','11'].map((s,i)=>{let sum=+s[0]+ +s[1],h1=f(sum),h2=f(sum-1),out=h1+a*h2,ok=Number(out>=.5)===Number(sum===1);if(ok)correct++
- return '<tr class="'+(input===i?'select':'')+'"><td>'+s+'</td><td>'+h1+'</td><td>'+h2+'</td><td>'+fixed(out,4)+'</td><td>'+(ok?'正确':'错误')+'</td></tr>'}).join('')
- return result('<div class="math">s = x₁ + x₂　→　h₁ = f(s)，h₂ = f(s − 1)　→　y = h₁ + a × h₂</div><table><tr><th>输入</th><th>h₁</th><th>h₂</th><th>输出</th><th>分类</th></tr>'+rows+'</table>','系数 a = '+fixed(a,5)+'　正确 '+correct+' / 4','仅用样本 11 的平方损失更新 a，步长 0.25。输出 ≥ 0.5 判为 1。'+(linear?'去掉激活后，00 的第二个隐藏值变成 −1。':'ReLU 让负值变为 0。'),
+ const rows=['00','01','10','11'].map((s,i)=>{let sum=+s[0]+ +s[1],h1=f(sum),h2=f(sum-1),out=h1+a*h2,prediction=Number(out>=.5),target=Number(sum===1),ok=prediction===target;if(ok)correct++
+ return '<tr class="'+(input===i?'select':'')+'"><td>'+s+'</td><td>'+h1+'</td><td>'+h2+'</td><td>'+fixed(out,4)+'</td><td>'+prediction+' / '+target+' '+(ok?'正确':'错误')+'</td></tr>'}).join('')
+ return result('<div class="math">s = x₁ + x₂　→　h₁ = f(s)，h₂ = f(s − 1)　→　y = h₁ + a × h₂</div><table><tr><th>输入</th><th>h₁</th><th>h₂</th><th>输出</th><th>预测 / 目标</th></tr>'+rows+'</table>','系数 a = '+fixed(a,5)+'　正确 '+correct+' / 4','仅用样本 11 的平方损失更新 a，步长 0.25。输出 ≥ 0.5 判为 1。'+(steps===1?'此时 11 的损失从 1 降到 0.25，但输出刚好为 0.5，仍分错。再更新一次试试。':'')+(linear?'去掉激活后，00 的第二个隐藏值变成 −1。':'ReLU 让负值变为 0。'),
    [['四种输入中分对',correct,'种'],['输入 00 的输出',fixed(f(0)+a*f(-1),4)],['输入 11 的输出',fixed(f(2)+a*f(1),4)]])
  }},
 {

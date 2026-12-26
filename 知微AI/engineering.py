@@ -14,6 +14,17 @@ mse = sum((y - t) ** 2 for y, t in zip(pred, truth)) / len(data)
 print("预测与损失", pred, mse)
 assert pred == truth and mse == 0
 
+# 用列表模拟 (2, 1) 减 (2,) 的 NumPy 广播。Python 列表本身不能直接相减。
+column = [[10], [7]]
+labels = [9, 6]
+cross = [[row[0] - t for t in labels] for row in column]
+paired = [row[0] - t for row, t in zip(column, labels)]
+print("广播后的四次比较", cross, "逐篇配对", paired)
+assert cross == [[1, 4], [-2, 1]]
+assert paired == [1, 1]
+assert sum(e * e for row in cross for e in row) / 4 == 5.5
+assert sum(e * e for e in paired) / 2 == 1
+
 
 # 阶段 09 · 为历史消息预留完整的轮次
 def plan_request(window, history, first_ms=400, gap_ms=120):

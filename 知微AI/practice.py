@@ -52,6 +52,14 @@ values = [xor(i, j, -2) for i in (0, 1) for j in (0, 1)]
 print("04 异或", values)
 assert values == [0, 1, 1, 0]
 
+# 沿用输入 11 的平方损失。先看原始输出，再用阈值分类。
+a = -1
+for step in (1, 2):
+    a -= 0.25 * 2 * (2 + a)
+    y = xor(1, 1, a)
+    print("更新次数、输出、损失、预测类别", step, y, y ** 2, int(y >= 0.5))
+    assert int(y >= 0.5) == (1 if step == 1 else 0)
+
 
 # 单元 05 · 对数计数经过温度缩放后再归一化
 def distribution(temperature):
