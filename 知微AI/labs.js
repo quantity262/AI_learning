@@ -10,7 +10,7 @@ function pct(x){
 const bars=(labels,values,c='#8160ed')=>values.map((x,i)=>`<div class="bar"><b>${labels[i]}</b><div><span style="width:${Number.isFinite(x)?Math.min(100,Math.max(0,x*100)):0}%;background:${c}"></span></div><strong>${pct(x)}</strong></div>`).join('')
 const softmax=arr=>{const m=Math.max(...arr),ex=arr.map(x=>Math.exp(x-m)),sum=ex.reduce((a,b)=>a+b);return ex.map(e=>e/sum)}
 // 对照图与原实验共用一次计算。每项依次是名称、数值或文字、可选单位。
-const result=(visual,summary,why,metrics)=>({visual,summary,why,metrics})
+const result=(visual,summary,why,metrics,detail='')=>({visual,summary,why,metrics,detail})
 function rankText(question,docs){
  const grams=str=>new Set(Array.from({length:str.length-1},(_,i)=>str.slice(i,i+2)))
  const a=grams(question)
@@ -60,14 +60,25 @@ const labs=[
  run([k]){
  const train=[[2,2,0],[3,5,0],[4,8,0],[5,3,0],[6,6,0],[7,1,0],[8,8,0],[4,4,1],[12,2,1],[13,6,1],[15,3,1],[16,8,1],[17,4,1],[18,7,1],[19,2,1],[16,4,0]]
  const valid=[[4,4.5,0],[3.8,3.8,0],[6,2,0],[8,6,0],[16,4.5,1],[15.7,4,1],[12,4,1],[17,6,1]]
- const predict=([x,y])=>train.map(([a,b,c])=>[(a-x)**2+(b-y)**2,c]).sort((a,b)=>a[0]-b[0]).slice(0,k).filter(e=>e[1]).length>k/2?1:0
+ const nearest=([x,y])=>train.map(([a,b,c],j)=>[(a-x)**2+(b-y)**2,c,j]).sort((a,b)=>a[0]-b[0]).slice(0,k)
+ const oranges=group=>group.filter(e=>e[1]).length
+ const predict=point=>oranges(nearest(point))>k/2?1:0
+ const names=['紫','橙']
+ const detail=valid.map((point,j)=>{
+   const group=nearest(point),votes=oranges(group),choice=Number(votes>k/2)
+   const rows=group.map(([d,c,n])=>[n+1,train[n].slice(0,2).join(', '),names[c],fixed(Math.sqrt(d),3)])
+   return '<details class="knn-votes"><summary>验证点 '+(j+1)+' ('+point.slice(0,2).join(', ')+') · '+(choice===point[2]?'正确':'错误')+'</summary>'+
+     '<p>紫 '+(k-votes)+' 票，橙 '+votes+' 票。预测为'+names[choice]+'，真实为'+names[point[2]]+'。</p>'+
+     compactTable(['训练点','坐标','类别','距离'],rows)+'</details>'
+ }).join('')
  let field=''
  for(let x=0;x<40;x++)for(let y=0;y<20;y++)field+=box(x*12,y*12,12.4,12.4,predict([x/2+.25,y/2+.25])?'#ffe3cb':'#e1dbfc',0)
  const dots=(arr,hollow)=>arr.map(([x,y,c])=>'<circle cx="'+x*24+'" cy="'+y*24+'" r="'+(hollow?5:7)+'" fill="'+(hollow?'white':c?'#f79342':vio)+'" stroke="'+(c?'#b54b0e':'#4b31b5')+'" stroke-width="2.7"/>').join('')
  const acc=a=>a.filter(pt=>predict(pt)===pt[2]).length/a.length
  const trainAcc=acc(train),validAcc=acc(valid)
  return result('<div class="plot">'+svg('<g stroke="none">'+field+'</g>'+dots(train,false)+dots(valid,true),'0 0 480 240')+'</div>','K = '+k+'　训练 '+pct(trainAcc)+' · 验证 '+pct(validAcc),'底色是模型预测的区域。紫色与橙色表示两类。训练评分包含样本自身，验证点不参与投票。距离相同按数据顺序取邻居。',
-   [['训练准确率',trainAcc*100,'%'],['验证准确率',validAcc*100,'%']])
+   [['训练准确率',trainAcc*100,'%'],['验证准确率',validAcc*100,'%']],
+   '<h4>逐点核对投票</h4><p class="hint">先看验证点 1。它和训练点 (4, 4) 横坐标相同，纵坐标相差 0.5。试试把 K 从 1 调到 5，再看哪一类占多数。按原始距离排序，显示至多三位小数。</p>'+detail)
  }},
 {
  prompt:'两个开关都关闭时，移除 ReLU 为什么会让模型判错？',

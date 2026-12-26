@@ -361,6 +361,24 @@ async function check(page){
   await follow.locator('summary').first().click()
   await follow.locator('summary').last().click()
   assert.match(await follow.innerText(),/误报 0\.51/)
+  await go('lab/2')
+  const points=page.locator('.knn-votes')
+  for(const k of [1,3,5,7,9,11,13,15]){
+    await page.locator('input[data-j="0"]').evaluate((el,k)=>{
+      el.value=k
+      el.dispatchEvent(new Event('input',{bubbles:true}))
+    },k)
+    assert.equal(await points.count(),8)
+    assert.equal(await points.locator('tbody tr').count(),8*k)
+    const right=await points.locator('summary').filter({hasText:'正确'}).count()
+    assert.ok((await page.locator('#out .result').innerText()).includes('验证 '+right*12.5+'%'))
+    if(k===1||k===5){
+      if(k===1)await points.first().locator('summary').click()
+      assert.ok(await points.first().locator('table').isVisible())
+      assert.ok((await points.first().innerText()).includes(k===1?'紫 0 票，橙 1 票':'紫 4 票，橙 1 票'))
+      assert.match(await points.first().locator('tbody tr').first().innerText(),/4, 4.*0\.5/)
+    }
+  }
   await checkDownloads(page,go)
   await page.setViewportSize({width:320,height:740})
   await go('home')

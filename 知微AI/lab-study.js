@@ -114,7 +114,9 @@ const LabStudy=(()=>{
   }
   function draw(id){
     const res=labs[id].run(params)
-    $('#out').innerHTML=res.visual+'<h4 class="result">'+res.summary+'</h4><p class="hint">'+res.why+'</p>'
+    const expanded=Array.from($('#out').querySelectorAll('.knn-votes'),row=>row.open)
+    $('#out').innerHTML=res.visual+'<h4 class="result">'+res.summary+'</h4><p class="hint">'+res.why+'</p>'+res.detail
+    $('#out').querySelectorAll('.knn-votes').forEach((row,j)=>row.open=!!expanded[j])
     app.querySelectorAll('output[data-j]').forEach(o=>{
       const j=Number(o.dataset.j)
       o.textContent=label(labs[id].controls[j],params[j])
