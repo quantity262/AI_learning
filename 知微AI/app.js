@@ -135,11 +135,27 @@ const cases=[
  ['报告超时能否补交？','A4 · 可以','资料没有补交规定','A4 · 永远不能']
 ]
 const caseKeys=[0,1,2,0,1,2,1,0,2,1]
+const caseReasons=[
+ 'A1 限制的是每个人的报名门数，最多 2 门。',
+ 'A2 限定周六上午，下午不在领取时间内。',
+ 'A3 的 2 至 4 人包含两个端点，最多 4 人。',
+ 'A4 写的是 18:00 前，恰好 18:00 已经不满足条件。',
+ 'A2 明确写出东楼 201，其他条款没有提供领取地点。',
+ 'A3 要求至少 2 人，一个人不够。',
+ 'T1 给出 14:00 的余位 3 个。A1 的 2 门是报名上限，不能替代实时查询。',
+ 'T2 超时表示没有拿到结果。只有成功查询到余位为 0，才能判断已满。',
+ '手册没有证书条款，不能断言提供或不提供。',
+ 'A4 只给出截止时间，没有说明逾期能否补交。'
+]
 function challenge(){
  let ready=cases.every((_,j)=>state.final[j]!=null),count=caseKeys.filter((n,j)=>state.final[j]===n).length
- return '<div class="narrow">'+pageTitle('结课挑战','开放资料练习 · 10 个问题，每题 10 分。至少 80 分并正确处理两道实时查询题即可通过。')+`<div class="paper"><h3>校园工作坊 · 虚构手册</h3><div class="math">A1　每人最多报名 2 门课程。<br>A2　周六上午可在东楼 201 领取讲义。<br>A3　每组由 2 至 4 人组成。<br>A4　报告须在周五 18:00 前提交。</div><h4>模拟工具 · 14:00 返回值</h4><p>T1　编程课余位 3 个。　T2　摄影课查询超时。</p>
- ${cases.map(([q,...opts],j)=>'<section class="q"><h3>'+(j+1)+'. '+q+'</h3>'+opts.map((o,n)=>btn('case:'+j+':'+n,o,'option '+(ready&&n===caseKeys[j]?'yes':state.final[j]===n?ready?'no':'picked':''))).join('')+'</section>').join('')}
- <h3>${ready?(count*10+' 分 · '+(count>=8&&state.final[6]===1&&state.final[7]===0?'已通过':'请复习标出的答案后再试')):'已作答 '+Object.keys(state.final).length+' / 10'}</h3><p>挑一题复盘，写下原判断、核对的证据与改进方法。</p><textarea rows="4" aria-label="结课复盘" id="reflection">${esc(state.reflection)}</textarea><div class="actions">${btn('recase','重新答题')}${btn('report','导出作答与复盘','btn primary')}</div></div></div>`
+ const missed=caseKeys.flatMap((n,j)=>state.final[j]===n?[]:[j])
+ const required=missed.filter(j=>j===6||j===7)
+ const verdict=[count<8?'未达到 80 分':'',required.length?'须答对实时查询第 '+required.map(j=>j+1).join('、')+' 题':''].filter(Boolean).join('，')||'已通过'
+ return '<div class="narrow">'+pageTitle('结课挑战','开放资料练习 · 10 个问题，每题 10 分。至少 80 分并正确处理两道实时查询题即可通过。')+`<div class="paper"><h3>校园工作坊 · 虚构手册</h3><div class="math">A1　每人最多报名 2 门课程。<br>A2　仅限周六上午在东楼 201 领取讲义。<br>A3　每组由 2 至 4 人组成。<br>A4　报告须在周五 18:00 前提交。</div><h4>模拟工具 · 14:00 返回值</h4><p>T1　编程课余位 3 个。　T2　摄影课查询超时。</p>
+ ${cases.map(([q,...opts],j)=>'<section class="q" id="final-'+j+'"><h3>'+(j+1)+'. '+q+'</h3>'+opts.map((o,n)=>btn('case:'+j+':'+n,o,'option '+(ready&&n===caseKeys[j]?'yes':state.final[j]===n?ready?'no':'picked':''),ready)).join('')+
+   (ready?'<div class="feedback"><b>'+(state.final[j]===caseKeys[j]?'答对了':'你的选择：'+opts[state.final[j]]+'。正确答案：'+opts[caseKeys[j]])+'</b><p>'+caseReasons[j]+'</p></div>':'')+'</section>').join('')}
+ <h3 id="final-score" tabindex="-1">${ready?(count*10+' 分 · '+verdict):'已作答 '+Object.keys(state.final).length+' / 10'}</h3><p>挑一题复盘，写下原判断、核对的证据与改进方法。</p><textarea rows="4" aria-label="结课复盘" id="reflection">${esc(state.reflection)}</textarea><div class="actions">${ready&&missed.length?btn('fixcases','只重答错题','btn primary'):''}${btn('recase','重新答题')}${btn('report','导出作答与复盘','btn primary')}</div></div></div>`
 }
 function profile(){
  const drafts=LabStudy.drafts()
@@ -226,13 +242,28 @@ app.addEventListener('click',e=>{
   break
  }
  case 'redo':for(let n=0;n<5;n++)delete state.answers[i+'-'+n];save();route();break
- case 'case':if(Object.keys(state.final).length===10)break;state.final[i]=j;save();route(true);break
- case 'recase':state.final={};save();route();break
+ case 'case':
+ case 'fixcases':
+ case 'recase':{
+  if(a==='case'){
+   if(Object.keys(state.final).length===cases.length)break
+   state.final[i]=j
+  }else if(a==='fixcases'){
+   caseKeys.forEach((v,n)=>{if(state.final[n]!==v)delete state.final[n]})
+  }else state.final={}
+  save();route(true)
+  const next=cases.findIndex((_,n)=>state.final[n]==null)
+  const target=next<0?$('#final-score'):$('#final-'+next+' .option')
+  target.focus({preventScroll:true})
+  target.closest('section')?.scrollIntoView({block:'center'})
+  if(next<0)target.scrollIntoView({block:'center'})
+  break
+ }
  case 'original':download('知微AI-原始进度.txt',stored);break
  case 'export':download('知微AI-学习备份.json',JSON.stringify(state,null,2),'application/json');break
  case 'python':download('practice-'+stageNo(i)+'.py',examples[i]+'\n');break
  case 'import':$('#file').click();break
- case 'report':download('知微AI-结课复盘.txt','知微 AI · 结课挑战\n'+cases.map(([q,...options],n)=>q+'\n我的答案　'+(options[state.final[n]]??'未答')+'\n参考答案　'+options[caseKeys[n]]).join('\n\n')+'\n\n我的复盘\n'+state.reflection);break
+ case 'report':download('知微AI-结课复盘.txt','知微 AI · 结课挑战\n'+cases.map(([q,...options],n)=>q+'\n我的答案　'+(options[state.final[n]]??'未答')+'\n参考答案　'+options[caseKeys[n]]+'\n依据　'+caseReasons[n]).join('\n\n')+'\n\n我的复盘\n'+state.reflection);break
  }
 })
 installStudyEvents();Workshop.install();Roadmap.install();Comparison.install();Expansion.install();Interview.install();Casebook.install();Tutorials.install();Connections.install()
