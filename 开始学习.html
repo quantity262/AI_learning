@@ -258,6 +258,96 @@ pre{font:14px/1.8 Consolas,monospace;padding:17px;border-radius:12px;overflow:au
 
 </style>
 <style>
+.tt-strip{margin:32px 0}
+.tt-strip h2{font-size:21px;margin:0 0 14px}
+.tt-strip>div{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tt-strip a{padding:18px 20px;background:#fff;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:16px}
+.tt-strip a:hover,.tt-more:hover,.tt-question button:hover{border-color:var(--main)}
+.tt-strip a span,.tt-more{display:flex;align-items:center;gap:6px;color:var(--main);font-size:14px;font-weight:600}
+.tt-strip a span{margin-top:auto;justify-content:space-between}
+.tt-more{padding:12px 16px;background:var(--soft);border:1px solid transparent;border-radius:10px;margin-block:20px}
+.tt-layout{display:grid;grid-template-columns:minmax(243px,26%) minmax(0,835px);gap:24px;justify-content:center;align-items:start}
+.tt-toc{position:sticky;top:18px;border:1px solid var(--line);border-radius:15px;padding:18px 10px;background:white;max-height:calc(100vh - 36px);overflow:auto}
+.tt-toc b{display:block;margin:2px 12px 12px}
+.tt-toc button{display:block;font-size:14px;padding:10px 12px;width:100%;text-align:left;border-radius:9px}
+.tt-toc button:hover,.tt-toc button:focus-visible{background:var(--soft);color:var(--main)}
+.tt-toc select{display:none}
+.tt-article section{scroll-margin-top:18px;margin-top:38px}
+.tt-article section:focus{outline:none}
+.tt-article h2{display:flex;align-items:baseline;gap:12px;font-size:22px;margin-bottom:16px}
+.tt-article h2 span{color:var(--main);font-size:16px;font-variant-numeric:tabular-nums}
+.tt-article section p{line-height:2}
+.tt-article pre{white-space:pre;overflow:auto;font-size:14px;line-height:1.7}
+.tt-math{background:#f3f1fb;color:#40346c;border-radius:10px;padding:14px 18px;white-space:pre-wrap;line-height:1.9;font-size:15px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.tt-lab{background:#f8fbfb;border:1px solid #d7e7e3;border-radius:16px;padding:22px}
+.tt-lab .actions{margin:0}
+.tt-lab .actions h3{margin:0;color:#155c54}
+.tt-lab .btn{padding:7px 13px;font-size:14px}
+.tt-lab .tt-math{margin-top:14px;background:#e8f4f1;color:#194e49}
+.tt-fields{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-bottom:16px;font-size:14px}
+.tt-fields label{display:grid;gap:5px;color:#4b5265;flex:1 0 auto;max-width:100%}
+.tt-fields select,.tt-toc select{border:1px solid #cedddc;padding:8px 10px;border-radius:8px;background:white;min-width:0;width:100%;color:var(--ink)}
+.tt-fields span{padding:6px 0}
+.tt-caption{margin-bottom:10px;font-size:14px;font-weight:bold}
+.tt-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.tt-bars button{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:6px;min-height:144px;padding:6px 0;border-radius:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.tt-bars button:hover,.tt-bars button[aria-pressed=true]{background:#ece8fc;color:#4a329a}
+.tt-bars i{background:#82c3b8;width:58%;border-radius:5px 5px 0 0}
+.tt-bars [aria-pressed=true] i{background:var(--main)}
+.tt-pair,.tt-grids,.tt-vector{display:flex;align-items:center;gap:12px;justify-content:space-evenly;text-align:center;margin:16px 0}
+.tt-pair>div{flex:1;background:white;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px}
+.tt-pair>div div{margin:6px 0;color:#6140ae}
+.tt-grids>div{font-size:14px;max-width:100%;flex:1}
+.tt-replay{background:#fff;margin:16px 0 0}
+.tt-replay p{font-size:14px}
+.tt-replay pre{padding:12px}
+.tt-matrix{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:3px;margin:12px auto;width:min(100%,calc(var(--cols)*39px))}
+.tt-matrix>*{display:grid;place-items:center;border:1px solid #ced6e1;background:white;border-radius:6px;aspect-ratio:1;min-width:0;font-variant-numeric:tabular-nums}
+.tt-matrix button:hover,.tt-matrix button[aria-pressed=true]{background:var(--main);color:white}
+.tt-matrix .pixel-0{color:white;background:#414458}
+.tt-matrix .padded{background:#e3e7eb;color:#485568;border:1px dashed #8c98a8}
+.tt-matrix .in-window{outline:3px solid #1cab8b;outline-offset:-3px}
+.tt-vector{line-height:2;text-align:left}
+.tt-vector svg{width:min(240px,48%);height:auto}
+.tt-vector strong{font-size:21px}
+.tt-doc{display:grid;grid-template-columns:auto minmax(0,1fr) auto 5em;gap:12px;align-items:center;padding:10px;font-size:14px;border-bottom:1px solid #e0eceb}
+.tt-doc small{text-align:right;color:#595a69}
+.tt-picked,.tt-picked small{background:#e3f2ed;color:#15594d;font-weight:600}
+.tt-question{display:grid;gap:10px;margin:18px 0}
+.tt-question button{padding:10px 14px;border:1px solid var(--line);border-radius:10px;text-align:left}
+.tt-question button:disabled{cursor:default}
+.tt-question button[aria-pressed=true]{background:#fff2ec;border-color:var(--bad)}
+.tt-question button:disabled[aria-pressed=true]{background:#edf9f2;border-color:var(--ok)}
+.tt-right{color:var(--ok)}.tt-wrong{color:var(--bad)}
+@media(max-width:990px){
+ .tt-layout{display:block;max-width:835px;margin:auto}
+ .tt-toc{z-index:3;top:0;padding:7px 0;border:none;border-radius:0;background:var(--paper)}
+ .tt-toc select{display:block;min-height:42px}
+ .tt-toc b,.tt-toc button{display:none}
+ .tt-article section{scroll-margin-top:66px}
+ .tt-strip>div{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+ .tt-layout .tt-article{padding:22px 17px}
+ .tt-article h2{font-size:19px;gap:8px}
+ .tt-lab{margin-inline:-8px;padding:13px}
+ .tt-math{padding:12px;font-size:14px}
+ .tt-fields{gap:8px}
+ .tt-fields label{flex-basis:40%}
+ .tt-fields label:last-of-type:nth-child(3){flex-basis:100%}
+ .tt-bars button{font-size:clamp(10px,2.9vw,14px);letter-spacing:-.025em}
+ .tt-grids,.tt-vector{flex-direction:column}
+ .tt-vector svg{width:190px}
+ .tt-grids>div{width:100%}
+ .tt-matrix{width:min(100%,calc(var(--cols)*36px))}
+ .tt-doc{padding:8px 4px;gap:6px;font-size:13px;grid-template-columns:auto minmax(0,1fr) auto 4em}
+ .tt-doc small{font-size:12px}
+ .tt-pair{gap:6px}.tt-pair>div{padding:8px;font-size:13px}
+ .tt-strip>div{gap:9px}.tt-strip a{padding:13px;font-size:14px}.tt-strip small{font-size:12px}
+}
+
+</style>
+<style>
 .cbcase{border:1px solid #cde4df;border-radius:16px;background:#fbfefd;margin:30px 0;padding:clamp(16px,2.2vw,30px);scroll-margin-top:16px}
 .cbtop{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:#146b60;font-size:14px}
 .cbcase h3{margin-top:10px;font-size:22px}
@@ -816,7 +906,7 @@ function safeStudy(d){
  if(d===undefined)return true
  if(!d||typeof d.recent!=='string'||(d.recent&&!/^deep\/[0-7]$/.test(d.recent)))return false
  const isMap=(obj,re,test)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.entries(obj).every(([k,v])=>re.test(k)&&test(v))
- const lessonKey=/^(advance\/(?:[0-9]|1[01])\/[01]|deep\/[0-7]|lesson\/(?:[0-9]|1[01])\/[0-2])$/
+ const lessonKey=/^(tutorial\/[0-3]|advance\/(?:[0-9]|1[01])\/[01]|deep\/[0-7]|lesson\/(?:[0-9]|1[01])\/[0-2])$/
  return isMap(d.notes,lessonKey,x=>typeof x==='string')&&isMap(d.stars,lessonKey,x=>x===true)&&isMap(d.solved,/^[0-7]-[01]$/,x=>x===true)
 }
 function study(){
@@ -841,18 +931,18 @@ let libraryFilter=0,libraryQuery=''
 function contents(){
  const courses=pathOrder.flatMap(i=>units[i].lessons.map((l,j)=>({key:'lesson/'+i+'/'+j,label:'阶段 '+stageNo(i)+' · '+units[i].tag,title:l[0],search:l.join(' ')+Explanations.search("lesson/"+i+"/"+j)+Casebook.get(i,j).flat(2).join(' ')+transfer[i*3+j].join(' ')+Guide.stages[stageIndex(i)].goals[j]+Guide.outline(stageIndex(i),l.join(" "))})))
  const topics=deepTopics.map((t,i)=>({key:'deep/'+i,label:'精讲 '+num(i)+' · '+t.short,title:t.title,search:[t.tags,t.aim,Explanations.search("deep/"+i),Guide.deepNotes[i],t.intro,t.steps.flat().join(' '),t.trap].join(' ')}))
- return [...courses,...topics,...Expansion.listing()]
+ return [...courses,...topics,...Expansion.listing(),...Tutorials.listing()]
 }
 function libraryList(){
  let q=libraryQuery.trim().toLowerCase(),rows=contents().filter(e=>{
  const note=study().notes[e.key]||''
- const mode=[true,e.key.startsWith('lesson/'),e.key.startsWith('deep/'),!!study().stars[e.key],!!note.trim(),e.key.startsWith('advance/')][libraryFilter]
+ const mode=[true,e.key.startsWith('lesson/'),e.key.startsWith('deep/'),!!study().stars[e.key],!!note.trim(),e.key.startsWith('advance/'),e.key.startsWith('tutorial/')][libraryFilter]
  return mode&&[e.title,e.label,e.search,note].join(' ').toLowerCase().includes(q)
  })
  return '<p class="hint">找到 '+rows.length+' 节课</p>'+rows.map(e=>link(e.key,'<span><small>'+e.label+(study().stars[e.key]?'　★ 已收藏':'')+'</small><b>'+e.title+'</b>'+(study().notes[e.key]?'<span class="preview">'+esc(study().notes[e.key])+'</span>':'')+'</span>'+icon('arrow'),'librow')).join('')+(rows.length?'':'<p>没有匹配的课程。可以更换关键词或切换分类。</p>')
 }
 function library(){
- return '<div class="narrow">'+pageTitle('课程与笔记','搜索 36 节阶段课、8 节精讲、24 节进阶课和自己的笔记。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','阶段课','精讲','收藏','笔记','进阶'].map((t,i)=>btn('view:'+i,t,i===libraryFilter?'chosen':'')).join('')+ '</div>'+Casebook.progress()+'<div id="found">'+libraryList()+'</div></div></div>'
+ return '<div class="narrow">'+pageTitle('课程与笔记','搜索 36 节阶段课、8 节精讲、24 节进阶课、4 节专题长课和自己的笔记。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','阶段课','精讲','收藏','笔记','进阶','专题长课'].map((t,i)=>btn('view:'+i,t,i===libraryFilter?'chosen':'')).join('')+ '</div>'+Casebook.progress()+'<div id="found">'+libraryList()+'</div></div></div>'
 }
 let deepParams=[]
 function deepControls(i){
@@ -1707,7 +1797,7 @@ const Roadmap=(()=>{
    }).join('')
    return '<div class="mapintro"><div><h1>AI 学习地图</h1><p>选择一个阶段，播放图解，再动手验证。</p></div><div class="maptools">'+link('gallery',icon('play',16)+'图解总览','btn light')+'<div class="mapcount"><b>'+done+' <small>/ 12 阶段</small></b>'+progress(Math.round(done/12*100))+'</div></div></div>'+
      '<div class="pathlayout"><div class="pathboard">'+board+'</div><div id="routeview" class="pathpanel">'+pane(n)+'</div></div>'+
-     (done===12?link('challenge','完成全部阶段，去结课挑战 →','btn primary'):'')+'<div class="wentry">'+studyStrip()+Workshop.banner()+'</div>'
+     Tutorials.strip()+(done===12?link('challenge','完成全部阶段，去结课挑战 →','btn primary'):'')+'<div class="wentry">'+studyStrip()+Workshop.banner()+'</div>'
  }
  function related(id){
    const n=stageIndex(id)
@@ -3203,6 +3293,662 @@ const Explanations=(()=>{
 
 </script>
 <script>
+// 数组顺序对应学习记录中的专题编号。每节依次为标题、三段讲解和演算。
+const tutorialContent = [
+{
+  "stage": 3,
+  "base": 2,
+  "short": "决策树",
+  "title": "决策树怎样选出第一个问题？",
+  "file": "tree.py",
+  "tag": "CART 分类 基尼不纯度 Gini 叶节点 分裂 增益 剪枝",
+  "aim": "用八篇帖子算出一棵分类树的第一条规则。你会比较七个候选切分点，并解释为什么把叶子分得很小，训练结果看起来反倒更好。",
+  "intro": "助教每天看很多帖子。他想把判断过程写成一张流程图，让新来的同学也能照着做。第一行可以写“问题描述超过三行吗”，也可以写“出现过报错信息吗”。两个问题听起来都有道理，究竟先问哪个？",
+  "chapters": [
+    [
+      "把判断过程画成一棵树",
+      "先用一个足够小的例子。八篇帖子都经过助教核对，四篇需要继续帮助，四篇已经解决。我们用 1 表示需要帮助，用 0 表示无需帮助。为方便算清第一步，只留一个输入特征，叫“线索数”。同一套规则会统计帖子里出现了多少种不同的求助线索，例如提到了异常、附了错误信息、写了期望结果。为了练习，假定八篇帖子的线索数刚好从 1 排到 8。",
+      "从表的左端开始读，前三篇都无需帮助，第四篇需要，第五篇又不需要，最后三篇都需要。假设接到第九篇帖子，只知道它有六种线索。我们想把它送到一群标签相对一致的旧帖子中，然后参考这群帖子的多数意见。决策树会把“送到哪一群”明确写成一串能用是或否回答的问题。",
+      "流程图最上面的问题叫根节点。每个问题把到达这里的样本分到不同分支，最下端不再继续提问的地方叫叶节点。一篇新帖从根出发，每次只走一条路。沿途遇到的条件和最后那群旧帖的统计结果，共同解释了这次预测为什么出现。",
+      "线索数　1　2　3　4　5　6　7　8\n标签　　0　0　0　1　0　1　1　1"
+    ],
+    [
+      "给“混在一起”一个可以比较的数",
+      "现在根节点里两种帖子各占一半。如果还没看过任何线索，单靠人数无法决定应该提醒谁。想量一量这群标签混得有多厉害，可以在袋子里放八张写着标签的纸条，随机抽一张，记下标签，放回袋子，再抽一次。两次抽到不同标签的概率，恰好是二分类时的基尼不纯度。",
+      "把需要帮助的比例记作 p，另一类就占 1−p。第一次抽到求助、第二次抽到非求助的概率是 p × (1−p)。先抽到非求助再抽到求助的概率也是这么多。两种顺序不可能同时出现，所以把它们加起来。根节点的 p 是 1/2，代进去得到 0.5。若全是同一类，两次肯定一样，不纯度为 0。",
+      "这个数字还有一个容易混淆的地方。假设某组 5 篇里有 4 篇求助。按多数意见全都提醒，错了 1 篇，错误比例是 0.2。按刚才的抽签办法算，不纯度却是 0.32。前者在数一条固定规则犯了几次错，后者在量标签混杂程度。看见 0.32 时，不能据此声称上线后会错 32%。",
+      "G(p) = p(1−p) + (1−p)p = 2p(1−p)\nG(4/5) = 2 × 0.8 × 0.2 = 0.32"
+    ],
+    [
+      "同一张表，比较两种切法",
+      "先试“线索数 ≤ 3.5 吗”。左边收到 1、2、3 号帖，都是 0，左边的不纯度为 0。右边收到剩下 5 篇，其中四篇是 1，一篇是 0，不纯度为 0.32。要知道这条分界线对整批帖子有多好，必须让右边的五篇占五份、左边的三篇占三份。给左右两组各一半权重，就会让样本少的那组说话太有分量。",
+      "再试 4.5。左边三个 0 和一个 1，右边一个 0 和三个 1。两边的不纯度都是 0.375，加权后还是 0.375。和根节点的 0.5 相比，第一次下降 0.3，第二次只下降 0.125。虽然第二刀把人数平分得很漂亮，第一刀留下的两组标签更容易区分。",
+      "为什么阈值都写成半个数？只要在 3 和 4 之间切，训练帖的去向就一样，取中点便于记录。八个互不相同的值中间有七个空隙，所以只需要试七次。若两篇帖的线索数相同，这个特征无法把它们拆开，也不应在两个相等的值之间虚构一个切点。",
+      "切在 3.5　分后 = 3/8 × 0 + 5/8 × 0.32 = 0.20\n切在 4.5　分后 = 4/8 × 0.375 + 4/8 × 0.375 = 0.375\n下降量 = 分前的不纯度 − 分后的加权不纯度"
+    ],
+    [
+      "并列第一，预测也会一样吗",
+      "把分界线放到 5.5，左边有四个 0 和一个 1，右边全是 1。它与 3.5 的下降量完全相同。假设只允许问一个问题，本课遇到平分就取较小的阈值。树会选择 3.5，然后把左边全部判成无需帮助，右边全部判成需要帮助。",
+      "两棵树都能在八篇里答对七篇，但错的对象不一样。切在 3.5 会误报第 5 篇，切在 5.5 会漏报第 4 篇。如果漏掉求助的代价很高，验证时就要分别数清误报和漏报。一个相同的整体准确率，无法替你决定业务上更愿意承受哪一种错误。",
+      "现在把每个叶节点最少需要的样本数设为 4。3.5 和 5.5 都会有一边只分到三篇，因此被排除，只剩 4.5。这个限制让树不能依靠极少数例子建立一条过于具体的规则，同时也可能错过一群真的很特殊的少数样本。参数该多大，需要在没参与选切点的验证集上比较。",
+      "只问一次，按叶内多数投票\n阈值 3.5　错第 5 篇，误报 1、漏报 0\n阈值 5.5　错第 4 篇，误报 0、漏报 1"
+    ],
+    [
+      "从一条规则长成整棵树",
+      "选定根节点后，可以在仍混杂的子组里重新做一遍相同的计算。只看抵达这个子组的样本，重新数标签、列出候选问题、计算下降量。如果还有“是否附上错误截图”等特征，也可以对它们各自寻找最好的切法，再放在一起比较。不同分支可以问不同的问题，所以一棵树可以表达“先看 A，满足时再看 B”这样的条件组合。",
+      "每一次都选眼下能让混杂程度下降最多的切法，叫贪心选择。这样就不用枚举每一棵可能的树，但也容易忽略后面几步的配合。有时第一步单看没什么效果，第二步才很有用。设想两个开关，只有一开一关时灯才亮，四种组合各出现一次。只知道第一个开关打开，灯亮和不亮各有一半可能。关上它也是一样。把两个开关都问过，答案才完全确定。若规定每一步必须立刻带来正收益，就可能错过这样的组合。",
+      "沿着 3.5 的右支再问“线索数 ≤ 5.5 吗”。第 4、5 篇被分在一起，第 6 到 8 篇全属于求助。再用 4.5 分开第 4、5 篇，训练集就能八篇全对。可这条新规则意味着四条线索要帮助、五条反而不用。我们只有一篇五条线索的帖子，足以支持这个例外吗？如果在验证集上剪去末端分支、把它换成一个按多数投票的叶子，表现仍然差不多，较简单的树就值得考虑。这种删去分支的做法叫剪枝。写完树之后，建议拿一篇预测错误的新帖，一路记下它在每个问题的回答和最终叶里有多少篇旧帖。如果叶里仅有一篇，所谓“百分之百一致”其实只来自一次观察。试着限制树的深度或给叶子规定最少样本数，再看一整批新用户的结果。这个实验只计算第一刀，后面的分支需要在各自的小组上重新训练。",
+      "读代码时先找三处　切片怎样分左右、组内怎样算 p、两组怎样按人数加权。"
+    ]
+  ],
+  "labAt": 2,
+  "task": "先选 3.5，再改成 5.5。比较下降量和错例编号。最后把每叶最少样本数调到 4，观察哪些切法仍然可用。",
+  "quiz": [
+    [
+      "一个叶里有 3 篇求助、1 篇非求助。不纯度是多少？",
+      [
+        "0.25",
+        "0.375",
+        "0.75"
+      ],
+      1,
+      "p = 3/4。两种抽到不同标签的顺序相加为 2 × 3/4 × 1/4 = 0.375。"
+    ],
+    [
+      "左组 2 人、不纯度 0，右组 6 人、不纯度 0.5。分后的加权值是多少？",
+      [
+        "0.375",
+        "0.25",
+        "0.5"
+      ],
+      0,
+      "六人组应占 6/8。忽略两组人数差异才会得到 0.25。"
+    ],
+    [
+      "例子中 3.5 和 5.5 的训练准确率一样，两个叶子都按多数判。若想避免漏掉第 4 篇，该选哪个？",
+      [
+        "5.5",
+        "两条线没有区别",
+        "3.5"
+      ],
+      2,
+      "第 4 篇实际需要帮助。3.5 将它送到有四篇求助的右组，5.5 将它送到只有一篇求助的左组。"
+    ]
+  ]
+},
+{
+  "stage": 4,
+  "base": 1,
+  "short": "卷积神经网络",
+  "title": "九个数字怎样在图片里找到边缘？",
+  "file": "convolution.py",
+  "tag": "CNN 卷积核 二维互相关 特征图 滑动窗口 步幅 填充 池化",
+  "aim": "从一张 5×5 的黑白小图出发，亲手算出一张特征图。看懂步幅、填充和权重共享怎样决定结果，再判断哪些边缘可能是补零产生的。",
+  "intro": "把一张黑纸和一张白纸并排放在桌面上。很容易看见两张纸交界的竖线。可如果电脑只拿到一张写满 0 和 1 的表，哪一个数字代表这条线？",
+  "chapters": [
+    [
+      "单个像素没有“边缘”这个属性",
+      "假设 0 是黑色，1 是白色。拿出一个值为 1 的像素，你不知道它位于整片白色的中间，还是紧贴着黑纸。要判断这里有没有亮度变化，至少得看一眼它旁边的像素。这就是本节的出发点，先从小范围里找有用的关系，再把同一种判断用到整张图上。",
+      "我们准备一张五行五列的小图。每一行都是 0、0、1、1、1，前两列黑，后三列白。约定本文行和列都从 1 开始数。先用一块能看见三行三列的小窗盖住左上角，窗外暂时不管。从这个位置向右看，窗口左列都是 0，右列都是 1，亮度发生了明显变化。",
+      "为这九个位置各写一个权重，就得到一个 3×3 的卷积核。把左列写成 −1，中间列写成 0，右列写成 1。这样把像素和对应权重相乘再相加，就等于用右边三格的亮度总和减去左边三格的亮度总和。中间那一列虽然在窗口内，这一次却没有直接参与结果。",
+      "输入图的每一行　0　0　1　1　1\n卷积核的每一行　−1　0　1\n正数表示在这个窗口中右侧更亮，负数表示左侧更亮。"
+    ],
+    [
+      "把九次乘法追到一个输出格",
+      "看左上角窗口的第一行，像素是 [0,0,1]。分别乘上 [−1,0,1] 后得到 0、0、1，相加是 1。第二行和第三行一样，所以总和是 3。这里没有额外的偏置，也还没做激活。把 3 写到一张新表的第一行第一列，表示第一个窗口的响应。",
+      "窗口往右移一格，看到的每一行变成 [0,1,1]。结果还是 3，因为变化的恰好是乘 0 的中间列。再往右挪一格，看到 [1,1,1]，这时左右一样亮，每行贡献为 0。于是输出第一行是 [3,3,0]。同一条边界让相邻两个窗口都产生了响应，不能把两个非零格直接理解成两条边。",
+      "把窗口放回最左边，再向下移动一行。由于输入的每行都相同，仍然得到 [3,3,0]。继续往下重复，最后得到三行三列的输出。每格对应输入中的一小块区域。整张输出记录了这个卷积核在不同位置的响应，叫作特征图。",
+      "左上角　(0×−1 + 0×0 + 1×1) × 3 = 3\n右上角　(1×−1 + 1×0 + 1×1) × 3 = 0\n特征图　[3,3,0]、[3,3,0]、[3,3,0]"
+    ],
+    [
+      "同一条边，为什么可能看不见",
+      "现在交换黑白两侧，输入每行变成 [1,1,0,0,0]。左上角窗口从左往右由亮变暗，响应从 3 变成 −3。边还在，符号告诉我们变化方向反过来了。把这个结果送进前面学过的 ReLU 会发生什么？所有负数都会变成 0，单靠这个通道就会丢掉反方向的响应。",
+      "一种办法是再放一个符号相反的卷积核，让它专门响应从亮到暗的变化。两张特征图一起保留下来，下一层就有机会分别使用两种方向的信息。若任务只关心强度，也可以在这个手算例子里观察绝对值。不过那样做会丢掉方向，和保留两个通道得到的信息不完全相同。",
+      "再把纸片改成上黑下白。不补零时，任何一个窗口内，同一行的左右两端总是一样亮。即使窗口跨过一条明显的水平边界，这个核也只会给出 0。想找水平边界，可以把比较左右两列改为比较上下两行。判断输出为零时，先问这个核在找什么，再回到相应的输入区域。",
+      "同一窗口的两种方向　右亮得 3，左亮得 −3\n经过 ReLU　3 保留为 3，−3 变为 0"
+    ],
+    [
+      "输出有多大，边界怎样处理",
+      "步幅表示窗口每次移动多少格。没有填充时，五列图像里的三列窗口只能从第 1、2、3 列起步。步幅改成 2，起点只剩第 1 和第 3 列。第 2 列即使有很强的响应，也不会被计算。上下方向同理，原来的 3×3 输出就缩成了 2×2。先把可能的起点写出来，比直接背公式更容易查错。",
+      "若希望最外圈的像素也能位于窗口中心，可以在图像四周各补一圈零。原来的 5×5 变成 7×7，步幅为 1 时，输出恢复到 5×5。注意这圈零等于假定画面外全是黑色。原图右边明明是一整片白色，最右侧的窗口却会把白色和外面的黑色相减，出现一条原图内部没有的负响应。",
+      "公式里，输入某一边长为 N，每侧补 P 格，核宽为 K，步幅为 S。先从补完的宽度里减掉核宽，得到从第一个位置起还能移动的距离。除以步幅并向下取整，算出能走几步。最后加 1，因为还没移动时就有第一个窗口。此处只考虑核内相邻格连续、左右对称填充的情况。",
+      "输出边长 = 向下取整((N + 2P − K) ÷ S) + 1\nN=5，P=1，K=3，S=2　→　(7−3)÷2 + 1 = 3"
+    ],
+    [
+      "从手写核走到可训练的网络",
+      "图里九个位置都用同一张权重表。这叫权重共享。若为每个输出位置单独准备九个数，九个输出位置就要 81 个数。共享后只要 9 个，图片变大也不必为每个新位置再学一套。这样做隐含一个合理假设，今天出现在左上角的边缘，明天挪到右下角时，仍可以用相同的局部规律识别。如果还想缩小特征图，可以在它上面另开一个 2×2 窗口，只保留四格中的最大值，这叫最大池化。拿输出第一、二行的后两列试一次，窗口是 [3,0] 和 [3,0]，最大值为 3。换成平均池化就得到 1.5。前者强调局部最强的响应，后者保留平均强度。两者都会舍去一些位置信息。池化处理的是已经算出的特征图，前面改变卷积步幅时跳过的窗口则从一开始就没有算。",
+      "训练卷积神经网络时，可以从随机初始化的小数开始。网络先用这些权重生成特征图，再根据最终分类的损失求梯度。同一个权重在许多窗口里都用过，因此不同位置传回来的影响需要加在一起。训练会把它调整成对任务有帮助的数值，没有规定每个卷积核都必须长成一条边缘检测器。",
+      "当下一层也使用 3×3、步幅为 1 的核，它会看到前一层相邻的九个输出。这九个窗口在原图中合起来覆盖一块 5×5 的区域。这样逐层叠加，后面的响应就能利用更大范围里的关系。本节只演示单通道第一层。程序按原方向使用核，没有翻转它，数学上叫互相关，神经网络里常把这一步称为卷积。照着其他教材核对符号时，先检查两边是否沿用了同一个方向。",
+      "单通道、无偏置时，一个 3×3 核有 9 个可学参数。\n步幅 1、无填充的两层 3×3 核，第二层一个输出对应原图 5×5 的区域。"
+    ]
+  ],
+  "labAt": 3,
+  "task": "点选特征图中的任意格，找出它来自哪九个像素。交换黑白方向，再恢复方向并给四周补零，看看负数分别是怎么来的。",
+  "quiz": [
+    [
+      "输入每行都为 [1,1,0]，使用本课的核，三行合起来的原始响应是多少？",
+      [
+        "−3",
+        "0",
+        "3"
+      ],
+      0,
+      "每行右侧 0 减左侧 1 等于 −1，三行合计 −3。题目要求的是激活之前的数。"
+    ],
+    [
+      "5×5 输入、每边补 1 格，核为 3×3，步幅为 2。输出有多少格？",
+      [
+        "4",
+        "25",
+        "9"
+      ],
+      2,
+      "补完为 7×7，每个方向的起点有 3 个，整张图是 3×3。"
+    ],
+    [
+      "只把输入从 5×5 增大为 9×9，仍共享一个单通道 3×3 核，忽略偏置。权重有几个？",
+      [
+        "81",
+        "9",
+        "49"
+      ],
+      1,
+      "输出位置增加，但每次重复使用同样的九个数。"
+    ]
+  ]
+},
+{
+  "stage": 6,
+  "base": 1,
+  "short": "旋转位置编码",
+  "title": "RoPE 怎样把词的相对位置写进点积？",
+  "file": "rope.py",
+  "tag": "Transformer 旋转位置编码 RoPE 注意力 Query Key Q K 点积 位置差 相对位置 旋转矩阵",
+  "aim": "只用两支箭头，算清位置改变后注意力分数为什么变。再把两支箭头一起移动，找出不变的量，并辨认这个结论的适用范围。",
+  "intro": "“小林提醒小周”和“小周提醒小林”包含相同的词，却换了提醒人的角色。假设你只拿到三张写着词的卡片，没有编号，还能判断谁提醒了谁吗？我们来试一种办法，把卡片所在的位置变成箭头转过的角度。",
+  "chapters": [
+    [
+      "先固定词的内容，只换它的位置",
+      "回想注意力里的一次比较。正在读的词给出一支查询箭头 Q，可以理解为它在找什么。候选词给出一支键箭头 K，代表它提供什么线索。把两支箭头的同一坐标相乘后相加，得到一个数，这就叫点积。接下来还要缩放、屏蔽不能看的位置，再把所有候选分数一起转成权重。",
+      "假设句子里有两个一模一样的“他”，我们刻意让它们给出完全相同的 K。读到后面的“说”时，用同一支 Q 去问，两次点积一定相等。仅凭这一步，模型分不清哪个“他”在前一个位置，哪个隔了五个位置。真实网络里的上下文也会影响箭头。暂时固定它们，才能单独观察位置起了什么作用。",
+      "旋转位置编码，简称 RoPE，给每个位置配一个旋转角。先把 Q 和 K 各自转到对应的方向，再算点积。这里把第一个位置编号为 0，约定每前进一步就逆时针转 30°。查询位置记作 m，候选位置记作 n。这两个字母只代表编号，不代表词的意思。",
+      "旋转前 Q = (1, 0)，K = (1, 0)\n两个“他”即使排在不同位置，原始点积都是 1 × 1 + 0 × 0 = 1"
+    ],
+    [
+      "把箭头画到钟面上",
+      "把纸面正右方当作起点，向上转四分之一圈就是 90°。箭头长度始终是 1。它的尖端向横轴投影得到横坐标，向纵轴投影得到纵坐标。数学上这两个数叫余弦 cos 和正弦 sin。记不住三角函数也没关系，先拿“向右是 (1,0)，向上是 (0,1)”做两次核对。",
+      "现在令 m = 3、n = 1。Q 从正右转了 90°，落在 (0,1)。K 从正右转 30°，横坐标约 0.866，纵坐标为 0.5。Q 的横坐标为 0，点积只剩下 K 在竖直方向上的那一段，刚好是 0.5。分数下降了，两支箭头的长度却都没变。",
+      "为什么转动会影响匹配？把一支长度为 1 的箭头当尺子，另一支在这把尺子上投下的有向长度就是点积。方向相同，投影最长。互相垂直，投影为 0。方向完全相反，投影就变成负数。负分也可以送去和别的候选一起计算权重。",
+      "Q′ = (cos 90°, sin 90°) = (0, 1)\nK′ = (cos 30°, sin 30°) ≈ (0.866, 0.5)\nQ′ · K′ = 0 × 0.866 + 1 × 0.5 = 0.5"
+    ],
+    [
+      "两张卡片同时后移一格",
+      "在开头插入一张新卡片，原先第 3 和第 1 号位置变成第 4 和第 2 号。两支箭头都多转了 30°。把画有两支箭头的纸整体转动，夹角和长度都不变，所以刚才的投影也不会变。自己算一次，横坐标相乘给出 −0.25，纵坐标相乘给出 0.75，两项相加仍为 0.5。",
+      "如果只让 Q 往后走一步，K 停在原位呢？两支箭头分别转了 120° 和 30°，正好垂直，点积变成 0。两个小实验的差别是有没有改变位置差。这里每一步都保持旋转前的 Q、K 固定，旋转速度也保持一致。",
+      "再把这个直觉写成通用规则。用 R(a) 表示转 a 角度。把已经转好的两支箭头一起往回转 mθ，Q 回到原处，K 剩下的角度为 nθ − mθ。于是两次旋转可以合并成一次。即使两支箭头最初指向不同，这个推理仍成立。注意 n − m 的顺序，它表示让 K 相对 Q 转多少。如果旋转公式看着陌生，可以把 (x,y) 拆成两支小箭头。向右的单位箭头转过 a 后指向 (cos a, sin a)。向上的单位箭头始终比它再多转四分之一圈，因此指向 (−sin a, cos a)。把前一支放大 x 倍，后一支放大 y 倍，再将横坐标和纵坐标分别相加，就得到下面这行式子。试着代入 a = 90°，原先向右的箭头会朝上，原先向上的箭头则朝左。",
+      "θ 是每步转角。R(a)(x,y) = (x cos a − y sin a, x sin a + y cos a)\nR(mθ)Q · R(nθ)K = Q · R((n − m)θ)K\nm = 4，n = 2 时，(−1/2) × (1/2) + (√3/2)² = 1/2"
+    ],
+    [
+      "同样隔两格，分数怎么又变了",
+      "回到位置 3 和 1，改用朝上的 K = (0,1)。它本来就比 Q 超前 90°，现在又转了 30°，最终朝向 120°。Q 仍朝向 90°。夹角只剩 30°，点积约为 0.866。你刚刚看到的是内容和位置一起影响结果。若再把 K 换成 (2,0)，方向与最初相同，长度翻倍，点积也随之翻倍。",
+      "位置越远就越不相关吗？每步转 30° 时，走 6 格刚好掉头，走 12 格就绕回来了。初始方向相同的两支单位箭头，隔 6 格的分数是 −1，隔 12 格反而是 1。单看这一个数字，甚至无法区分 0 格和 12 格。单个旋转平面有周期，这是这个小例子的局限。",
+      "把两个位置互换也值得试。初始方向相同时，向左转和向右转相同角度的横坐标一样。换成朝上的 K 再交换位置，两个点积的符号就可能相反。因此方向能否体现出来也和向量的内容有关。实验允许任意交换位置，方便看清这条规律。",
+      "位置固定为 (3,1)，每步 30°\nK 从 (1,0) 改为 (0,1)，点积从 0.5 变成约 0.866\nK 从 (1,0) 改为 (2,0)，点积从 0.5 变成 1"
+    ],
+    [
+      "把一对坐标放回整个注意力头",
+      "真实的 Q 和 K 往往有许多坐标。可以把参与旋转的坐标两两配对，每一对都画在自己的小平面上。让一些平面转得快，另一些转得慢。同样移动几格，快的平面方向已经显著改变，慢的平面仍能提供另一个角度的线索。最后把各对坐标贡献的点积加起来。比如一支四维箭头分成两对，每对的 Q 和 K 都从 (1,0) 出发。第一对每格转 30°，第二对每格转 15°。相隔 12 格时，第一对贡献 1，第二对只走完半圈，贡献 −1，总分是 0。同一位置时两对各贡献 1，总分是 2。第二对坐标就这样解开了前一对分不清的两种情况。",
+      "多种转速能提供更丰富的位置线索，但不能据此保证模型一定读得懂任意长的文章。模型学过什么长度、不同平面的向量取了什么值、还有哪些词在竞争，都会影响最后的权重。前面整体平移的结论只针对固定向量的这一项打分。在真实句首加一段话，会引入新候选，也可能改变深层的 Q 和 K。",
+      "还有两份工作要分清。在常见的解码器注意力中，因果掩码负责禁止看到未来，RoPE 负责让位置参与 Q 与 K 的匹配。允许看谁之后，再用归一化后的权重汇总值向量 V。实验里即使把 n 调到 m 后面也能看见点积，真正生成下一个词时这个未来候选会被屏蔽。",
+      "每对坐标分别旋转 → 各对点积相加 → 缩放并加掩码 → softmax → 加权汇总 V"
+    ]
+  ],
+  "labAt": 2,
+  "task": "先点“同时后移一格”，比较两个位置和点积。再只把 n 调回 1。复位后把 m、n 改为 12、0，试着解释绕完一圈后的结果。",
+  "quiz": [
+    [
+      "Q 和 K 起初都为 (1,0)，每步转 30°。m = 5、n = 2，点积是多少？",
+      [
+        "0.5",
+        "0",
+        "1"
+      ],
+      1,
+      "相隔 3 格，夹角正好是 90°，在对方方向的投影为 0。"
+    ],
+    [
+      "哪种操作能保证本实验的旋转点积保持不变？",
+      [
+        "把两个位置都加 2，其他不变",
+        "只把 Q 的长度翻倍",
+        "把每步转角翻倍"
+      ],
+      0,
+      "共同平移给两支箭头增加同样的转角，长度和夹角都不变。"
+    ],
+    [
+      "未来某个词算出的点积很高，通常由谁阻止自回归解码器读它？",
+      [
+        "旋转角度",
+        "值向量 V",
+        "因果掩码"
+      ],
+      2,
+      "掩码在归一化前排除禁止访问的位置。旋转后的点积本身仍可能很高。"
+    ]
+  ]
+},
+{
+  "stage": 9,
+  "base": 1,
+  "short": "RAG 重排",
+  "title": "为什么搜到两条相关资料，却只答对半个问题？",
+  "file": "rerank.py",
+  "tag": "RAG 检索增强生成 重排序 Rerank 召回 top k 上下文 证据覆盖 去重 引用 相关性",
+  "aim": "用五张通知卡片，亲手走完召回、重排、选取证据和作答。遇到答案缺一半时，能定位是资料没找回来、选错了，还是回答时写漏了。",
+  "intro": "周五晚上，有同学在群里问“摄影课周六几点、在哪里集合？”小助手找了两条通知，回答“上午九点”。时间完全正确，人却依然不知道该往哪走。我们把这次问答倒回去，看看地点究竟丢在了哪一步。",
+  "chapters": [
+    [
+      "把一句话拆成能核对的两件事",
+      "先别看系统给的答案。拿张纸画两栏，左边写“集合时间”，右边写“集合地点”。“摄影课”和“周六”是筛选条件，两栏填的内容都得属于这次活动。要是把绘画课的地址填进右栏，两栏虽然都有字，拿着答案仍会跑错楼。",
+      "课堂用五条压缩过的通知。R1 是总说明，写着另行通知。R2 和 R3 分别用数字和汉字写了同一个时间。R4 给出东楼，R5 给出西楼。为了只研究选择过程，课前已经核对了原公告的标题和日期，确认 R2、R3、R4 同属本周六的摄影课。卡片只展示摘要，R5 属于绘画课。",
+      "给每条卡片标出它能直接证明的字段。“九点”和“09:00”在原公告里都指上午九点，统一成同一个值。总说明提到了摄影课，却没有给出任一字段。这些标注由人提前完成，后面的实验可以直接读取。真实应用需要从原文抽取并核验信息，来源归属不清时还要回到原公告。",
+      "R1　摄影 周六 集合 说明 另行通知　→ 无具体值\nR2　摄影 周六 09:00　→ 时间\nR3　摄影 周六 九点　→ 时间\nR4　摄影 集合 东楼　→ 地点\nR5　绘画 周六 集合 西楼　→ 另一门课的地点"
+    ],
+    [
+      "第一道门决定哪些资料有机会被选中",
+      "检索增强生成，简称 RAG，会先从资料库里找出可能用得上的片段，再把选中的片段交给模型组织答案。第一轮检索取回的资料叫候选。为了让你能在纸上算完，我们给问题挑三个检索词，摄影、周六、集合。每命中一个不同的词就得一分，分数相同先取编号小的。",
+      "R1 三词全中排第一。R2、R3 都缺“集合”，R4 缺“周六”，R5 缺“摄影”，四条都得两分。取前三条时，候选是 R1、R2、R3。现在把剩下两张卡盖起来，只看这三个编号。无论把这三张卡排成什么顺序，你都找不到东楼。丢失地点发生在第一次取舍。",
+      "把候选数从 3 改成 4，就给了 R4 进入下一轮的机会。这里要区分两个数量。一个是从书架搬到桌上的卡片数，另一个是最后能抄进答案草稿的卡片上限。搬得多可以减少遗漏，但也增加后续比较的工作量。最终能抄几张还受上下文长度和每张卡片大小影响。真实检索还会遇到同一个意思的不同写法。比如把“集合”换成“碰头”，按字面命中计分会少一分。若这种改写常让正确资料掉出候选，就可以对照测试同义表达或向量检索，观察目标资料能否重新入选。",
+      "词命中数　R1 = 3，R2 = R3 = R4 = R5 = 2\n取回 3 条时，正确字段最多覆盖 1/2\n取回 4 条时，正确字段最多覆盖 2/2"
+    ],
+    [
+      "第二道门决定有限的位置留给谁",
+      "现在取回四条，只能留下两条。先照抄检索顺序，拿到 R1 和 R2。总说明占了一半空间，地点没进来。尝试换一个更有针对性的分数，每条先检查课程是否一致，再数它能证明几个所需字段。这个在候选范围内重新比较、调整顺序的过程叫重排。",
+      "按这条规则，R1 得 0，R2、R3、R4 各得 1。依旧按编号打破平局，胜出的是 R2 和 R3。两条都准确，两条都能回答时间。要是分别问“这条有用吗”，答案都是有用。把它们放到一起，再问“同学现在能出门了吗”，问题才暴露出来。",
+      "换个判断方式。每次选一张卡前，先把已经填好的栏划掉。第一张仍选 R2，时间落定。第二轮 R3 只能填已经划掉的时间栏，额外贡献是 0。R4 刚好能填地点栏，额外贡献是 1。于是第二张改选 R4。这叫贪心选择，每轮先选眼下补得最多的一张，分数随已选集合而变。这种选法也有局限。换一道需要六项事实的问题，最多保留两张卡。甲能填第 1、2、3、4 项，乙能填第 1、2、5 项，丙能填第 3、4、6 项。先选覆盖四项的甲，剩下一张无论选谁都只能再补一项。若把乙和丙合在一起，反而刚好填满六项。候选很少时，可以把各种组合列出来，检查眼前的最佳选择有没有让最终答案吃亏。",
+      "照检索顺序　R1 + R2　→ 时间\n逐条数有效字段　R2 + R3　→ 时间\n每轮只数新增字段　R2 + R4　→ 时间、地点"
+    ],
+    [
+      "拿到两条证据，怎样写出可检查的回答",
+      "把“上午九点”和“东楼”分别连回卡片。时间旁写 R2，地点旁写 R4。读者查看第一条应该能找到时间，点开第二条应该能找到地点。把两个编号堆在句末容易掩盖一个问题，一条通知能证明时间，未必也能证明地点。给每一项事实找出处，才知道哪一项还悬空。",
+      "试着把最终上限改成 1。此时仍然能取回四条，但每张卡最多给一个字段，答案必然留一处空白。明确说“已确认上午九点集合，现有资料未说明地点”，再提示查找活动通知，比随手补一个常见的教学楼更有用。调回两条后，如果草稿已有两项，最终回答却缺地点，应该查组织答案的步骤。",
+      "若取回第五条，它也给了一个看起来很像地址的“西楼”。先检查资料属于哪个活动，这条就会被排除。若同一活动的两条有效通知真的互相冲突，只检查字段有没有填就不够了，还要比发布时间、适用日期和是否存在更正公告。无法决定时应保留冲突和出处，请读者核实。",
+      "完整回答　周六 09:00〔R2〕在东楼〔R4〕集合。\n仅有 R2　周六 09:00〔R2〕集合。现有证据未给出地点。"
+    ],
+    [
+      "怎样判断下次该改哪一步",
+      "保留三份中间结果。先看取回的候选，再看留下的证据，最后看回答中的每个事实。给每一份都画时间和地点两栏。候选已经缺一栏，先查资料是否存在、切分是否把标题切掉、检索词是否合适。候选齐全而入选证据缺一栏，才优先查重排和保留上限。",
+      "用这道题算一次覆盖率。分母是需要回答的两个不同字段，分子是证据能支持的字段数。R2 和 R3 的单条相关率是 2/2，合在一起的字段覆盖率只有 1/2。R2 和 R4 的两项都是 2/2。换作需要两份独立来源相互印证的任务，重复信息可能有价值，要随目标调整评分规则。",
+      "实验用人工标注充当已知信息，用固定句式展示结果。真实系统也可以让模型把问题和每条资料一起读，估计相关程度，再结合来源、重复度和长度作取舍。这个小实验无法证明某种重排器在所有问题上更好。要比较方案，应固定一组带参考证据的问题，同时记录缺项、错引和耗时，逐题看代价和收益。",
+      "逐步检查　候选可支持几项 → 选中资料可支持几项 → 回答正确引用几项\n字段覆盖率 = 有证据支持的不同目标字段数 ÷ 目标字段总数"
+    ]
+  ],
+  "labAt": 2,
+  "task": "固定取回 4 条、保留 2 条，轮流比较三种选法。再把取回数减为 3，找出无论怎样重排都无法补回的那一项。",
+  "quiz": [
+    [
+      "候选只有 R1、R2、R3。希望找到东楼，当前首先该改什么？",
+      [
+        "让回答写得更长",
+        "把 R3 排第一",
+        "扩大候选，让 R4 有机会进入"
+      ],
+      2,
+      "前三张里没有地点。只有先让正确资料进入候选，重排才可能选到它。"
+    ],
+    [
+      "只选 R2、R3，两条都指向同一活动的上午九点。按本课定义，字段覆盖率是多少？",
+      [
+        "1/2",
+        "2/2",
+        "0/2"
+      ],
+      0,
+      "时间被两份资料支持，仍只覆盖一项。地点缺失。"
+    ],
+    [
+      "已选 R2，R4 和 R5 都有地点。为什么应选 R4？",
+      [
+        "因为它编号更小",
+        "已核实 R4 属于目标摄影活动",
+        "因为 R5 没命中任何检索词"
+      ],
+      1,
+      "R5 命中了周六和集合，但属于绘画课。只有活动归属正确的地点才能填进答案。"
+    ]
+  ]
+}
+]
+
+</script>
+<script>
+const tutorialCode = {
+  "tree.py": "\"\"\"只用标准库，比较决策树根节点的七条分界线。\"\"\"\nfrom math import isclose\n\nLABELS = [0, 0, 0, 1, 0, 1, 1, 1]\n\n\ndef gini(group):\n    p = sum(group) / len(group)\n    return 2 * p * (1 - p)\n\n\ndef gains(min_leaf=1):\n    result = []\n    for i in range(1, len(LABELS)):\n        left, right = LABELS[:i], LABELS[i:]\n        if min(len(left), len(right)) < min_leaf:\n            result.append(None)\n            continue\n        after = (len(left)*gini(left) + len(right)*gini(right)) / len(LABELS)\n        result.append(gini(LABELS) - after)\n    return result\n\n\nif __name__ == \"__main__\":\n    scores = gains()\n    for i, gain in enumerate(scores):\n        print(f\"分界线 {i+1.5}，不纯度下降 {gain:.4f}\")\n    assert isclose(scores[2], 0.3) and isclose(scores[4], 0.3)\n    assert gains(4) == [None, None, None, 0.125, None, None, None]\n    print(\"PASS tree\")\n",
+  "convolution.py": "\"\"\"单通道滑动窗口。按神经网络的常见写法，不翻转卷积核。\"\"\"\n\n\ndef feature_map(horizontal=False, reverse=False, stride=1, pad=0):\n    side = 5 + 2 * pad\n    image = [[0] * side for _ in range(side)]\n    for y in range(5):\n        for x in range(5):\n            bright = (y if horizontal else x) >= 2\n            image[y + pad][x + pad] = int(not bright if reverse else bright)\n\n    kernel = [[-1, 0, 1]] * 3\n    output = []\n    for top in range(0, side - 2, stride):\n        row = []\n        for left in range(0, side - 2, stride):\n            value = sum(image[top+i][left+j] * kernel[i][j]\n                        for i in range(3) for j in range(3))\n            row.append(value)\n        output.append(row)\n    return output\n\n\nif __name__ == \"__main__\":\n    for row in feature_map():\n        print(row)\n    assert feature_map() == [[3, 3, 0]] * 3\n    assert feature_map(horizontal=True) == [[0, 0, 0]] * 3\n    assert feature_map(reverse=True, stride=2) == [[-3, 0]] * 2\n    assert feature_map(pad=1)[0][-1] == -2\n    print(\"PASS convolution\")\n",
+  "rope.py": "\"\"\"用一对坐标复算旋转后的点积。角度输入采用度，计算前转成弧度。\"\"\"\nfrom math import cos, sin, radians, isclose\n\nKEYS = [(1, 0), (0, 1), (2, 0)]\n\n\ndef rotate(vector, degrees):\n    x, y = vector\n    a = radians(degrees)\n    return x*cos(a) - y*sin(a), x*sin(a) + y*cos(a)\n\n\ndef score(m, n, step=30, key=0):\n    q = rotate((1, 0), m * step)\n    k = rotate(KEYS[key], n * step)\n    return sum(a*b for a, b in zip(q, k))\n\n\nif __name__ == \"__main__\":\n    for m, n in [(3, 1), (4, 2), (4, 1)]:\n        print(m, n, round(score(m, n), 6))\n    assert isclose(score(3, 1), 0.5)\n    assert isclose(score(4, 2), score(3, 1))\n    assert isclose(score(4, 1), 0, abs_tol=1e-12)\n    assert isclose(score(3, 1, key=2), 1)\n    print(\"PASS rope\")\n",
+  "rerank.py": "\"\"\"对固定的已标注资料做检索和重排。facts 为人工核实的字段。\"\"\"\nQUERY = {\"摄影\", \"周六\", \"集合\"}\nDOCS = [\n    (\"R1\", \"摄影 周六 集合 说明 另行通知\", {}),\n    (\"R2\", \"摄影 周六 09:00\", {\"时间\": \"09:00\"}),\n    (\"R3\", \"摄影 周六 九点\", {\"时间\": \"09:00\"}),\n    (\"R4\", \"摄影 集合 东楼\", {\"地点\": \"东楼\"}),\n    (\"R5\", \"绘画 周六 集合 西楼\", {\"地点\": \"西楼\"}),\n]\n\n\ndef overlap(item):\n    return len(QUERY & set(item[1].split()))\n\n\ndef select(depth=4, limit=2, mode=2):\n    pool = sorted(DOCS, key=lambda d: (-overlap(d), d[0]))[:depth]\n    chosen, evidence = [], {}\n    for _ in range(min(limit, len(pool))):\n        def priority(d):\n            if mode == 0:\n                return overlap(d)\n            if \"摄影\" not in d[1].split():\n                return -1\n            fields = set(d[2])\n            if mode == 2:\n                fields -= evidence.keys()\n            return len(fields)\n\n        # max 在分数相同时保留原顺序中的第一条\n        doc = max(pool, key=priority)\n        if mode and priority(doc) <= 0:\n            break\n        pool.remove(doc)\n        chosen.append(doc[0])\n        if \"摄影\" in doc[1].split():\n            for field, value in doc[2].items():\n                evidence.setdefault(field, (value, doc[0]))\n    return chosen, evidence\n\n\nif __name__ == \"__main__\":\n    for mode in range(3):\n        print(select(mode=mode))\n    assert select(mode=0)[0] == [\"R1\", \"R2\"]\n    assert select(mode=1)[0] == [\"R2\", \"R3\"]\n    assert select(mode=2)[0] == [\"R2\", \"R4\"]\n    assert \"地点\" not in select(depth=3)[1]\n    print(\"PASS rerank\")\n"
+}
+
+</script>
+<script>
+// 计算与渲染分开。相同输入的输出与 tutorials/ 中的 Python 示例交叉核对。
+const TutorialLabs=(()=>{
+  const labels=[0,0,0,1,0,1,1,1]
+  function group(items){
+    const p=items.reduce((a,b)=>a+b,0)/items.length
+    return {items,gini:2*p*(1-p),vote:Number(p>0.5)}
+  }
+  function tree(split,minLeaf){
+    const parent=group(labels).gini
+    const divide=i=>[group(labels.slice(0,i)),group(labels.slice(i))]
+    const gains=labels.slice(1).map((_,j)=>{
+      const pair=divide(j+1)
+      if(pair.some(g=>g.items.length<minLeaf))return null
+      return parent-pair.reduce((sum,g)=>sum+g.items.length*g.gini,0)/labels.length
+    })
+    const groups=divide(split),mistakes=[]
+    labels.forEach((y,j)=>{if(groups[Number(j>=split)].vote!==y)mistakes.push(j+1)})
+    return {parent,gains,groups,mistakes}
+  }
+  const grid=(n,fn)=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>fn(i,j)))
+  function convolution(horizontal,reverse,stride,pad){
+    const size=5+2*pad
+    const image=grid(size,(i,j)=>{
+      if(Math.min(i,j)<pad||Math.max(i,j)>=size-pad)return 0
+      return Number(((horizontal?i:j)>=2+pad)!==!!reverse)
+    })
+    const sample=(y,x)=>grid(3,(i,j)=>image[y*stride+i][x*stride+j])
+    const output=grid(Math.floor((size-3)/stride)+1,(y,x)=>
+      sample(y,x).reduce((sum,row)=>sum+row[2]-row[0],0))
+    return {image,output,sample}
+  }
+  const keys=[[1,0],[0,1],[2,0]]
+  function rope(m,n,step,key){
+    function rotate([x,y],degrees){
+      const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
+      return [x*c-y*s,x*s+y*c]
+    }
+    const q=rotate([1,0],m*step),k=rotate(keys[key],n*step)
+    return {q,k,dot:q[0]*k[0]+q[1]*k[1]}
+  }
+  const docs=[
+    ['R1','摄影 周六 集合 说明 另行通知',{}],
+    ['R2','摄影 周六 09:00',{时间:'09:00'}],
+    ['R3','摄影 周六 九点',{时间:'09:00'}],
+    ['R4','摄影 集合 东楼',{地点:'东楼'}],
+    ['R5','绘画 周六 集合 西楼',{地点:'西楼'}]
+  ].map(([id,body,facts])=>{
+    const words=body.split(' ')
+    const hit=['摄影','周六','集合'].filter(word=>words.includes(word)).length
+    return {id,body,facts,hit,match:words.includes('摄影')}
+  }).sort((a,b)=>b.hit-a.hit||a.id.localeCompare(b.id))
+  function rerank(depth,limit,mode){
+    const pool=docs.slice(0,depth),selected=[],evidence={}
+    const priority=d=>{
+      if(mode===0)return d.hit
+      if(!d.match)return -1
+      return Object.keys(d.facts).filter(field=>mode===1||!evidence[field]).length
+    }
+    while(pool.length&&selected.length<limit){
+      const best=pool.reduce((a,b)=>priority(b)>priority(a)?b:a)
+      if(mode&&priority(best)<=0)break
+      selected.push(best.id)
+      pool.splice(pool.indexOf(best),1)
+      if(best.match)for(const [field,value] of Object.entries(best.facts)){
+        evidence[field]??=[value,best.id]
+      }
+    }
+    return {selected,evidence}
+  }
+
+  const fmt=n=>String(+n.toFixed(4))
+  const options=(name,id,values,current)=>`<label>${name}
+    <select data-tt-field="${id}">${values.map(x=>{
+      const [value,label]=Array.isArray(x)?x:[x,x]
+      return `<option value="${value}" ${value===current?'selected':''}>${label}</option>`
+    }).join('')}</select></label>`
+  const range=(start,end)=>Array.from({length:end-start+1},(_,i)=>start+i)
+  const math=s=>`<div class="tt-math">${s}</div>`
+  function plotTree([split,minLeaf]){
+    const {parent,gains,groups,mistakes}=tree(split,minLeaf)
+    const best=Math.max(...gains),chosen=gains[split-1]
+    const chart=gains.map((v,j)=>`<button data-tt-split="${j+1}" aria-pressed="${split===j+1}" aria-label="分界线 ${j+1.5}，${v===null?'样本不足':'下降 '+fmt(v)}">
+      <span>${v===null?'—':fmt(v)}</span><i style="height:${v===null?1:Math.round(v*270)}px"></i><b>${j+1.5}</b></button>`).join('')
+    return `<div class="tt-fields">${options('每叶最少样本数',1,range(1,4),minLeaf)}
+      <span>可用的最佳切分　${gains.flatMap((v,j)=>v!==null&&Math.abs(v-best)<1e-8?[j+1.5]:[]).join('、')}</span></div>
+      <div class="tt-caption">点选分界线 · 柱高表示基尼不纯度下降量</div>
+      <div class="tt-bars">${chart}</div>
+      <div class="tt-pair">${groups.map(({items,gini,vote},i)=>`<div><b>${i?'右组 ＞':'左组 ≤'} ${split+.5}</b>
+        <div>${items.join('　')}</div>${items.length} 篇 · G = ${fmt(gini)} · 预测 ${vote}</div>`).join('')}</div>
+      ${chosen===null?math('这条分界线不能用。至少一组不足 '+minLeaf+' 篇，以上显示试分结果。'):
+      math(`下降量 = ${parent} − (${groups.map(g=>g.items.length+'/8 × '+fmt(g.gini)).join(' + ')}) ≈ ${fmt(chosen)}\n按多数投票，错在第 ${mistakes.join('、')} 篇。`)}`
+  }
+  function plotCNN([horizontal,reverse,stride,pad,y,x]){
+    const {image,output,sample}=convolution(horizontal,reverse,stride,pad)
+    const side=output.length
+    const matrix=(m,render)=>`<div class="tt-matrix" style="--cols:${m.length}">${m.map((r,i)=>r.map((v,j)=>render(v,i,j)).join('')).join('')}</div>`
+    const input=matrix(image,(v,i,j)=>{
+      const active=[i-y*stride,j-x*stride].every(d=>d>=0&&d<=2)
+      const border=pad&&(Math.min(i,j)===0||Math.max(i,j)===6)
+      return `<span class="pixel-${v} ${active?'in-window':''} ${border?'padded':''}">${v}</span>`
+    })
+    const result=matrix(output,(v,i,j)=>`<button data-tt-cell="${i},${j}" aria-pressed="${i===y&&j===x}" aria-label="第 ${i+1} 行第 ${j+1} 列，值 ${v}">${v}</button>`)
+    return `<div class="tt-fields">${options('边缘',0,[[0,'竖向'],[1,'横向']],horizontal)}
+      ${options('亮度',1,[[0,'原图'],[1,'交换黑白']],reverse)}${options('步幅',2,[1,2],stride)}${options('每边补零',3,[0,1],pad)}</div>
+      <div class="tt-grids"><div>输入 · 绿色框内参与计算${input}</div><div>点选输出 · ${side} × ${side}${result}</div></div>
+      ${math(`输出第 ${y+1} 行第 ${x+1} 列　·　逐行乘以 [−1, 0, 1]\n`+sample(y,x).map(([a,b,c])=>`${a} × (−1) + ${b} × 0 + ${c} × 1 = ${c-a}`).join('\n')+`\n三行相加 = ${output[y][x]}`)}`
+  }
+  function plotRope([m,n,step,key]){
+    const {q,k,dot}=rope(m,n,step,key)
+    const vec=v=>'('+v.map(fmt).join(', ')+')'
+    const arrow=([x,y],color,width)=>`<g transform="rotate(${-Math.atan2(y,x)*180/Math.PI})" fill="${color}">
+      <path stroke="${color}" stroke-width="${width}" d="M0 0 H${Math.hypot(x,y)*50-4}"/>
+      <path transform="translate(${Math.hypot(x,y)*50})" d="M0 0L-9 -5V5Z"/></g>`
+    return `<div class="tt-fields">${options('查询位置 m',0,range(0,12),m)}${options('候选位置 n',1,range(0,12),n)}
+      ${options('每步转角',2,[15,30,45,90].map(a=>[a,a+'°']),step)}
+      ${options('初始 K',3,keys.map((v,i)=>[i,vec(v)]),key)}
+      <button class="btn" data-tt-shift ${Math.max(m,n)===12?'disabled':''}>同时后移一格</button></div>
+      <div class="tt-vector"><svg viewBox="-115 -115 230 230" role="img" aria-label="旋转后 Q 和 K 的方向与长度">
+        <g fill="none" stroke="#c6cbd4"><circle r="100" stroke-dasharray="3 3"/><circle r="50"/><path d="M-110 0H110M0 -110V110"/></g>
+        ${arrow(k,'#168171',6)}${arrow(q,'#6345c7',3)}<circle r="3" fill="#363154"/></svg>
+        <div><b style="color:#6345c7">Q 转 ${m*step}°</b>　${vec(q)}<br><b style="color:#126d60">K 转 ${n*step}°</b>　${vec(k)}
+        <br>位置差 n − m = ${n-m}<br>相对转角 ${(n-m)*step}°<br><strong>点积 ≈ ${fmt(dot)}</strong></div></div>
+      ${math(`${vec(q)} · ${vec(k)} ≈ ${fmt(dot)}\n内圈半径 1，外圈半径 2。两支箭头同向时会重叠。`)}`
+  }
+  function plotRank([depth,limit,mode]){
+    const {selected,evidence}=rerank(depth,limit,mode)
+    const source=field=>evidence[field]?evidence[field][0]+'〔'+evidence[field][1]+'〕':'未确认'
+    return `<div class="tt-fields">${options('取回条数',0,range(1,5),depth)}${options('保留上限',1,range(1,5),limit)}
+      ${options('选择方法',2,[[0,'照检索顺序'],[1,'逐条数有效字段'],[2,'每轮只数新增字段']],mode)}</div>
+      <div class="tt-caption">摄影课周六几点、在哪里集合？</div>
+      ${docs.map(({id,body,hit,match},i)=>{
+        const order=selected.indexOf(id)
+        const flag=i>=depth?'未取回':order>=0?'第 '+(order+1)+' 张':!match?'其他课程':'未选中'
+        return `<div class="tt-doc ${order>=0?'tt-picked':''}"><b>${id}</b><span>${body}</span>${hit} 分<small>${flag}</small></div>`
+      }).join('')}
+      ${math(`已选 ${selected.join('、')||'无'}　·　字段覆盖 ${Object.keys(evidence).length}/2\n时间　${source('时间')}\n地点　${source('地点')}`)}
+      <small>分数表示检索词命中数。依据人工标注填表，第三种方法在没有新增字段时停止选择。</small>`
+  }
+  const defaults=[[3,1],[0,0,1,0,0,0],[3,1,30,0],[4,2,2]]
+  const plots=[plotTree,plotCNN,plotRope,plotRank]
+  // 用可直接粘贴到 Python 交互环境的调用重现实验。网页本身不执行 Python。
+  function replay(i,v){
+    switch(i){
+      case 0:return `from tree import gains\nprint(gains(${v[1]})[${v[0]-1}])`
+      case 1:return `from convolution import feature_map\noutput = feature_map(${v.slice(0,4).join(', ')})\nprint(output[${v[4]}][${v[5]}])`
+      case 2:return `from rope import score\nprint(round(score(${v.join(', ')}), 4))`
+      case 3:return `from rerank import select\nprint(select(${v.join(', ')}))`
+    }
+  }
+  function draw(i,v=defaults[i]){
+    return plots[i](v)+`<details class="tt-replay"><summary>用当前参数复算</summary>
+      <p>下载本课的 Python 文件，在同一目录打开 Python 交互环境，粘贴以下代码。列表下标从 0 开始。${[
+        '返回所选分界线的下降量。None 表示该分法不可用。',
+        '前两个参数控制横向边缘和交换黑白，1 表示开启，0 表示关闭。最后一行取出选中格的值。',
+        '最后一个参数从 0 到 2，依次代表三种初始 K。结果保留四位小数。',
+        '最后一个参数从 0 到 2，依次代表三种选法。输出包含入选编号和有证据的字段。'
+      ][i]}</p><pre><code>${replay(i,v)}</code></pre>
+      <button class="plain" data-tt-download="${i}">下载本课 Python 文件</button></details>`
+  }
+  function install(){
+    const lab=document.querySelector('#tt-lab')
+    if(!lab)return
+    const i=Number(lab.dataset.lesson)
+    let values=defaults[i].slice()
+    function redraw(selector){
+      const opened=lab.querySelector('.tt-replay').open
+      lab.innerHTML=draw(i,values)
+      lab.querySelector('.tt-replay').open=opened
+      lab.querySelector(selector)?.focus({preventScroll:true})
+    }
+    lab.onchange=e=>{
+      const id=e.target.dataset.ttField
+      if(id===undefined)return
+      values[id]=Number(e.target.value)
+      if(i===1&&Number(id)>=2)values[4]=values[5]=0
+      redraw(`[data-tt-field="${id}"]`)
+    }
+    lab.onclick=e=>{
+      const target=e.target.closest('button')
+      if(!target||target.hasAttribute('data-tt-download'))return
+      const {ttSplit,ttCell,ttShift}=target.dataset
+      if(ttSplit)values[0]=Number(ttSplit)
+      if(ttCell)[values[4],values[5]]=ttCell.split(',').map(Number)
+      if(ttShift!==undefined){values[0]++;values[1]++}
+      redraw(ttShift!==undefined?'[data-tt-shift]':'[aria-pressed=true]')
+    }
+    document.querySelector('#tt-reset').onclick=()=>{values=defaults[i].slice();redraw('select')}
+  }
+  return {tree,convolution,rope,rerank,install,draw,replay,defaults}
+})()
+
+</script>
+<script>
+const Tutorials=(()=>{
+  const list=tutorialContent
+  const key=i=>'tutorial/'+i
+  const valid=data=>data===undefined||!!data&&typeof data==='object'&&!Array.isArray(data)&&
+    Object.entries(data).every(([k,v])=>/^[0-3]-[0-2]$/.test(k)&&Number.isInteger(v)&&v>=0&&v<3)
+  const answer=(i,j)=>state.tutorialAnswers?.[i+'-'+j]
+  const score=i=>list[i].quiz.filter((q,j)=>answer(i,j)===q[2]).length
+  const mistakes=()=>list.flatMap((t,i)=>t.quiz.flatMap((q,j)=>
+    answer(i,j)!==undefined&&answer(i,j)!==q[2]?[[i,j]]:[]))
+  function listing(){
+    return list.map((t,i)=>({key:key(i),label:'专题长课 '+num(i)+' · '+t.short,title:t.title,
+      search:[t.tag,t.aim,t.intro,...t.chapters.flat(),t.task,...t.quiz.flat(2)].join(' ')}))
+  }
+  function strip(labs=false){
+    return `<section class="tt-strip"><h2>${labs?'专题实验':'专题长课'}</h2><div>${list.map((t,i)=>
+      link(key(i)+(labs?'/lab':''),`<small>阶段 ${num(t.stage)} · ${t.short}</small>
+        <b>${t.title}</b><span>${labs?'动手验证':'已答对 '+score(i)+' / 3'} ${icon('arrow',16)}</span>`)).join('')}</div></section>`
+  }
+  function related(id,j){
+    const i=list.findIndex(t=>pathOrder[t.stage]===id&&t.base===j)
+    return i<0?'':link(key(i),'专题长课 · '+list[i].title+icon('arrow',16),'tt-more')
+  }
+  function progress(){
+    const solved=list.reduce((sum,_,i)=>sum+score(i),0)
+    const next=list.findIndex((t,i)=>score(i)<t.quiz.length)
+    return `<p>专题长课　已答对 ${solved} / 12　${link(key(Math.max(next,0)),next<0?'回看课程 →':'继续学习 · '+list[next].short+' →','plain')}</p>`
+  }
+  function question(i,j){
+    const [ask,options,correct,why]=list[i].quiz[j]
+    const choice=answer(i,j),ok=choice===correct
+    return `<div class="tt-question" id="tt-question-${i}-${j}">
+      <b>${j+1}. ${ask}</b>${options.map((option,n)=>`<button data-tt-answer="${i}-${j}-${n}"
+       aria-pressed="${choice===n}" ${ok?'disabled':''}>${String.fromCharCode(65+n)}　${option}</button>`).join('')}
+      <div role="status" class="${ok?'tt-right':'tt-wrong'}">${choice===undefined?'':(ok?'答对了。':'再试一次。')+why}</div></div>`
+  }
+  function review(){
+    return mistakes().map(([i,j])=>link(key(i)+'/quiz','专题长课 · '+list[i].short+' →','plain')+question(i,j)).join('')
+  }
+  function lab(t,i){
+    return `<section class="tt-lab" id="tt-experiment"><div class="actions"><h3>动手验证</h3>
+      <button class="btn" id="tt-reset">复位</button></div><p>${t.task}</p>
+      <div id="tt-lab" data-lesson="${i}">${TutorialLabs.draw(i)}</div></section>`
+  }
+  function page(i){
+    const t=list[i],base=pathOrder[t.stage]
+    const parts=t.chapters.map(([title],j)=>[num(j)+'　'+title,'chapter-'+j])
+    parts.splice(t.labAt+1,0,['动手验证','experiment'])
+    parts.push(['Python 复现','code'],['随堂练习','quiz'],['随课笔记','notes'])
+    return `${back('library','课程与笔记')}<div class="tt-layout">
+      <aside class="tt-toc"><b>${t.short}</b>${parts.map(([label,id])=>`<button data-tt-go="${id}">${label}</button>`).join('')}
+      <select aria-label="跳到本课小节" id="tt-jump"><option value="">本课目录 · 跳到小节</option>${parts.map(([label,id])=>`<option value="${id}">${label}</option>`).join('')}</select></aside>
+      <article class="paper tt-article"><div class="kicker">专题长课 ${num(i)}　·　阶段 ${num(t.stage)} 选学</div>
+      <h1>${t.title}</h1>${toolsForLesson(key(i))}<p class="lead">${t.intro}</p>
+      <div class="readgoal"><b>学习目标</b>${t.aim}</div>
+      <p>${link('lesson/'+base+'/'+t.base,'先修课 · '+units[base].lessons[t.base][0]+' →','plain')}</p>
+      ${t.chapters.map(([title,a,b,c,example],j)=>`<section id="tt-chapter-${j}">
+        <h2><span>${num(j)}</span>${title}</h2><p>${a}</p><p>${b}</p><p>${c}</p>
+        <div class="tt-math">${esc(example)}</div></section>${j===t.labAt?lab(t,i):''}`).join('')}
+      <section id="tt-code"><h2>用 Python 复现</h2>
+        <p>下载后，在文件所在目录运行 <code>python ${t.file}</code>。只需 Python 3 标准库。看到 PASS 表示示例通过自检。</p>
+        <details><summary>展开完整代码</summary><pre><code>${esc(tutorialCode[t.file])}</code></pre></details>
+        <button class="btn" data-tt-download="${i}">${icon('down',16)}下载 ${t.file}</button></section>
+      <section id="tt-quiz"><h2>随堂练习</h2><p><span id="tt-score">已答对 ${score(i)} / 3</span>　答错的题会进入错题本，可随时重答。</p>
+        ${t.quiz.map((_,j)=>question(i,j)).join('')}
+        <button data-tt-redo="${i}" class="plain">再练本节已答对的题</button></section>
+      <section id="tt-notes">${notes(key(i))}</section>
+      <div class="actions">${link('library','返回课程库','btn')}${link('lesson/'+base+'/'+t.base,'回到阶段 '+num(t.stage),'btn primary')}</div>
+      </article></div>`
+  }
+  function jump(id){
+    const section=document.getElementById('tt-'+id)
+    if(section){section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView()}
+  }
+  function mount(part){
+    TutorialLabs.install()
+    $('#tt-jump').onchange=e=>{jump(e.target.value);e.target.value=''}
+    if(part)jump(part==='lab'?'experiment':'quiz')
+  }
+  function install(){
+    app.addEventListener('click',event=>{
+      const b=event.target.closest('button')
+      if(!b)return
+      const {ttGo,ttDownload,ttAnswer,ttRedo}=b.dataset
+      if(ttGo)jump(ttGo)
+      if(ttDownload!==undefined){
+        const {file}=list[ttDownload]
+        download(file,tutorialCode[file])
+      }
+      if(ttRedo!==undefined){
+        const i=Number(ttRedo)
+        list[i].quiz.forEach((q,j)=>{
+          if(answer(i,j)===q[2]){
+            delete state.tutorialAnswers[i+'-'+j]
+            $('#tt-question-'+i+'-'+j).outerHTML=question(i,j)
+          }
+        })
+        save()
+        $('#tt-score').textContent='已答对 0 / 3'
+        jump('quiz')
+      }
+      if(!ttAnswer)return
+      const [i,j,n]=ttAnswer.split('-').map(Number)
+      state.tutorialAnswers??={}
+      state.tutorialAnswers[i+'-'+j]=n
+      save()
+      const ok=n===list[i].quiz[j][2]
+      if(app.classList.contains('review')&&ok){
+        route(true)
+        flash('答对了，已移出错题本')
+        return
+      }
+      const id='#tt-question-'+i+'-'+j
+      $(id).outerHTML=question(i,j)
+      if($('#tt-score'))$('#tt-score').textContent='已答对 '+score(i)+' / 3'
+      const focus=$(id).querySelector(ok?'[role=status]':'[aria-pressed=true]')
+      if(ok)focus.tabIndex=-1
+      focus.focus({preventScroll:true})
+    })
+  }
+  return {valid,listing,strip,related,page,progress,review,mistakes,install,mount}
+})()
+
+</script>
+<script>
 'use strict'
 const $=s=>document.querySelector(s), app=$('#app'),key='zhiwei.study.v1'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -3210,7 +3956,7 @@ const textBlock=s=>esc(s).replaceAll('\n','<br>')
 const fresh=()=>({version:1,read:{},answers:{},records:{},wrong:{},last:'',final:{},reflection:''})
 let state=fresh(), flashTimer, memoryOnly=false
 function valid(x){
- if(!Casebook.valid(x?.caseAnswers)||!Interview.valid(x?.interview)||!Expansion.valid(x?.extra)||!Workshop.valid(x?.workshop)||!safeStudy(x?.study))return false
+ if(!Tutorials.valid(x?.tutorialAnswers)||!Casebook.valid(x?.caseAnswers)||!Interview.valid(x?.interview)||!Expansion.valid(x?.extra)||!Workshop.valid(x?.workshop)||!safeStudy(x?.study))return false
  if(!x||x.version!==1||!['read','answers','records','wrong','final'].every(k=>x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k])))return false
  if(!Object.values(x.records).every(a=>Array.isArray(a)&&a.every(r=>r&&typeof r.text==='string'&&typeof r.summary==='string'&&typeof r.date==='string')))return false
  return Object.keys(x.wrong).every(k=>/^(?:[0-9]|1[01])-[0-4]$/.test(k))&&Object.values(x.answers).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&Object.values(x.final).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&typeof x.reflection==='string'&&typeof x.last==='string'&&(!x.last||/^(lesson\/(?:[0-9]|1[01])\/[0-2]|lab\/(?:[0-9]|1[01])|quiz\/(?:[0-9]|1[01]))$/.test(x.last))
@@ -3233,7 +3979,7 @@ const percent=i=>([0,1,2].filter(j=>read(i,j)).length+Number(logged(i))+Number(p
 function start(i){let j=[0,1,2].find(j=>!read(i,j));return j!=null?'lesson/'+i+'/'+j:!logged(i)?'lab/'+i:!passed(i)?'quiz/'+i:'lesson/'+i+'/0'}
 function header(page){
  const nav=[['home','学习地图','home'],['library','课程库','book'],['labs','互动实验','lab'],['academy','进阶实战','edit'],['review','错题本','note'],['challenge','结课挑战','cup']]
- const active=({casebook:'library',interview:'academy',advance:'academy',project:'academy',gallery:'labs',visual:'labs',transformer:'labs',deep:'library',lab:'labs',lesson:'home',quiz:'home'})[page]||page
+ const active=({tutorial:'library',casebook:'library',interview:'academy',advance:'academy',project:'academy',gallery:'labs',visual:'labs',transformer:'labs',deep:'library',lab:'labs',lesson:'home',quiz:'home'})[page]||page
  $('#header').innerHTML='<div class="wrap nav">'+link('home',logo+'<b>知微 <span>AI</span></b>','brand')+'<nav>'+nav.map(([id,name,g])=>link(id,icon(g,18)+name,active===id?'active':'')).join('')+'</nav>'+link('profile',icon('chart',17)+'学习档案<span class="avatar">'+logo+'</span>',active==='profile'?'profile active':'profile')+'</div>'
 }
 function cards(){
@@ -3252,7 +3998,7 @@ function sidebar(i,active){
 const layout=(i,active,content)=>'<div class="layout">'+sidebar(i,active)+'<article class="paper">'+content+'</article></div>'
 function lesson(i,j){
  const [name,lead,body,example,ask,answer]=units[i].lessons[j]
- return layout(i,j,`<div class="kicker">第 ${j+1} / 3 节　·　${units[i].tag}</div><h1>${name}</h1>${toolsForLesson("lesson/"+i+"/"+j)}${Guide.head(i,j)}<p class="lead">${lead}</p><h3>理解原理</h3><p>${body}</p>${Explanations.render("lesson/"+i+"/"+j)}${Guide.example(i,j,example)}${Casebook.lesson(i,j)}<h3>想一想</h3><p>${ask}</p><details><summary>查看参考答案</summary><p>${answer}</p></details>${extended(i,j)}${j===2?Roadmap.related(i):""}<div class="actions">${j?link('lesson/'+i+'/'+(j-1),icon('back')+'上一节','btn'):back()} ${btn('finish:'+i+':'+j,(read(i,j)?'继续':'学完了')+'，'+(j<2?'下一节':'去做实验')+icon('arrow'),'btn primary')}</div>`)
+ return layout(i,j,`<div class="kicker">第 ${j+1} / 3 节　·　${units[i].tag}</div><h1>${name}</h1>${toolsForLesson("lesson/"+i+"/"+j)}${Guide.head(i,j)}<p class="lead">${lead}</p><h3>理解原理</h3><p>${body}</p>${Explanations.render("lesson/"+i+"/"+j)}${Guide.example(i,j,example)}${Casebook.lesson(i,j)}${Tutorials.related(i,j)}<h3>想一想</h3><p>${ask}</p><details><summary>查看参考答案</summary><p>${answer}</p></details>${extended(i,j)}${j===2?Roadmap.related(i):""}<div class="actions">${j?link('lesson/'+i+'/'+(j-1),icon('back')+'上一节','btn'):back()} ${btn('finish:'+i+':'+j,(read(i,j)?'继续':'学完了')+'，'+(j<2?'下一节':'去做实验')+icon('arrow'),'btn primary')}</div>`)
 }
 let params=[], snapshots=[]
 function paramLabels(i){return labs[i].controls.map(([title,a,b,c,d,m],j)=>title+' '+(Array.isArray(b)?b[params[j]]:params[j]/(m||1))).join(' · ')}
@@ -3288,8 +4034,8 @@ function quiz(i){
  return layout(i,4,`<div class="kicker">阶段 ${stageNo(i)}　/　自我检测</div><h1>阶段测验</h1><p>答对至少 4 题，并答对第 5 题即可通过。完成三节课、保存实验并通过测验后，阶段进度达到 100%。进阶课可以稍后再学。</p>${units[i].quiz.map((_,j)=>item(i,j)).join('')}<div class="score"><h3>${passed(i)?'测验通过':done===5?'再练一次':'已作答 '+done+' / 5'}　·　答对 ${score(i)} 题</h3>${passed(i)&&missing?'<p>还有课程或实验未完成，可以回去补上。</p>':''}<div class="actions">${btn('redo:'+i,'重做本阶段')}${passed(i)&&missing?link(start(i),'补齐阶段任务','btn primary'):stageIndex(i)===pathOrder.length-1?link('challenge','结课挑战','btn primary'):link(start(pathOrder[stageIndex(i)+1]),'下一阶段 '+icon('arrow'),'btn primary')}</div></div>`)
 }
 function review(){
- const extra=Casebook.review()+Expansion.review(),keys=Object.keys(state.wrong).filter(k=>!scored(...k.split('-').map(Number)))
- return '<div class="narrow">'+pageTitle('错题本','还有 '+(keys.length+Casebook.mistakes().length+Object.keys(state.extra?.wrong||{}).length)+' 道题待巩固。答对后会自动移出。')+(extra?'<div class="paper">'+extra+'</div>':'')+(keys.length?'<div class="paper">'+keys.map(k=>item(...k.split('-').map(Number),true)).join('')+'</div>':extra?'':'<div class="paper empty">'+artwork(6)+'<h3>目前没有待复习的题</h3>'+link('home','回到学习中心','btn primary')+'</div>')+'</div>'
+ const extra=Tutorials.review()+Casebook.review()+Expansion.review(),keys=Object.keys(state.wrong).filter(k=>!scored(...k.split('-').map(Number)))
+ return '<div class="narrow">'+pageTitle('错题本','还有 '+(keys.length+Tutorials.mistakes().length+Casebook.mistakes().length+Object.keys(state.extra?.wrong||{}).length)+' 道题待巩固。答对后会自动移出。')+(extra?'<div class="paper">'+extra+'</div>':'')+(keys.length?'<div class="paper">'+keys.map(k=>item(...k.split('-').map(Number),true)).join('')+'</div>':extra?'':'<div class="paper empty">'+artwork(6)+'<h3>目前没有待复习的题</h3>'+link('home','回到学习中心','btn primary')+'</div>')+'</div>'
 }
 const cases=[
  ['一次最多可以报名几门课？','A1 · 2 门','A2 · 4 门','最多 3 门'],
@@ -3312,11 +4058,11 @@ function challenge(){
 }
 function profile(){
  const records=units.flatMap((u,i)=>(state.records[i]||[]).map(r=>({...r,i}))).reverse()
- return '<div class="narrow">'+pageTitle('学习档案','进度保存在当前浏览器，换设备或移动文件之前请导出备份。')+'<div class="paper"><div class="stats">'+[[units.reduce((n,u,i)=>n+[0,1,2].filter(j=>read(i,j)).length,0)+ '/36','阶段课程'],[units.filter((u,i)=>logged(i)).length+'/12','阶段实验'],[units.reduce((n,u,i)=>n+score(i),0)+'/60','阶段答题']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>精讲计算题　'+allSolved()+' / 16　 ·　'+link('library','笔记 '+Object.keys(study().notes).length+' 篇 · 收藏 '+Object.keys(study().stars).length+' 节','plain')+'</p>'+Casebook.progress()+Expansion.progress()+Interview.start()+'<div class="actions">'+btn('import','导入备份')+'<input id="file" hidden type="file" accept=".json">'+btn('export',icon('down')+'导出进度','btn primary')+'</div></div><h2>实验记录</h2>'+(records.length?records.map(r=>'<article class="paper"><small>'+esc(r.date)+'</small><h3>'+units[r.i].lab+'</h3><div class="math">'+textBlock(r.summary)+'</div><p>'+textBlock(r.text)+'</p>'+link('lab/'+r.i,'重做实验 →','plain')+'</article>').join(''):'<div class="paper">还没有保存实验。 '+link('labs','挑一个实验 →','plain')+'</div>')+'</div>'
+ return '<div class="narrow">'+pageTitle('学习档案','进度保存在当前浏览器，换设备或移动文件之前请导出备份。')+'<div class="paper"><div class="stats">'+[[units.reduce((n,u,i)=>n+[0,1,2].filter(j=>read(i,j)).length,0)+ '/36','阶段课程'],[units.filter((u,i)=>logged(i)).length+'/12','阶段实验'],[units.reduce((n,u,i)=>n+score(i),0)+'/60','阶段答题']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>精讲计算题　'+allSolved()+' / 16　 ·　'+link('library','笔记 '+Object.keys(study().notes).length+' 篇 · 收藏 '+Object.keys(study().stars).length+' 节','plain')+'</p>'+Tutorials.progress()+Casebook.progress()+Expansion.progress()+Interview.start()+'<div class="actions">'+btn('import','导入备份')+'<input id="file" hidden type="file" accept=".json">'+btn('export',icon('down')+'导出进度','btn primary')+'</div></div><h2>实验记录</h2>'+(records.length?records.map(r=>'<article class="paper"><small>'+esc(r.date)+'</small><h3>'+units[r.i].lab+'</h3><div class="math">'+textBlock(r.summary)+'</div><p>'+textBlock(r.text)+'</p>'+link('lab/'+r.i,'重做实验 →','plain')+'</article>').join(''):'<div class="paper">还没有保存实验。 '+link('labs','挑一个实验 →','plain')+'</div>')+'</div>'
 }
 function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  const [p,si,sj]=location.hash.slice(1).split('/'),i=+si,j=+sj
- let page=['home','lesson','labs','lab','quiz','profile','review','challenge','library','deep','transformer','gallery','visual','advance','academy','project','interview','casebook'].includes(p)?p:'home'
+ let page=['home','lesson','labs','lab','quiz','profile','review','challenge','library','deep','transformer','gallery','visual','advance','academy','project','interview','casebook','tutorial'].includes(p)?p:'home'
  if(['lab','quiz','lesson'].includes(page)){
  if(!/^(?:[0-9]|1[01])$/.test(si)||(page==='lesson'&&!/^[0-2]$/.test(sj)))page='home'
  else if(!(page==='lesson'&&/(\/(quiz|review)\/[0-4]|\/case\/review)$/.test(location.hash))){state.last=page+'/'+i+(page==='lesson'?'/'+j:'');save()}
@@ -3327,15 +4073,16 @@ function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  if(page==='advance'&&(!/^(?:[0-9]|1[01])$/.test(si)||!/^[01]$/.test(sj)))page='academy'
  if(page==='project'&&!/^[0-3]$/.test(si))page='academy'
  if(page==='interview'&&!/^(?:[0-9]|1[01])$/.test(si))page='academy'
+ if(page==='tutorial'&&!/^#tutorial\/[0-3](?:\/(?:lab|quiz))?$/.test(location.hash))page='library'
  header(page)
  app.className='wrap '+page
- app.innerHTML=({home,library,casebook:Casebook.directory,academy:Expansion.hub,interview:()=>Interview.page(i),advance:()=>Expansion.page(i,j),project:()=>Expansion.project(i),gallery:Comparison.gallery,visual:()=>Comparison.page(i-1),transformer:Workshop.page,deep:()=>deep(i),lesson:()=>lesson(i,j),labs:()=>pageTitle('互动实验','任选一个问题动手验证。改变一个条件，比较两次结果，再写下你的发现。')+link('gallery','查看 12 组动态对照图解 →','btn light')+Workshop.banner()+Expansion.labLinks()+'<div class="sectionhead"><h2>阶段实验</h2></div><div class="grid labgrid">'+cards()+'</div><div class="sectionhead"><h2>精讲中的互动推导</h2></div><div class="grid">'+deepTopics.map((t,n)=>link('deep/'+n,'<small>精讲 '+num(n)+'</small><h3>'+t.short+'</h3><p>'+t.aim+'</p>','card cardbody')).join('')+'</div>',lab:()=>lab(i),quiz:()=>quiz(i),review,challenge,profile})[page]()
+ app.innerHTML=({home,library,tutorial:()=>Tutorials.page(i),casebook:Casebook.directory,academy:Expansion.hub,interview:()=>Interview.page(i),advance:()=>Expansion.page(i,j),project:()=>Expansion.project(i),gallery:Comparison.gallery,visual:()=>Comparison.page(i-1),transformer:Workshop.page,deep:()=>deep(i),lesson:()=>lesson(i,j),labs:()=>pageTitle('互动实验','任选一个问题动手验证。改变一个条件，比较两次结果，再写下你的发现。')+link('gallery','查看 12 组动态对照图解 →','btn light')+Tutorials.strip(true)+Workshop.banner()+Expansion.labLinks()+'<div class="sectionhead"><h2>阶段实验</h2></div><div class="grid labgrid">'+cards()+'</div><div class="sectionhead"><h2>精讲中的互动推导</h2></div><div class="grid">'+deepTopics.map((t,n)=>link('deep/'+n,'<small>精讲 '+num(n)+'</small><h3>'+t.short+'</h3><p>'+t.aim+'</p>','card cardbody')).join('')+'</div>',lab:()=>lab(i),quiz:()=>quiz(i),review,challenge,profile})[page]()
  Roadmap.mount(page);if(page==='visual')Comparison.draw()
  if(page==='lab')updateLab(i)
  const selected=$('.side .current')
  if(selected&&innerWidth<=960)selected.parentElement.scrollLeft=selected.offsetLeft-selected.parentElement.offsetLeft-18
  app.querySelectorAll('.q').forEach(row=>{if(row.querySelector('.yes'))row.querySelectorAll('.option').forEach(el=>el.disabled=true)})
- scrollTo(0,keep?y:0);if(!keep){Guide.resume();Casebook.resume()}
+ scrollTo(0,keep?y:0);if(page==='tutorial')Tutorials.mount(keep?'':sj);if(!keep){Guide.resume();Casebook.resume()}
 }
 function download(name,text,type='text/plain'){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
@@ -3377,7 +4124,7 @@ app.addEventListener('click',e=>{
  case 'report':download('知微AI-结课复盘.txt','知微 AI · 结课挑战\n'+cases.map(([q,...options],n)=>q+'\n我的答案　'+(options[state.final[n]]??'未答')+'\n参考答案　'+options[caseKeys[n]]).join('\n\n')+'\n\n我的复盘\n'+state.reflection);break
  }
 })
-installStudyEvents();Workshop.install();Roadmap.install();Comparison.install();Expansion.install();Interview.install();Casebook.install()
+installStudyEvents();Workshop.install();Roadmap.install();Comparison.install();Expansion.install();Interview.install();Casebook.install();Tutorials.install()
 window.addEventListener('hashchange',()=>route())
 route()
 

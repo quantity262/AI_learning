@@ -30,3 +30,48 @@ checks.forEach((pair,n)=>pair.forEach((value,j)=>{
   assert.ok(Math.abs(value-lesson[6])<1e-8,lesson[5])
 }))
 console.log('24 道进阶题复算通过')
+
+// 每个实验都用 Python 独立复算，覆盖网页的全部参数组合。
+vm.runInContext(fs.readFileSync(path.join(__dirname,'tutorial-labs.js'),'utf8'),ctx)
+const experiments=vm.runInContext('TutorialLabs',ctx)
+function python(args,input){
+  return execFileSync(process.env.PYTHON||'python',['-I','-B','-X','utf8',...args],{
+    encoding:'utf8',timeout:10000,cwd:path.join(__dirname,'tutorials'),input
+  })
+}
+for(const name of ['tree','convolution','rope','rerank']){
+  assert.ok(python([name+'.py']).includes('PASS '+name))
+}
+const expected=JSON.parse(python(['-c',`
+import json, sys
+from itertools import product
+sys.path.insert(0, '.')
+from tree import gains
+from convolution import feature_map
+from rope import score
+from rerank import select
+print(json.dumps({
+    'tree': [[i, gains(i)] for i in range(1,5)],
+    'convolution': [[args, feature_map(*args)] for args in product(range(2), range(2), (1,2), range(2))],
+    'rope': [[args, score(*args)] for args in product(range(13), range(13), (15,30,45,90), range(3))],
+    'rerank': [[args, select(*args)] for args in product(range(1,6), range(1,6), range(3))]
+}))
+`]))
+const plain=x=>JSON.parse(JSON.stringify(x))
+for(const [min,gains] of expected.tree)gains.forEach((v,i)=>{
+  const actual=experiments.tree(i+1,min).gains[i]
+  if(v===null)assert.equal(actual,null)
+  else assert.ok(actual!==null&&Math.abs(actual-v)<1e-10)
+})
+for(const [args,map] of expected.convolution)assert.deepEqual(plain(experiments.convolution(...args).output),map)
+for(const [args,dot] of expected.rope)assert.ok(Math.abs(experiments.rope(...args).dot-dot)<1e-10)
+for(const [args,[selected,evidence]] of expected.rerank){
+  assert.deepEqual(plain(experiments.rerank(...args)),{selected,evidence})
+}
+const snippets=experiments.defaults.map((values,i)=>experiments.replay(i,values))
+const exampleOutput=python(['-c',"import sys;sys.path.insert(0, '.')\n"+snippets.join('\n')]).trim().split(/\r?\n/)
+assert.ok(Math.abs(Number(exampleOutput[0])-.3)<1e-10)
+assert.equal(Number(exampleOutput[1]),3)
+assert.equal(Number(exampleOutput[2]),.5)
+assert.match(exampleOutput[3],/R2.*R4.*09:00.*东楼/)
+console.log('4 个 Python 示例、默认复算片段及全部实验参数通过交叉验证')

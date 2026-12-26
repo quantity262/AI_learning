@@ -22,6 +22,9 @@ const projectFiles=['baseline.py','classifier.py','retrieval.py','AnswerCheck.ja
 })
 for(const {file,starter} of projectFiles)fs.writeFileSync(path.join(__dirname,'projects','starter',file),starter)
 fs.writeFileSync(generated,'const projectFiles = '+JSON.stringify(projectFiles,null,2)+'\n')
+const tutorials=['tree.py','convolution.py','rope.py','rerank.py']
+const tutorialCode=Object.fromEntries(tutorials.map(f=>[f,read('tutorials/'+f)]))
+fs.writeFileSync(path.join(__dirname,'tutorial-code.js'),'const tutorialCode = '+JSON.stringify(tutorialCode,null,2)+'\n')
 const examples = read('practice.py').split(/(?=^# 单元 \d+)/m).slice(1).map(s=>s.trim())
 if(examples.length!==8)throw Error('需要 8 个练习')
 const engineering=read('engineering.py').split(/(?=^# 阶段 \d+)/m).slice(1).map(s=>s.trim())

@@ -62,7 +62,7 @@ const Roadmap=(()=>{
    }).join('')
    return '<div class="mapintro"><div><h1>AI 学习地图</h1><p>选择一个阶段，播放图解，再动手验证。</p></div><div class="maptools">'+link('gallery',icon('play',16)+'图解总览','btn light')+'<div class="mapcount"><b>'+done+' <small>/ 12 阶段</small></b>'+progress(Math.round(done/12*100))+'</div></div></div>'+
      '<div class="pathlayout"><div class="pathboard">'+board+'</div><div id="routeview" class="pathpanel">'+pane(n)+'</div></div>'+
-     (done===12?link('challenge','完成全部阶段，去结课挑战 →','btn primary'):'')+'<div class="wentry">'+studyStrip()+Workshop.banner()+'</div>'
+     Tutorials.strip()+(done===12?link('challenge','完成全部阶段，去结课挑战 →','btn primary'):'')+'<div class="wentry">'+studyStrip()+Workshop.banner()+'</div>'
  }
  function related(id){
    const n=stageIndex(id)

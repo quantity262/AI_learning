@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 const vm = require('node:vm')
-const scripts = ['content','language','art','labs','examples','extensions','deep-content','deep-labs','study','curriculum','applied-labs','visuals','advanced-content','advanced-labs','project-files','advanced','interview','guide','lesson-cases','casebook','explanations']
+const scripts = ['content','language','art','labs','examples','extensions','deep-content','deep-labs','study','curriculum','applied-labs','visuals','advanced-content','advanced-labs','project-files','advanced','interview','guide','lesson-cases','casebook','explanations','tutorial-content','tutorial-code','tutorial-labs','tutorials']
 const context = vm.createContext({})
 for(const name of scripts){
   const file=path.join(__dirname,name+'.js')
@@ -213,4 +213,42 @@ for(const [i,{file,solution,starter}] of projectFiles.entries()){
   assert.doesNotMatch(starter,/BEGIN TODO|END TODO/)
   assert.match(starter,/PASS /)
 }
-console.log('通过 60 道题回顾映射、12 阶段、68 节课程、12 组图解、32 个实验与推导、4 套项目文件、12 个面试案例、采样与存储结构')
+const {tutorialContent,tutorialCode,TutorialLabs,Tutorials}=vm.runInContext('({tutorialContent,tutorialCode,TutorialLabs,Tutorials})',context)
+assert.equal(tutorialContent.length,4)
+assert.equal(new Set(tutorialContent.map(t=>t.file)).size,4)
+assert.equal(Object.keys(lessonBody).length+tutorialContent.length,72)
+const bodySizes=[]
+for(const [i,t] of tutorialContent.entries()){
+  assert.ok(api.units[api.pathOrder[t.stage]].lessons[t.base])
+  assert.equal(t.chapters.length,5)
+  assert.ok(t.chapters[t.labAt])
+  const body=t.chapters.flatMap(c=>{
+    assert.equal(c.length,5)
+    assert.ok(c.every(s=>typeof s==='string'&&s.trim()))
+    return c.slice(1,4)
+  })
+  assert.equal(new Set(body).size,15)
+  bodySizes.push(body.join('').length)
+  assert.ok(bodySizes[i]>=2000)
+  assert.equal(t.quiz.length,3)
+  for(const [q,opts,correct,why] of t.quiz){
+    assert.equal(opts.length,3)
+    assert.equal(new Set(opts).size,3)
+    assert.ok(q&&opts[correct]&&why)
+  }
+  assert.doesNotMatch(TutorialLabs.draw(i),/undefined|NaN|Infinity/)
+  assert.equal(tutorialCode[t.file],fs.readFileSync(path.join(__dirname,'tutorials',t.file),'utf8'))
+  assert.ok(api.safeStudy({...api.studyData(),notes:{['tutorial/'+i]:'记录'},stars:{['tutorial/'+i]:true}}))
+}
+assert.ok(!api.safeStudy({...api.studyData(),notes:{'tutorial/4':'无效'}}))
+for(const v of [undefined,{}, {'0-0':1,'3-2':2}])assert.ok(Tutorials.valid(v))
+for(const v of [[],null,{'0-3':1},{'4-0':1},{'0-0':-1},{'0-0':3},{'0-0':'0'}])assert.ok(!Tutorials.valid(v))
+near(TutorialLabs.tree(3,1).gains[2],.3)
+assert.equal(TutorialLabs.tree(3,4).gains[2],null)
+assert.equal(TutorialLabs.tree(5,1).mistakes.join(), '4')
+assert.equal(TutorialLabs.convolution(0,0,1,1).output[0][4],-2)
+near(TutorialLabs.rope(3,1,30,0).dot,.5)
+assert.equal(TutorialLabs.rerank(4,2,2).selected.join(),'R2,R4')
+assert.equal(TutorialLabs.rerank(3,2,2).evidence.地点,undefined)
+console.log('专题长课正文字符数',bodySizes,'合计',bodySizes.reduce((a,b)=>a+b))
+console.log('通过 60 道题回顾映射、12 阶段、72 节课程、12 组图解、36 个实验与推导、4 套项目文件、12 个面试案例、采样与存储结构')

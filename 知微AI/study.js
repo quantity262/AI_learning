@@ -6,7 +6,7 @@ function safeStudy(d){
  if(d===undefined)return true
  if(!d||typeof d.recent!=='string'||(d.recent&&!/^deep\/[0-7]$/.test(d.recent)))return false
  const isMap=(obj,re,test)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.entries(obj).every(([k,v])=>re.test(k)&&test(v))
- const lessonKey=/^(advance\/(?:[0-9]|1[01])\/[01]|deep\/[0-7]|lesson\/(?:[0-9]|1[01])\/[0-2])$/
+ const lessonKey=/^(tutorial\/[0-3]|advance\/(?:[0-9]|1[01])\/[01]|deep\/[0-7]|lesson\/(?:[0-9]|1[01])\/[0-2])$/
  return isMap(d.notes,lessonKey,x=>typeof x==='string')&&isMap(d.stars,lessonKey,x=>x===true)&&isMap(d.solved,/^[0-7]-[01]$/,x=>x===true)
 }
 function study(){
@@ -31,18 +31,18 @@ let libraryFilter=0,libraryQuery=''
 function contents(){
  const courses=pathOrder.flatMap(i=>units[i].lessons.map((l,j)=>({key:'lesson/'+i+'/'+j,label:'阶段 '+stageNo(i)+' · '+units[i].tag,title:l[0],search:l.join(' ')+Explanations.search("lesson/"+i+"/"+j)+Casebook.get(i,j).flat(2).join(' ')+transfer[i*3+j].join(' ')+Guide.stages[stageIndex(i)].goals[j]+Guide.outline(stageIndex(i),l.join(" "))})))
  const topics=deepTopics.map((t,i)=>({key:'deep/'+i,label:'精讲 '+num(i)+' · '+t.short,title:t.title,search:[t.tags,t.aim,Explanations.search("deep/"+i),Guide.deepNotes[i],t.intro,t.steps.flat().join(' '),t.trap].join(' ')}))
- return [...courses,...topics,...Expansion.listing()]
+ return [...courses,...topics,...Expansion.listing(),...Tutorials.listing()]
 }
 function libraryList(){
  let q=libraryQuery.trim().toLowerCase(),rows=contents().filter(e=>{
  const note=study().notes[e.key]||''
- const mode=[true,e.key.startsWith('lesson/'),e.key.startsWith('deep/'),!!study().stars[e.key],!!note.trim(),e.key.startsWith('advance/')][libraryFilter]
+ const mode=[true,e.key.startsWith('lesson/'),e.key.startsWith('deep/'),!!study().stars[e.key],!!note.trim(),e.key.startsWith('advance/'),e.key.startsWith('tutorial/')][libraryFilter]
  return mode&&[e.title,e.label,e.search,note].join(' ').toLowerCase().includes(q)
  })
  return '<p class="hint">找到 '+rows.length+' 节课</p>'+rows.map(e=>link(e.key,'<span><small>'+e.label+(study().stars[e.key]?'　★ 已收藏':'')+'</small><b>'+e.title+'</b>'+(study().notes[e.key]?'<span class="preview">'+esc(study().notes[e.key])+'</span>':'')+'</span>'+icon('arrow'),'librow')).join('')+(rows.length?'':'<p>没有匹配的课程。可以更换关键词或切换分类。</p>')
 }
 function library(){
- return '<div class="narrow">'+pageTitle('课程与笔记','搜索 36 节阶段课、8 节精讲、24 节进阶课和自己的笔记。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','阶段课','精讲','收藏','笔记','进阶'].map((t,i)=>btn('view:'+i,t,i===libraryFilter?'chosen':'')).join('')+ '</div>'+Casebook.progress()+'<div id="found">'+libraryList()+'</div></div></div>'
+ return '<div class="narrow">'+pageTitle('课程与笔记','搜索 36 节阶段课、8 节精讲、24 节进阶课、4 节专题长课和自己的笔记。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','阶段课','精讲','收藏','笔记','进阶','专题长课'].map((t,i)=>btn('view:'+i,t,i===libraryFilter?'chosen':'')).join('')+ '</div>'+Casebook.progress()+'<div id="found">'+libraryList()+'</div></div></div>'
 }
 let deepParams=[]
 function deepControls(i){

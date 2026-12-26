@@ -14,6 +14,19 @@
 
 旧版 8 个单元的识别编号没有改变，原先的 RAG 单元现在排在第 10 阶段。升级后如果原来的 8 个单元都已完成，会显示 8/12；其余 4 个是新增内容。通过「学习档案」可导入旧版备份。
 
+## 专题长课
+
+在学习地图下方或「课程库 → 专题长课」挑选决策树、卷积神经网络、RoPE 或 RAG 重排。每节分为五小节，另有一个实验、一个可下载的 Python 示例和三道练习。桌面端用左侧目录跳转，手机上用顶部下拉目录。专题练习单独计分，记录在「学习档案」，不改变阶段通过条件。
+
+建议先算一次，再动一个参数。比如在 RAG 重排实验里，取回四条、保留两条，比较三种选法。把取回数改为三条，观察地点在哪一步丢失。这里用人工核对过的资料和固定规则，便于逐项追溯。RoPE 只画一对坐标，显示未缩放、未加掩码的点积。
+
+要在本机核对实验，展开「用当前参数复算」，下载本课文件，保留原文件名。在同一目录打开终端，运行 `python -X utf8`，再粘贴网页中的代码。例如在 [rope.py](tutorials/rope.py) 所在目录运行下面两行，默认位置的结果为 0.5。
+
+```python
+from rope import score
+print(round(score(3, 1, 30, 0), 4))
+```
+
 ## 案例精读
 
 每节阶段课包含一个通过表格推演的案例。可从课程库或学习档案进入案例目录，优先复习待巩固的题。答错时会显示本选项的具体问题，可以直接改选。答对后可以展开其他选项的解释。重新作答会清除本题记录，不影响主线。案例可用课程库全文检索。
@@ -67,9 +80,11 @@
 
 网页中的数学实验使用小规模数据在本机计算。提示词对照使用预写样例，知识库实验用双字重合计算相似度并按预设证据给出回答。结课手册和工具结果均为虚构教学数据。课程不连接真实大模型。
 
-阶段实验和精讲各有可下载的 Python 示例。原有 8 段在 practice.py，新增 4 段在 engineering.py，专题 8 段在 deep_practice.py。可分别用 `python -X utf8 文件名.py` 运行。程序只使用标准库。示例简化了部分数据与算法，便于手算和修改。
+共有 24 段可下载的 Python 示例。阶段实验有 8 段在 practice.py，4 段在 engineering.py，精讲 8 段在 deep_practice.py，专题长课的 4 个文件在 tutorials 目录。可分别用 `python -X utf8 文件名.py` 运行。程序只使用标准库。示例简化了部分数据与算法，便于手算和修改。
 
 ## 修改项目
+
+- tutorial-content.js 保存四节专题长课的正文和习题。tutorial-labs.js 负责实验和参数复算片段。tutorials.js、tutorials.css 负责页面和独立作答记录。课程顺序对应存储编号，追加时请同步更新路由和备份校验。修改 tutorials 下的 Python 文件后运行 `node build.cjs`，再用 `node verify-lessons.cjs` 交叉核对实验输出。
 
 - explanations.js 用稳定的课程链接保存扩写的小标题和正文。主线、进阶和精讲共用正文渲染与全文索引。修改后运行 node verify.cjs 核对课程键、内容重复和分段统计。
 
@@ -88,4 +103,4 @@
 - transformer.js 实现前向计算、反向传播、Adam 更新与评测。workshop.js 和 workshop.css 提供实验页面。用 `node verify-transformer.cjs` 检查梯度、掩码、训练与采样。
 - replay_transformer.py 使用 Python 3.10 以上的标准库独立核对网页导出的模型。修改此脚本后请重新构建网页，更新下载文件。
 - advanced-content.js、advanced-labs.js、advanced.js、advanced.css 分别保存进阶内容、实验计算与图表、页面交互和样式。进阶编号依照地图顺序。
-- 在本目录执行 `node build.cjs` 会更新 examples.js、projects/starter、project-files.js 和上级目录的 开始学习.html。构建从 projects 内参考实现的 BEGIN TODO 与 END TODO 之间提取需要练习的部分，并为起步版本替换为异常提示。构建只使用 Node.js 内置模块。
+- 在本目录执行 `node build.cjs` 会更新 examples.js、tutorial-code.js、projects/starter、project-files.js 和上级目录的 开始学习.html。构建从 projects 内参考实现的 BEGIN TODO 与 END TODO 之间提取需要练习的部分，并为起步版本替换为异常提示。构建只使用 Node.js 内置模块。
