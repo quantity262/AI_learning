@@ -378,6 +378,79 @@ details .tt-chips,.tt-mask{margin-top:12px}
 
 </style>
 <style>
+.tt-track.cm-track>div{background:#124f4c}
+.tt-track.cm-track>div small{color:#beece0}
+.cm-board{font-variant-numeric:tabular-nums}
+.cm-board small{color:#57616d}
+.cm-ribbon,.cm-controls,.cm-meter{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.cm-ribbon{padding:10px 0;border-block:1px solid #d3e4e0;margin-bottom:16px}
+.cm-ribbon b{margin-left:auto;color:#15594f}
+.cm-badge{padding:4px 9px;display:inline-flex;align-items:center;gap:7px;font-size:14px;border-radius:7px;font-weight:600;white-space:nowrap}
+.cm-badge:before{content:'';display:inline-block;width:10px;height:10px;background:currentColor}
+.cm-badge.blue{color:#254d99;background:#e2ecff}
+.cm-badge.blue:before{border-radius:50%}
+.cm-badge.amber{color:#904214;background:#ffebd7}
+.cm-grid{border:1px solid #dce7e6;border-radius:10px;background:white;margin-bottom:20px}
+.cm-grid>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;align-items:center;padding:10px 0;gap:3px;font-size:15px}
+.cm-grid>div:first-child{font-size:14px;color:#4e5e66}
+.cm-grid strong,.cm-metrics strong{color:#106057}
+.cm-grid>div+div{border-top:1px solid #e2ebe8}
+.cm-meter{margin:10px 0}
+.cm-meter i{background:#e7ecf0;flex:1;position:relative;height:13px;overflow:hidden;border-radius:6px}
+.cm-meter i:after{content:'';height:100%;width:1px;position:absolute;left:50%;top:0;background:#fff}
+.cm-meter em{display:block;height:100%;background:#677489}
+.cm-meter.after em{background:#167a6a}
+.cm-meter b{min-width:56px;text-align:right}
+.cm-cards,.cm-tests,.cm-metrics{display:grid;gap:10px;text-align:center}
+.cm-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cm-cards>div,.cm-metrics>div,.cm-answer{display:grid;justify-items:center;gap:5px;padding:10px 5px;background:white;border:1px solid #dde8e6;border-radius:10px}
+.cm-metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+.cm-metrics strong{font-size:20px}
+.cm-controls{margin-top:18px;gap:8px}
+.cm-controls select{background:#fff;padding:8px;border:1px solid #cbdad8;border-radius:8px;margin-left:8px}
+.cm-controls button:disabled{opacity:.5;cursor:default}
+.cm-curve{background:#fff;border:1px solid #dde8e6;border-radius:12px;width:100%;display:block}
+.cm-curve text{font:14px "Microsoft YaHei UI",sans-serif;fill:#4d5e68}
+.cm-board .tt-math{margin-bottom:12px}
+.cm-tests{grid-template-columns:repeat(2,minmax(0,1fr));font-size:14px}
+.cm-answer{grid-template-columns:auto auto;align-items:center;justify-content:center;gap:6px 12px}
+.cm-answer small{grid-column:1/-1}
+.cm-answer.hit strong{color:#14634e}
+.cm-answer.miss strong{color:#ad3f24}
+.cm-answer.miss{border-color:#eec4af}
+.cm-board .tt-more{margin:12px 0 0}
+@media(max-width:620px){
+ .cm-ribbon b{margin-left:0}
+ .cm-grid>div,.cm-grid>div:first-child{font-size:13px}
+ .cm-controls,.cm-cards,.cm-metrics,.cm-tests{gap:5px}
+ .cm-metrics strong{font-size:16px}.cm-metrics small{font-size:12px}
+ .cm-controls select{margin-left:4px;padding:6px}
+ .cm-controls label{flex-basis:100%}
+ .cm-cards>div{padding:6px 0}
+ .cm-badge{font-size:12px;padding:4px 5px;gap:4px}
+ .cm-badge:before{width:7px;height:7px}
+ .cm-answer{grid-template-columns:1fr}
+ .cm-curve text{font-size:17px}
+}
+@media(max-width:360px){
+ .cm-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cm-grid>div,.cm-grid>div:first-child{font-size:12px}
+ .tt-lab .cm-controls button{padding:7px}
+}
+.cm-record{background:white;border:1px solid #dde8e6}
+.cm-record small{display:block;margin:12px 0}
+.cm-record table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+.cm-record th,.cm-record td{padding:6px 2px;border-bottom:1px solid #e6edec;text-align:right}
+.cm-record .down{color:#99431b;font-weight:bold}
+.cm-record tbody tr:hover,.cm-record tbody tr:last-child{background:#ecf8f4}
+@media(max-width:550px){
+ .cm-record{padding:10px 6px}
+ .cm-record table{font-size:clamp(11px,3.25vw,14px);letter-spacing:-.02em}
+ .cm-record th,.cm-record td{padding:6px 1px}
+}
+
+</style>
+<style>
 .cbcase{border:1px solid #cde4df;border-radius:16px;background:#fbfefd;margin:30px 0;padding:clamp(16px,2.2vw,30px);scroll-margin-top:16px}
 .cbtop{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:#146b60;font-size:14px}
 .cbcase h3{margin-top:10px;font-size:22px}
@@ -3892,6 +3965,249 @@ const tutorialContent = [
       "没有回答可用于计算平均值。应先恢复有效目标，或将这条记录排除。"
     ]
   ]
+},
+{
+  "stage": 4,
+  "base": 2,
+  "short": "一次参数更新",
+  "title": "“喵”的概率怎样从 50% 变成 73%？",
+  "file": "card_model.py",
+  "tag": "逻辑回归 二分类 梯度下降 反向传播 Sigmoid 交叉熵 自然对数 差分 学习率 特征缩放",
+  "aim": "手算一次从输入、打分、概率到损失的过程，再用梯度更新两个权重。最后拆开新分数，看看改善主要来自哪条线索。",
+  "intro": "上一组实验里，你可以直接把“喵”的概率改成 1/2。现在把这个开关交给模型。给它看一张贴着蓝色圆点的猫卡，告诉它正确答案是“喵”。下一次看到同一张卡时，什么数字真的变了？",
+  "chapters": [
+    [
+      "先做一台只会答两个字的机器",
+      "为了追清每一个数，我们先把任务缩小。盒子里只有猫和狗两种卡，回答也只允许“喵”和“汪”。卡片上已经印好了动物的名字，所以我们可以直接抄下动物信息，不需要从照片辨认轮廓。这里研究的是拿到线索后怎样学习分类。真实语言模型还要自己从一长串文字里提取线索，并在更大的词表里选择。",
+      "准备两列输入。动物列记作 x，猫写成 +1，狗写成 −1。另一列记作 c，蓝贴纸写成 +2，橙贴纸写成 −2。为什么有一列故意写得大些？就像同一段路可以用米或厘米记录，数字的大小有时只是记录方式造成的。后面我们会看到，这种看似无关紧要的选择会改变模型第一步往哪里走。",
+      "再给每列配一个可以修改的数，动物的叫 w，颜色的叫 v。这两个数就是模型的参数。它们决定每条线索在总分里有多大影响。标签另外存放，正确回答“喵”记为 y = 1，“汪”记为 y = 0。输入给模型看，标签留给批改的人。这里猫对应 1 是人为约定，如果把两种叫声的对应关系对调，就要按新规则准备标签。",
+      "蓝色猫卡　x = 1，c = 2，y = 1\n橙色狗卡　x = −1，c = −2，y = 0\n分数 z = w × x + v × c　　初始 w = 0，v = 0"
+    ],
+    [
+      "用分数表达偏向，用概率表达把握",
+      "先算蓝色猫卡。两个权重都是零，动物这一项是 0 × 1，颜色这一项是 0 × 2，总分 z 也是 0。我们约定分数越大，模型越倾向于回答“喵”。分数可以是负的，也可能大于一，直接把它写成概率就会出问题。于是给它接上前面学过的 S 形函数 Sigmoid。",
+      "把 z = 0 代进公式，指数项等于 1，分母等于 2，所以“喵”的概率 p 等于 0.5。“汪”拿走剩下的 0.5。若 z 上升到 1，分母里的指数项约为 0.368，p 就变成约 0.731。若 z 下降到 −1，p 约为 0.269。你可以先用这三个位置做检查，判断自己有没有写反符号。",
+      "接下来只看正确答案分到了多少概率。蓝色猫卡的正确答案是“喵”，损失取 −ln p。狗卡的正确答案是“汪”，就要取 −ln(1−p)。上一组课为了数对半分的次数，用的是以 2 为底的对数。本组用自然对数 ln，方便把下一步的梯度写得更短。概率仍是同一个 0.5，前者计作 1 比特，后者约为 0.6931。比较两张成绩单前要先统一单位。",
+      "“喵”的概率 p = 1 ÷ (1 + exp(−z))，其中 exp(a) 表示 e 的 a 次方\n猫卡损失 L = −ln(0.5) ≈ 0.6931\n把自然对数损失除以 ln 2，就能换回比特。"
+    ],
+    [
+      "为什么梯度恰好等于预测减标签",
+      "现在手里有一个损失值 0.6931。它能告诉你这张卡答得有多意外，却没说应该把哪颗旋钮往哪边拧。想知道方向，可以把分数 z 往上推一点点。对这张猫卡来说，“喵”的概率会上升，损失跟着下降，所以损失对分数的变化率应该是负的。这个符号是第一道自检。",
+      "再看数值。把变化拆成两段，第一段是分数变化引起概率变化，Sigmoid 在当前位置的斜率是 p(1−p)。第二段是概率变化引起猫卡损失变化，−ln p 的斜率是 −1/p。沿着这两段相乘，p 刚好约掉，剩下 −(1−p)，也就是 p−1。若换成狗卡，第二段斜率变成 1/(1−p)，相乘只剩 p。把两种标签合起来写，恰好是 p−y。",
+      "分数又是怎么跟着权重变的？只把 w 增加 0.01，蓝色猫卡的分数增加 0.01 × 1。只把 v 增加 0.01，分数却会增加 0.01 × 2。于是把刚才得到的分数梯度分别乘以 x 和 c，就得到了两个权重各自的梯度。这个简洁的结果依赖当前使用的概率函数和损失定义，换成别的组合要重新推导。",
+      "分数梯度　p − y = 0.5 − 1 = −0.5\n动物权重梯度　−0.5 × 1 = −0.5\n颜色权重梯度　−0.5 × 2 = −1"
+    ],
+    [
+      "把负梯度变成一次真实的修改",
+      "假设学习率选 0.4。它负责把局部斜率换成这一步实际修改的量。我们要让损失变小，所以从旧权重里减去学习率乘以梯度。动物权重从 0 减去 0.4 × (−0.5)，得到 0.2。颜色权重从 0 减去 0.4 × (−1)，得到 0.4。两个负号相遇，最后两个权重都增加了。",
+      "这里有一个计算顺序上的细节。两个梯度都在原来的零权重上算好，才一起更新。如果先改了 w，重新算概率，再用这个新概率去改 v，就已经换了梯度的取值位置。纸上算出来的两个数和程序对不上时，可以先把更新前的概率打印出来，确认两次计算用的是同一个版本。",
+      "重新拿这张猫卡给模型看。动物贡献 0.2，颜色贡献 0.4 × 2，也就是 0.8。合起来正好是 1，代回 Sigmoid 就得到约 73.1%。再算一次损失，约为 0.3133。现在你可以回答开头的问题了。保存到模型里的是两个新权重，每次遇到输入，概率都会用这两个数重新算出来。",
+      "w 新 = 0 − 0.4 × (−0.5) = 0.2\nv 新 = 0 − 0.4 × (−1) = 0.4\n新分数 = 0.2 × 1 + 0.4 × 2 = 1　　p ≈ 0.7311"
+    ],
+    [
+      "追问一次，改善主要来自谁",
+      "我们知道猫的叫声和贴纸没有关系，可新分数中有 0.8 来自贴纸。为什么输入只是放大两倍，贡献却成了动物项的四倍？第一次放大发生在算梯度时，颜色梯度乘了 2，更新出的权重也随之变大。第二次放大发生在重新打分时，这个权重还要再乘一次 2。在零起点、这张样本和这一次更新下，两个因素正好相乘。",
+      "做一个只改颜色的试验。保持动物和权重不动，把蓝色换成橙色，分数变成 0.2 − 0.8 = −0.6。“喵”的概率降到约 35.4%。模型面对同一只猫却更倾向于回答“汪”。只有一张训练卡时，动物和颜色都能帮它把当前损失降下来，它没有看到足够的反例来区分两条线索。",
+      "如果还不熟悉求导，可以展开实验中的差分核对。让一个权重各向左右走一小步，拿两次损失之差除以两次取值之间的距离，就能估算这一处的斜率。这个方法适合核对少量参数。下一节会把八张卡摆到一起，检查它们各自希望把颜色权重推向哪里。",
+      "保持 w = 0.2，v = 0.4　　猫换成橙贴纸后，z = −0.6\n只改变颜色就能让答案翻转。下一步需要给模型看不同配色的例子。"
+    ]
+  ],
+  "labAt": 3,
+  "task": "先核对默认的 73.1%。保持学习率为 0.4，把颜色倍数依次改为 1 和 0。比较新权重与分数贡献，找出颜色在哪两步影响了结果。",
+  "quiz": [
+    [
+      "零权重时，一张橙色狗卡的标签为 0，颜色输入为 −2。颜色权重的梯度是多少？",
+      [
+        "−1",
+        "0",
+        "1"
+      ],
+      0,
+      "“喵”的概率为 0.5。分数梯度 0.5 − 0 乘颜色输入 −2，得到 −1。"
+    ],
+    [
+      "用默认蓝色猫卡更新一次，w = 0.2，v = 0.4。把贴纸换成橙色，分数是多少？",
+      [
+        "0.6",
+        "−0.6",
+        "−1"
+      ],
+      1,
+      "只有颜色输入变号，动物输入还是 1，所以分数是 0.2 − 0.8。"
+    ],
+    [
+      "蓝色从 +1 改为 +2，其他条件不动。从零更新一次后，颜色的分数贡献变为几倍？",
+      [
+        "1 倍",
+        "2 倍",
+        "4 倍"
+      ],
+      2,
+      "梯度乘一次颜色输入，更新后的权重再乘一次颜色输入，两次放大相乘。"
+    ]
+  ]
+},
+{
+  "stage": 2,
+  "base": 1,
+  "short": "整批训练",
+  "title": "八张卡一起训练，哪些意见会相互抵消？",
+  "file": "card_model.py",
+  "tag": "全批量梯度下降 批量训练 梯度平均 损失曲线 epoch 训练轮数 特征相关 数据平衡 学习率",
+  "aim": "用同一组旧权重算出八张卡的梯度，手算第一轮和第二轮。再换几对贴纸，沿曲线找出颜色权重为什么会改变方向。",
+  "intro": "给第一张蓝色猫卡训练一遍，模型把贴纸看得比动物还重要。要是把样本增加到八张，它会自己纠正吗？我们准备了四只猫和四只狗。先让所有猫都贴蓝色，所有狗都贴橙色，再有计划地调换其中几对。",
+  "chapters": [
+    [
+      "先算一只狗会提出什么修改意见",
+      "沿用上一节的两个参数。猫的动物输入 x 是 +1，狗是 −1。蓝贴纸的颜色输入 c 是 +2，橙贴纸是 −2。分数 z 等于 w 乘 x 加上 v 乘 c，经过 Sigmoid 得到回答“喵”的概率 p。每轮开始先把当前的 w 和 v 抄在纸的最上方，这一轮的八张卡都会用这两个数。",
+      "从两个零权重开始，蓝猫和橙狗得到的 p 都是 0.5。猫想要的标签是 1，狗想要的标签是 0。只看“预测减标签”，一边是 −0.5，另一边是 +0.5，加起来刚好为零。很容易以为这两张卡不需要对参数做任何修改。先别急着相加，我们还不知道每个参数是怎样影响这两张卡的。",
+      "狗的动物输入为 −1，所以动物权重的梯度是 +0.5 × (−1)，得到 −0.5。狗的颜色输入为 −2，颜色权重的梯度就是 −1。蓝猫的两个梯度刚好也是 −0.5 和 −1。虽然猫希望分数上升，狗希望分数下降，但把同一组权重调大，恰好能让蓝猫的分数升高、橙狗的分数降低。两张卡对参数的修改意见完全一致。",
+      "蓝猫　(p−y) = −0.5，梯度 = (−0.5 × 1，−0.5 × 2) = (−0.5，−1)\n橙狗　(p−y) = +0.5，梯度 = (0.5 × −1，0.5 × −2) = (−0.5，−1)"
+    ],
+    [
+      "先平均，再迈出同一步",
+      "把四对蓝猫和橙狗排成八行。每行末尾有两格，分别填动物梯度和颜色梯度。沿第一列往下加得到 −4，沿第二列往下加得到 −8。现在每张卡的分量一样，各自除以 8，得到平均梯度 (−0.5，−1)。如果你学过矩阵乘法，可以把这看成每列输入分别与八个预测误差做点积，再除以行数。",
+      "为什么要除以 8？本课选择最小化八张卡的平均损失。每张卡的损失对权重的变化率加起来再求平均，得到的就是平均损失的变化率。若改成直接把梯度相加，仍沿同一方向走，但同样的学习率会让第一步大八倍。增加样本数时，先检查代码中算的是总和还是平均，才能说清步长变了多少。",
+      "现在让学习率等于 0.4。把两个平均梯度一次性用于更新，得到 w = 0.2、v = 0.4。结果和上一节只拿一张蓝猫卡算出来的完全相同。我们增加了卡片数量，但四对卡重复表达着同一种关系。将这一摞完全一样的样本再复印十份，平均梯度仍然不会变。做这个对照时，留意“同时求平均”的条件。如果把复印出来的每一张卡都单独拿去更新一次，模型走过的步数就会增加，最后的位置当然可能不同。",
+      "动物梯度　(−0.5 × 8) ÷ 8 = −0.5\n颜色梯度　(−1 × 8) ÷ 8 = −1\n第一轮结束　w = 0.2，v = 0.4"
+    ],
+    [
+      "第二轮为什么走得短了",
+      "第二轮仍然拿出同样的八张卡。蓝猫的分数已经是 1，回答“喵”的概率约为 0.7311。它距离标签 1 还差约 0.2689。橙狗分数为 −1，回答“喵”的概率约为 0.2689，距离标签 0 也差这么多。和第一轮开始时的 0.5 相比，两边的差距都缩小了。",
+      "把新的误差乘回各自的输入，动物梯度约为 −0.2689，颜色梯度约为 −0.5379。八行给出的两个数仍然相同，所以求平均后数值不变。第二次修改动物权重时只需要加上约 0.1076，第一次却加了 0.2。这一轮学习率没有变，变小的是当前位置的梯度。",
+      "曲线上横轴表示已经训练过的轮数，纵轴是相应权重在八张卡上的平均损失。第 0 个点表示还没动过参数时的表现。第 1 个点对应第一轮更新完成后的重新评分。这里每轮都把整批训练数据看一遍，更新一次。如果把八张卡拆成每批两张，每看完一批就更新，那么看完一轮会有四次更新，后面几批用到的权重也不同。",
+      "第二轮　w ≈ 0.2 + 0.4 × 0.2689 ≈ 0.3076\n　　　　v ≈ 0.4 + 0.4 × 0.5379 ≈ 0.6152\n第 0、1、2 个点的平均损失约为 0.6931、0.3133、0.1946"
+    ],
+    [
+      "换一对贴纸，分歧从哪里出现",
+      "把第一对中的贴纸对调，得到一张橙猫和一张蓝狗，另外三对仍然照旧。在图上，先找到最左边的这两张卡，再往右看剩余三对。所有卡片仍然同时参与更新，前后次序不影响这里的平均结果。动物标签也没有变，橙猫的正确答案依然是“喵”。",
+      "从零重新算第一轮。橙猫的颜色梯度变成 −0.5 × (−2) = +1。蓝狗也给出 +1。现在六张卡希望颜色权重增大，两张卡希望它减小。合起来是 −6 + 2 = −4，除以 8 得到 −0.5。相比原来的 −1，颜色方向的推动力只剩一半。动物方向仍然得到八张卡一致的支持。",
+      "若换两对，四张卡的颜色梯度为 +1，四张为 −1，第一轮颜色梯度正好为零。动物权重更新以后，同一种动物的两种配色仍然得分相同，因为颜色权重还是零。两种配色的颜色输入符号相反、数量相等，下一轮它们还会抵消。这解释了为什么在这个对称的例子里，整条训练过程中 v 都可以停在零。",
+      "换 0 对　第一轮 (w，v) = (0.2，0.4)\n换 1 对　第一轮 (w，v) = (0.2，0.2)\n换 2 对　第一轮 (w，v) = (0.2，0)"
+    ],
+    [
+      "沿着曲线读出训练中途的转折",
+      "把训练换色数设为一对，保留学习率 0.4 和颜色倍数 2，从第 1 轮看到第 8 轮。你会发现 v 先升高，到第 6 轮约为 0.3998，第 8 轮却回落到约 0.3960。别急着把这几千分之一当成计算错误。把视线转向另一列，动物权重一直在增加。",
+      "早期六张原配色卡占多数，很容易影响更新方向。等模型已经能把它们答得比较好时，这些卡的单张梯度就变小了。两张换色卡原先被颜色线索带偏，预测离正确目标还有较大距离，每一张仍能贡献较大的修正。总的颜色梯度就可能改变符号。只数有几张卡支持某个方向，会忽略每张卡推动的力度。",
+      "最后做一个选择。第 8 轮时，全用原配色训练的损失约为 0.0585，换一对训练的损失约为 0.2575。两份训练数据本身有差异，直接挑数值更小的模型，未必符合你关心的使用方式。带着这两组条件去下一节，在同一套测验卡上比较，看看谁对贴纸变化更稳。",
+      "换 1 对，第 8 轮　w ≈ 1.0312，v ≈ 0.3960\n橙猫的分数约为 1.0312 − 2 × 0.3960 = 0.2392，已经大于零。"
+    ]
+  ],
+  "labAt": 3,
+  "task": "先把轮数调为 0，每次训练一轮。对比换 0、1、2 对时的第一次更新。最后选换 1 对，观察第 6 至第 8 轮颜色权重的变化。",
+  "quiz": [
+    [
+      "一张蓝猫和一张橙狗，从零开始算动物梯度，平均是多少？",
+      [
+        "0",
+        "−0.5",
+        "+0.5"
+      ],
+      1,
+      "猫给出 −0.5 × 1，狗给出 +0.5 × (−1)，两者都是 −0.5。"
+    ],
+    [
+      "六个颜色梯度是 −1，两个是 +1。平均梯度是多少？",
+      [
+        "−0.5",
+        "−4",
+        "0"
+      ],
+      0,
+      "总和为 −4，再除以 8。−4 是总梯度。"
+    ],
+    [
+      "保持学习率不变，第二次参数更新比第一次小，可能是什么原因？",
+      [
+        "程序一定漏读了样本",
+        "模型已经完全学会了",
+        "重新预测后，平均梯度变小了"
+      ],
+      2,
+      "每次更新量取决于学习率和当前梯度。这一轮的输入没变，权重与预测已经变了。"
+    ]
+  ]
+},
+{
+  "stage": 11,
+  "base": 2,
+  "short": "换色测试",
+  "title": "训练时八张全对，换个颜色还会答吗？",
+  "file": "card_model.py",
+  "tag": "模型评测 泛化 分布偏移 伪相关 捷径学习 对照实验 数据增强 反事实测试 消融 分组准确率",
+  "aim": "固定模型，分别检查原配色和换色后的答案。用分组准确率和答案翻转次数解释总分的变化，再通过两种对照找出值得检验的改进方向。",
+  "intro": "两位同学各交了一台会回答动物叫声的小机器。在蓝猫、橙狗这套练习里，两台都能全对。现在有一位同学说，自己的机器只看动物。怎样用尽量少的卡片检查这句话？",
+  "chapters": [
+    [
+      "先写下什么变化不应该影响答案",
+      "桌面上有一张猫卡，贴着蓝色圆点。先记下模型的答案，把蓝贴纸撕下来换成橙色方块，再问一次。在这个任务的设定里，卡片上印的动物没变，正确叫声也就不变。我们刚刚构造了一对输入，事先知道它们的正确答案应该相同。这比随便抽两张新卡更容易追查差异来自哪里。",
+      "同样的方法对狗再做一次，得到四个组合。原配色里是蓝猫和橙狗，换色组里是橙猫和蓝狗。四张卡的动物和目标都明确。每次只改一项，能把贴纸的影响单独拿出来。假如同时把蓝猫换成橙狗，模型从“喵”改答“汪”，究竟是认出了狗，还是只跟着橙色走？单看这一次就难以判断。",
+      "做对照还有一条容易漏掉的条件，从第一张测到最后一张，模型必须用同一组权重。假如看完橙猫后告诉它正确答案并训练一步，再测蓝狗，那两次输出就来自不同的模型。本节把训练设置放在上方，把测验组成放在下方。改变上方的设置会重新算一组权重，只改变下方的比例则让权重保持不动。",
+      "猫　蓝色 → 橙色　预期始终是“喵”\n狗　橙色 → 蓝色　预期始终是“汪”\n两次查询之间不更新权重。"
+    ],
+    [
+      "用四个分数找到它走的捷径",
+      "先复现第一位同学的模型。学习率设为 0.4，颜色倍数为 2，训练时四对卡都用原配色，训练八轮。得到动物权重 w 约为 0.5618，颜色权重 v 约为 1.1237。看蓝猫时两项都为正，分数约为 2.8092。看橙狗时两项都为负，分数约为 −2.8092。只要正分答“喵”，负分答“汪”，这两张都能答对。",
+      "把猫换成橙贴纸。动物贡献仍是 +0.5618，颜色贡献却从约 +2.2474 变为 −2.2474。分数跌到约 −1.6855，模型改口答“汪”。给狗换上蓝贴纸恰好反过来，分数约为 +1.6855，模型改答“喵”。两个错误来自同一件事，颜色项的绝对值比动物项大得多。",
+      "在原训练材料里，看到蓝色就答“喵”从来不会被罚。模型沿着能降低当前损失的方向走，结果过度依赖了这种碰巧有用的线索，这类现象常被称作捷径学习。这里甚至不用猜测内部发生了什么，把两个参数和输入相乘就能看清贡献。面对复杂网络，换色测试能展示行为差异，内部原因通常还需要更多实验才能确定。如果你用显示出来的四位小数手算，末位可能相差一格。程序只在输出时取近似值，计算中间步骤时会保留更高精度。",
+      "蓝猫　w + 2v ≈ +2.8092　　橙猫　w − 2v ≈ −1.6855\n橙狗　−w − 2v ≈ −2.8092　　蓝狗　−w + 2v ≈ +1.6855\n本实验把零分归为“喵”，也就是“喵”的概率至少为 0.5。"
+    ],
+    [
+      "一次测验，回答三个不同问题",
+      "先把四张卡分成两栏。原配色答对 2 张，共 2 张，准确率是 100%。换色答对 0 张，共 2 张，准确率是 0%。如果把四张混在一起报出 50%，读者只知道整体表现一般，看不出错误刚好都落在同一类条件上。分组统计最有用的地方，是能告诉你接下来该去看哪几条输入。",
+      "接着横着读同一行动物的两个答案。猫从“喵”变成“汪”，狗从“汪”变成“喵”，一共两次翻转。分母是能组成前后对照的两种动物，所以翻转率是 2/2。这里的分母很容易写成四张卡的总数。记住一次翻转要比较一对结果，单张卡本身没有“翻转”可言。",
+      "再看一个反例，把训练轮数设成 0。权重全是零，四张卡给“喵”的概率全都为 0.5。按平局规则会一直回答“喵”，所以没有一次翻转，可两张狗卡都错了。即使训练后四张都能答对，也可以再看概率有没有大幅波动。只统计最终选哪个字，会隐藏离改变答案还有多远。试试把颜色倍数调成 1，训练八轮且不换色。两个权重会一样大，换色后两项正好相消。橙猫和蓝狗都被判为“喵”，只有狗改口。这样就能用一半的翻转率检查平局规则。",
+      "原配色准确率 = 原配色答对张数 ÷ 2\n换色准确率 = 换色答对张数 ÷ 2\n翻转率 = 换色后改口的动物种数 ÷ 2"
+    ],
+    [
+      "模型不动，测验总分也会变化",
+      "恢复八轮训练、训练换色零对。现在把测验扩成十对卡，每对仍有一只猫和一只狗。假设其中九对沿用原配色，一对换了颜色。原配色每对答对两张，换色每对一张也答不对。于是二十张里答对十八张，总准确率是 90%。这个数字听上去不错，却丝毫没有改善橙猫和蓝狗的表现。",
+      "把换色比例调到一半，五对原配色一共贡献十个正确答案，五对换色依旧贡献零个，总分降到 50%。再把换色设为九对，只剩下两个正确答案，准确率就变成 10%。三次测验用的是相同权重，每种卡的预测也从来没变。改变的只有哪一组在总分里占了多大分量。",
+      "当实际使用里的输入组成发生变化，这种现象就可能出现在评测报告里。比如过去的作业照片大多在白桌上拍，新学期换成了深色桌面。遇到整体准确率下降，先检查每组自身的表现，再检查组与组之间的数量比例。实验里的十对来自四种固定组合的重复，只能用来研究占比变化，不能当作二十个独立的新场景。",
+      "测验换色对数记作 m\n总答对张数 = (10 − m) × 原配色每对答对数 + m × 换色每对答对数\n本例 m = 1、5、9 时，总准确率分别为 90%、50%、10%。"
+    ],
+    [
+      "想改进，先做两种有区别的对照",
+      "第一种办法是把颜色倍数设成 0，从头训练。颜色输入总是零，动物列得独自完成任务。先保持其他训练设置不变，再看换色表现，这能帮你检查系统在完全不用该特征时能做到什么程度。做这种移除某项输入或组件的对照，常叫消融实验。这里我们确实知道颜色与正确答案无关，实际任务里先要验证这个前提。",
+      "第二种办法是保留颜色输入，把训练材料换成两对原配色和两对换色。此时每种颜色都同样常和猫、狗一起出现。只要从零出发，颜色方向上的推动就会相互抵消。下方的对照模型采用这种安排。比较两台机器时，给它们相同的学习率、颜色倍数、轮数和测验组成。只改变训练卡的配色，才知道这项修改带来了什么。",
+      "最后给结论划一条边界。我们的模型直接拿到了动物编码，只有四种组合。平衡训练后再测四张卡，实际上已经见过所有组合。这足以核对计算，不能证明模型能识别从未见过的照片。如果要把发现带进真实任务，应先按动物个体或拍摄场景留出新样本，所有调参都在训练集和验证集完成，再在没参与选择的测试集上检查各组表现。",
+      "可以下的结论　这组权重在这四种组合上是否受贴纸影响。\n尚待验证　换一批动物、光线和场景，改进是否仍然成立。"
+    ]
+  ],
+  "labAt": 3,
+  "task": "训练换色保持 0 对，先把测验换色从 1 对改成 9 对，观察权重和总分。然后固定测验，再把训练换色改为 2 对。最后把轮数调到 0，检查只看翻转次数会漏掉什么。",
+  "quiz": [
+    [
+      "原配色每对全对，换色每对全错。十对测验卡中换色三对，总准确率是多少？",
+      [
+        "30%",
+        "70%",
+        "85%"
+      ],
+      1,
+      "七对原配色各答对两张，共 14 张。14 ÷ 20 = 70%。"
+    ],
+    [
+      "翻转次数为零，能确定什么？",
+      [
+        "模型一定答对了",
+        "颜色权重必为零",
+        "测过的两种动物换色前后都没改口"
+      ],
+      2,
+      "总回答“喵”的模型同样没有翻转。即使预测相同，概率也可能变化。"
+    ],
+    [
+      "想单独检验训练卡配色是否有用，应怎样比较？",
+      [
+        "固定其他设置和测验卡，只改训练配色",
+        "让改进版多训练一倍轮数",
+        "给改进版测更多原配色卡"
+      ],
+      0,
+      "同时修改轮数或测验组成，无法把结果差异单独归给训练配色。"
+    ]
+  ]
 }
 ]
 
@@ -3904,8 +4220,179 @@ const tutorialCode = {
   "rerank.py": "\"\"\"对固定的已标注资料做检索和重排。facts 为人工核实的字段。\"\"\"\nQUERY = {\"摄影\", \"周六\", \"集合\"}\nDOCS = [\n    (\"R1\", \"摄影 周六 集合 说明 另行通知\", {}),\n    (\"R2\", \"摄影 周六 09:00\", {\"时间\": \"09:00\"}),\n    (\"R3\", \"摄影 周六 九点\", {\"时间\": \"09:00\"}),\n    (\"R4\", \"摄影 集合 东楼\", {\"地点\": \"东楼\"}),\n    (\"R5\", \"绘画 周六 集合 西楼\", {\"地点\": \"西楼\"}),\n]\n\n\ndef overlap(item):\n    return len(QUERY & set(item[1].split()))\n\n\ndef select(depth=4, limit=2, mode=2):\n    pool = sorted(DOCS, key=lambda d: (-overlap(d), d[0]))[:depth]\n    chosen, evidence = [], {}\n    for _ in range(min(limit, len(pool))):\n        def priority(d):\n            if mode == 0:\n                return overlap(d)\n            if \"摄影\" not in d[1].split():\n                return -1\n            fields = set(d[2])\n            if mode == 2:\n                fields -= evidence.keys()\n            return len(fields)\n\n        # max 在分数相同时保留原顺序中的第一条\n        doc = max(pool, key=priority)\n        if mode and priority(doc) <= 0:\n            break\n        pool.remove(doc)\n        chosen.append(doc[0])\n        if \"摄影\" in doc[1].split():\n            for field, value in doc[2].items():\n                evidence.setdefault(field, (value, doc[0]))\n    return chosen, evidence\n\n\nif __name__ == \"__main__\":\n    for mode in range(3):\n        print(select(mode=mode))\n    assert select(mode=0)[0] == [\"R1\", \"R2\"]\n    assert select(mode=1)[0] == [\"R2\", \"R3\"]\n    assert select(mode=2)[0] == [\"R2\", \"R4\"]\n    assert \"地点\" not in select(depth=3)[1]\n    print(\"PASS rerank\")\n",
   "mini_bpe.py": "\"\"\"在六条独立文本中学习合并顺序。平局时取从上到下首次出现的组合。\"\"\"\nfrom collections import Counter\n\nCORPUS = [\"小猫怎么叫\", \"小猫怎么睡\", \"小猫吃什么\", \"小狗怎么叫\", \"喵\", \"汪\"]\nSAMPLES = [\"小猫怎么叫\", \"小狗怎么睡\", \"小猫小猫\", \"怎么叫喵\"]\n\n\ndef merge(tokens, pair):\n    out = []\n    i = 0\n    while i < len(tokens):\n        if tuple(tokens[i:i+2]) == pair:\n            out.append(\"\".join(pair))\n            i += 2\n        else:\n            out.append(tokens[i])\n            i += 1\n    return out\n\n\ndef trace(rounds=2, sample=0):\n    rows = [list(text) for text in CORPUS]\n    tokens = list(SAMPLES[sample])\n    history = []\n    for _ in range(rounds):\n        counts = Counter(pair for row in rows for pair in zip(row, row[1:]))\n        if not counts:\n            break\n        pair, hits = counts.most_common(1)[0]\n        rows = [merge(row, pair) for row in rows]\n        tokens = merge(tokens, pair)\n        history.append([*pair, hits])\n    return history, tokens\n\n\nif __name__ == \"__main__\":\n    for n in range(5):\n        print(n, trace(n))\n    assert trace(2)[1] == [\"小猫\", \"怎么\", \"叫\"]\n    assert trace(3, 1)[1] == [\"小\", \"狗\", \"怎么\", \"睡\"]\n    assert merge(list(\"喵喵喵\"), (\"喵\", \"喵\")) == [\"喵喵\", \"喵\"]\n    print(\"PASS mini_bpe\")\n",
   "next_token.py": "\"\"\"输入四个正确目标的概率分母，计算以比特为单位的平均损失。\"\"\"\nfrom math import log2, prod, isclose\n\n\ndef evaluate(denominators=(2, 4, 8, 2)):\n    probabilities = [1/d for d in denominators]\n    losses = [0.0 if p == 1 else -log2(p) for p in probabilities]\n    mean = sum(losses)/len(losses)\n    return losses, prod(probabilities), mean, 2**mean\n\n\nif __name__ == \"__main__\":\n    losses, joint, mean, perplexity = evaluate()\n    print(\"各项损失、续写概率、平均损失、困惑度\")\n    print(losses, joint, mean, perplexity)\n    assert losses == [1, 2, 3, 1]\n    assert joint == 1/128 and mean == 1.75\n    assert isclose(perplexity, 128**0.25)\n    assert evaluate((2, 4, 2, 2))[2] == 1.25\n    print(\"PASS next_token\")\n",
-  "answer_mask.py": "\"\"\"对已经错位对齐的四个目标做筛选。没有有效目标时返回 None。\"\"\"\nfrom math import log2\n\nTARGETS = [\"怎么\", \"叫\", \"喵\", \"结束\"]\n\n\ndef supervise(answer_only=1, length=5, include_end=1, denominator=8, others=(2, 4, 2)):\n    # length 含开头的“小猫”。补齐的空位不参与损失。\n    keep = []\n    losses = []\n    for pos, d in enumerate((others[0], others[1], denominator, others[2]), start=1):\n        if pos >= length or (answer_only and pos < 3):\n            continue\n        if pos == 4 and not include_end:\n            continue\n        keep.append(TARGETS[pos-1])\n        losses.append(log2(d))\n    return keep, sum(losses)/len(losses) if losses else None\n\n\nif __name__ == \"__main__\":\n    print(supervise(), supervise(answer_only=0))\n    assert supervise() == ([\"喵\", \"结束\"], 2)\n    assert supervise(answer_only=0)[1] == 1.75\n    assert supervise(length=4)[1] == 3\n    assert supervise(length=3) == ([], None)\n    print(\"PASS answer_mask\")\n"
+  "answer_mask.py": "\"\"\"对已经错位对齐的四个目标做筛选。没有有效目标时返回 None。\"\"\"\nfrom math import log2\n\nTARGETS = [\"怎么\", \"叫\", \"喵\", \"结束\"]\n\n\ndef supervise(answer_only=1, length=5, include_end=1, denominator=8, others=(2, 4, 2)):\n    # length 含开头的“小猫”。补齐的空位不参与损失。\n    keep = []\n    losses = []\n    for pos, d in enumerate((others[0], others[1], denominator, others[2]), start=1):\n        if pos >= length or (answer_only and pos < 3):\n            continue\n        if pos == 4 and not include_end:\n            continue\n        keep.append(TARGETS[pos-1])\n        losses.append(log2(d))\n    return keep, sum(losses)/len(losses) if losses else None\n\n\nif __name__ == \"__main__\":\n    print(supervise(), supervise(answer_only=0))\n    assert supervise() == ([\"喵\", \"结束\"], 2)\n    assert supervise(answer_only=0)[1] == 1.75\n    assert supervise(length=4)[1] == 3\n    assert supervise(length=3) == ([], None)\n    print(\"PASS answer_mask\")\n",
+  "card_model.py": "\"\"\"从一次更新到换色测试。Python 3 标准库，概率用逻辑函数，损失用自然对数。\"\"\"\nfrom math import exp, log1p, isclose\n\n\ndef probability(weights, animal, color):\n    \"\"\"animal 是猫 +1 或狗 -1，color 是已经乘过倍数的贴纸特征。\"\"\"\n    w, v = weights\n    z = w * animal + v * color\n    return 1 / (1 + exp(-z))\n\n\ndef loss(weights, animal, color):\n    # 喵为 1，汪为 0。写成带符号的分数，避免对接近 0 的概率直接取对数。\n    w, v = weights\n    margin = animal * (w * animal + v * color)\n    return log1p(exp(-margin))\n\n\ndef gradient(weights, animal, color):\n    target = int(animal == 1)\n    error = probability(weights, animal, color) - target\n    return error * animal, error * color\n\n\ndef one_step(rate=0.4, scale=2):\n    \"\"\"实验一。从全零权重开始，用一张蓝贴纸猫卡更新，并用差分核对梯度。\"\"\"\n    before = (0.0, 0.0)\n    g = gradient(before, 1, scale)\n    after = tuple(-rate * value for value in g)\n    eps = 0.0001\n    checks = []\n    for dw, dv in [(eps, 0), (0, eps)]:\n        high = loss((dw, dv), 1, scale)\n        low = loss((-dw, -dv), 1, scale)\n        checks.append((high - low) / (2 * eps))\n    return g, checks, after, probability(after, 1, scale), loss(after, 1, scale)\n\n\ndef training_pairs(scale, swapped):\n    \"\"\"四对卡，每对一猫一狗。前 swapped 对把蓝橙贴纸对调。\"\"\"\n    return [(x, x * scale * (-1 if i < swapped else 1))\n            for i in range(4) for x in (1, -1)]\n\n\ndef train(rate=0.4, scale=2, swapped=0, steps=8):\n    \"\"\"实验二。每轮先在同一组权重上求八个梯度，再取平均并更新一次。\"\"\"\n    cards = training_pairs(scale, swapped)\n    weights = (0.0, 0.0)\n    history = []\n    for n in range(steps + 1):\n        avg = sum(loss(weights, *card) for card in cards) / len(cards)\n        history.append((*weights, avg))\n        if n == steps:\n            break\n        gradients = [gradient(weights, *card) for card in cards]\n        weights = tuple(w - rate * sum(g) / len(cards)\n                        for w, g in zip(weights, zip(*gradients)))\n    return history\n\n\ndef audit(rate=0.4, scale=2, swapped=0, steps=8, changed=5):\n    \"\"\"实验三。冻结权重，在十对卡中设定换色对数。返回两组答对数、翻转数与总答对数。\"\"\"\n    w, v, _ = train(rate, scale, swapped, steps)[-1]\n    def predict(x, sign):\n        return probability((w, v), x, sign * x * scale) >= 0.5\n\n    original = reverse = flips = 0\n    for x in (1, -1):\n        a, b = predict(x, 1), predict(x, -1)\n        original += int(a == (x == 1))\n        reverse += int(b == (x == 1))\n        flips += int(a != b)\n    correct = (10 - changed) * original + changed * reverse\n    return original, reverse, flips, correct\n\n\nif __name__ == \"__main__\":\n    g, checks, weights, p, value = one_step()\n    print(\"梯度与差分\", g, checks, \"新权重\", weights, \"喵的概率\", p)\n    assert all(isclose(a, b, abs_tol=1e-8) for a, b in zip(g, checks))\n    assert weights == (0.2, 0.4) and isclose(p, 1 / (1 + exp(-1)))\n    for r in (0, 1, 2):\n        print(\"训练换色对数\", r)\n        for i, row in enumerate(train(swapped=r)):\n            print(i, *(round(v, 5) for v in row))\n        print(\"原配色、换色、翻转、答对总数\", audit(swapped=r))\n    assert audit() == (2, 0, 2, 10)\n    assert audit(swapped=2) == (2, 2, 0, 20)\n    assert audit(scale=0) == (2, 2, 0, 20)\n    print(\"PASS card_model\")\n"
 }
+
+</script>
+<script>
+// 两个输入的逻辑回归。三节课都从同一对零权重开始，不需要联网或随机数。
+const CardModel=(()=>{
+  const rates=[0.1,0.4,1,2],scales=[0,1,2]
+  const defaults=[[0.4,2],[0.4,2,0,8],[0.4,2,0,8,5]]
+  const seq=n=>Array.from({length:n+1},(_,i)=>i)
+  const fmt=n=>String(+n.toFixed(4))
+  const pct=n=>(100*n).toFixed(1)+'%'
+  const prob=z=>1/(1+Math.exp(-z))
+  function sample(w,v,x,c){
+    const z=w*x+v*c,p=prob(z),error=p-(x===1?1:0)
+    return {z,p,gw:error*x,gv:error*c,loss:Math.log1p(Math.exp(-x*z))}
+  }
+  function step(rate,scale){
+    const {gw,gv}=sample(0,0,1,scale)
+    const w=-rate*gw,v=-rate*gv
+    const eps=1e-4
+    const checks=[[eps,0],[0,eps]].map(([a,b])=>
+      (sample(a,b,1,scale).loss-sample(-a,-b,1,scale).loss)/(2*eps))
+    const {z,p,loss}=sample(w,v,1,scale)
+    return {w,v,gw,gv,checks,z,p,loss}
+  }
+  function train(rate,scale,swapped,steps){
+    const cards=Array.from({length:8},(_,j)=>{
+      const x=j%2? -1:1
+      return [x,x*scale*(j<2*swapped?-1:1)]
+    })
+    let w=0,v=0
+    const history=[]
+    for(let n=0;n<=steps;n++){
+      const batch=cards.map(([x,c])=>sample(w,v,x,c))
+      const mean=k=>batch.reduce((sum,row)=>sum+row[k],0)/batch.length
+      const gw=mean('gw'),gv=mean('gv')
+      history.push({w,v,loss:mean('loss'),gw,gv})
+      if(n===steps)break
+      w-=rate*gw
+      v-=rate*gv
+    }
+    return history
+  }
+  function evaluate({w,v},scale,changed){
+    const rows=[1,-1].map(x=>{
+      const predictions=[1,-1].map(sign=>{
+        const {p}=sample(w,v,x,x*sign*scale)
+        const meow=p>=0.5
+        return {p,meow,correct:meow===(x===1)}
+      })
+      return {x,predictions,flips:predictions[0].meow!==predictions[1].meow}
+    })
+    const [original,reverse]=[0,1].map(k=>rows.filter(r=>r.predictions[k].correct).length)
+    const flips=rows.filter(r=>r.flips).length
+    return {rows,original,reverse,flips,correct:original*(10-changed)+reverse*changed}
+  }
+  function audit(rate,scale,swapped,steps,changed){
+    const weights=train(rate,scale,swapped,steps).at(-1)
+    return {...weights,...evaluate(weights,scale,changed)}
+  }
+  function carried(hash){
+    const match=/^#tutorial\/([89])\/lab\/(0\.1|0\.4|1|2)-([012])-([0-4])-([0-9]|1[0-9]|20)$/.exec(hash)
+    if(!match)return null
+    const values=match.slice(2).map(Number)
+    if(match[1]==='9')values.push(5)
+    return values
+  }
+  const replay=(id,values)=>{
+    const name=['one_step','train','audit'][id-7]
+    return `from card_model import ${name}\nprint(${name}(${values.join(', ')})${id===8?'[-1]':''})`
+  }
+  const hints=[
+    '两个参数为学习率和颜色倍数。输出依次为梯度、差分核对值、新权重、喵的概率和新损失。',
+    '依次传入学习率、颜色倍数、训练换色对数和轮数。最后一行是动物权重、颜色权重和平均损失。',
+    '最后一个参数是测验换色对数。依次返回原配色答对数、换色答对数、翻转的动物数、二十张测验卡的答对数。'
+  ]
+  const setup=([rate,k],options)=>options('学习率',0,rates,rate)+
+    options('颜色倍数',1,[[0,'0 · 忽略'],[1,'1 · 同尺度'],[2,'2 · 放大']],k)
+  const groups=(r,options)=>options('训练换色',2,seq(4).map(x=>[x,x+' / 4 对']),r)
+  const badge=(blue,animal)=>`<span class="cm-badge ${blue?'blue':'amber'}">${blue?'蓝':'橙'} · ${animal}</span>`
+  const metric=(name,value)=>`<div><small>${name}</small><strong>${value}</strong></div>`
+  const equation=text=>`<div class="tt-math">${text}</div>`
+  function first(values,options){
+    const [rate,k]=values
+    const {w,v,gw,gv,p,z,loss,checks}=step(rate,k)
+    const row=(name,input,g,next)=>`<div><b>${name}</b><span>${input}</span><span>${fmt(g)}</span><strong>${fmt(next)}</strong><span>${fmt(input*next)}</span></div>`
+    return `<div class="tt-fields">${setup(values,options)}</div>
+      <div class="cm-ribbon">${badge(true,'猫')}<span>目标 · 喵</span><b>从零更新一次</b></div>
+      <div class="cm-grid">
+        <div><b>线索</b><b>输入</b><b>梯度</b><b>新权重</b><b>贡献</b></div>
+        ${row('动物',1,gw,w)}${row('颜色',k,gv,v)}
+      </div>
+      <div class="cm-meter"><span>更新前</span><i><em style="width:50%"></em></i><b>50.0%</b></div>
+      <div class="cm-meter after"><span>更新后</span><i><em style="width:${pct(p)}"></em></i><b>${pct(p)}</b></div>
+      ${equation(`“喵”的新分数 = ${fmt(w)} × 1 + ${fmt(v)} × ${k} = ${fmt(z)}\n“喵”的概率 = 1 ÷ (1 + exp(−${fmt(z)})) ≈ ${fmt(p)}\n自然对数损失　0.6931 → ${fmt(loss)}`)}
+      <details><summary>用两次试算核对每个梯度</summary>
+        <p>从零出发，只把一个权重分别调到 +0.0001 和 −0.0001。用两次损失的差除以 0.0002，检查方向和大小。</p>
+        ${['动物','颜色'].map((label,i)=>{
+          const a=i?0:0.0001,b=i?0.0001:0
+          return `<p>${label}　(${sample(a,b,1,k).loss.toFixed(8)} − ${sample(-a,-b,1,k).loss.toFixed(8)}) ÷ 0.0002 ≈ ${fmt(checks[i])}</p>`
+        }).join('')}</details>
+      <a class="tt-more" href="#tutorial/8/lab/${rate}-${k}-0-1">保留学习率和颜色倍数，换八张卡训练 →</a>`
+  }
+  function chart(history){
+    const end=history.length-1
+    const top=Math.max(0.8,...history.map(s=>s.loss))*1.05
+    const x=i=>42+408*i/Math.max(1,end),y=v=>144-124*v/top
+    return `<svg class="cm-curve" viewBox="0 0 480 176" role="img" aria-label="平均训练损失从 ${fmt(history[0].loss)} 变为 ${fmt(history[end].loss)}，共 ${end} 轮">
+      ${[0,top/2,top].map(t=>`<path d="M42 ${y(t)}H450" stroke="#d9e5e4" stroke-dasharray="4 4"/><text x="34" text-anchor="end" y="${y(t)+5}">${t.toFixed(2)}</text>`).join('')}
+      <polyline points="${history.map((s,i)=>x(i)+','+y(s.loss)).join(' ')}" fill="none" stroke="#12695e" stroke-width="3" stroke-linejoin="round"/>
+      ${history.map((s,i)=>`<circle cx="${x(i)}" cy="${y(s.loss)}" r="${i===end?5:3.2}" fill="${i===end?'#bb501f':'#12695e'}"><title>第 ${i} 轮 · ${fmt(s.loss)}</title></circle>`).join('')}
+      ${[...new Set([0,Math.floor(end/2),end])].map(i=>`<text text-anchor="middle" x="${x(i)}" y="166">${i} 轮</text>`).join('')}
+    </svg>`
+  }
+  function ledger(history){
+    const rows=history.map(({w,v,loss},i)=>{
+      const delta=i?v-history[i-1].v:0
+      const change=i?(delta>0?'+':'')+delta.toFixed(5):'—'
+      return `<tr><th scope="row">${i}</th><td>${fmt(w)}</td><td>${fmt(v)}</td>
+        <td class="${delta<0?'down':''}">${change}</td><td>${fmt(loss)}</td></tr>`
+    })
+    return `<details class="cm-record"><summary>逐轮明细 · 权重和平均损失</summary>
+      <small>变化量 = 本轮 v − 上轮 v。负值用棕色标出。各列分别舍入。</small>
+      <table><thead><tr><th scope="col">轮</th><th scope="col">动物 w</th><th scope="col">颜色 v</th><th scope="col">v 变化量</th><th scope="col">损失</th></tr></thead>
+      <tbody>${rows.join('')}</tbody></table></details>`
+  }
+  function second(values,options){
+    const [rate,k,r,n]=values
+    const history=train(...values),now=history.at(-1)
+    const {w,v,loss}=now
+    const last=history.at(-2)
+    const progress=(name,weight,g)=>`${name}　${fmt(weight)} − ${rate} × (${fmt(g)}) ≈ ${fmt(weight-rate*g)}`
+    return `<div class="tt-fields">${setup(values,options)}${groups(r,options)}</div>
+      <div class="cm-cards">${[0,1,2,3].map(i=>`<div>${badge(i>=r,'猫')}${badge(i<r,'狗')}</div>`).join('')}</div>
+      <div class="cm-controls">${options('已训练',3,seq(20).map(x=>[x,x+' 轮']),n)}
+        ${[[-1,'退一轮'],[1,'训练一轮'],[5,'加 5 轮']].map(([d,title])=>`<button class="btn" data-cm-add="${d}" ${n+d<0||n+d>20?'disabled':''}>${title}</button>`).join('')}</div>
+      <div class="cm-metrics">${metric('动物权重 w',fmt(w))}${metric('颜色权重 v',fmt(v))}${metric('平均损失',fmt(loss))}</div>
+      <div class="tt-caption">平均训练损失 · 第 0 至第 ${n} 轮</div>${chart(history)}${ledger(history)}
+      ${equation(last?`第 ${n} 轮 · 先平均八个梯度，再更新\n${progress('w',last.w,last.gw)}\n${progress('v',last.v,last.gv)}`:'尚未更新。每张卡的两种答案各有 50% 的概率。')}
+      <small>每次更改设置都会从零按新条件重算到选定轮数。数值显示到小数点后四位，计算使用未舍入的值。</small>
+      <a class="tt-more" href="#tutorial/9/lab/${values.join('-')}">带着本轮模型做换色测试 →</a>`
+  }
+  function third(values,options){
+    const [rate,k,r,n,changed]=values
+    const {rows,w,v,original,reverse,flips,correct}=audit(...values)
+    const control=audit(rate,k,2,n,changed)
+    const tile=(x,{p,meow,correct},j)=>`<div class="cm-answer ${correct?'hit':'miss'}">
+      ${badge((x===1)===(j===0),x===1?'猫':'狗')}
+      <strong>${meow?'喵':'汪'} · ${correct?'对':'错'}</strong>
+      <small>喵 ${pct(p)}</small></div>`
+    const interpret=n===0?'权重全为零，遇到平局统一猜“喵”。翻转少也可能只是一直答同一个字。':
+      flips===2?'两种动物都随贴纸改变答案。分开看两组成绩，能找到哪种配色更容易答错。':
+      flips===1?'有一种动物换色后改了答案。留意分数为零时，模型按约定猜“喵”。':
+      k*v===0?'颜色项对分数没有贡献。检查上面的四张卡，确认两种动物都能答对。':
+      '答案没有翻转，但“喵”的概率仍可能改变。还要比较换色前后的分数。'
+    return `<div class="tt-fields">${setup(values,options)}${groups(r,options)}${options('训练轮数',3,seq(20),n)}</div>
+      <div class="cm-ribbon"><span>固定权重　w = ${fmt(w)}，v = ${fmt(v)}</span></div>
+      <div class="cm-tests"><b>原配色</b><b>交换贴纸</b>
+      ${rows.map(({x,predictions})=>predictions.map((a,j)=>tile(x,a,j)).join('')).join('')}</div>
+      <div class="cm-metrics">${metric('原配色答对',original+' / 2')}${metric('换色答对',reverse+' / 2')}${metric('答案翻转',flips+' / 2')}</div>
+      <p>${interpret}</p>
+      <div class="tt-fields">${options('只改测验组成 · 每对一猫一狗',4,seq(10).map(i=>[i,'原配色 '+(10-i)+' 对　换色 '+i+' 对']),changed)}</div>
+      ${equation(`答对 ${10-changed} × ${original} + ${changed} × ${reverse} = ${correct} 张\n本轮模型　${correct}/20（${5*correct}%）\n对照模型　${control.correct}/20（${5*control.correct}%）`)}
+      <small>对照模型固定用两对原配色和两对换色卡重新训练。学习率、颜色倍数、轮数和测验组成相同。十对卡只用于模拟配色比例。</small>
+      <a class="tt-more" href="#tutorial/8/lab/${values.slice(0,4).join('-')}">用当前训练设置回看损失曲线 →</a>`
+  }
+  function draw(id,values,options){
+    return `<div class="cm-board">${[first,second,third][id-7](values,options)}</div>`
+  }
+  return {defaults,hints,step,train,audit,carried,replay,draw}
+})()
 
 </script>
 <script>
@@ -4153,10 +4640,11 @@ const TutorialLabs=(()=>{
       <small>保留数含第一张“小猫”。只评回答时，问题仍在前缀中。忽略结束标记只改变计分范围。</small>`
   }
 
-  const defaults=[[3,1],[0,0,1,0,0,0],[3,1,30,0],[4,2,2],[2,0],[2,4,8,2],[1,5,1,8]]
+  const defaults=[[3,1],[0,0,1,0,0,0],[3,1,30,0],[4,2,2],[2,0],[2,4,8,2],[1,5,1,8],...CardModel.defaults]
   const plots=[plotTree,plotCNN,plotRope,plotRank,plotBpe,plotPredict,plotMask]
   // 用可直接粘贴到 Python 交互环境的调用重现实验。网页本身不执行 Python。
   function replay(i,v){
+    if(i>=7)return CardModel.replay(i,v)
     switch(i){
       case 0:return `from tree import gains\nprint(gains(${v[1]})[${v[0]-1}])`
       case 1:return `from convolution import feature_map\noutput = feature_map(${v.slice(0,4).join(', ')})\nprint(output[${v[4]}][${v[5]}])`
@@ -4168,7 +4656,8 @@ const TutorialLabs=(()=>{
     }
   }
   function draw(i,v=defaults[i]){
-    return plots[i](v)+`<details class="tt-replay"><summary>用当前参数复算</summary>
+    const diagram=i>=7?CardModel.draw(i,v,options):plots[i](v)
+    return diagram+`<details class="tt-replay"><summary>用当前参数复算</summary>
       <p>下载本课的 Python 文件，在同一目录打开 Python 交互环境，粘贴以下代码。列表下标从 0 开始。${[
         '返回所选分界线的下降量。None 表示该分法不可用。',
         '前两个参数控制横向边缘和交换黑白，1 表示开启，0 表示关闭。最后一行取出选中格的值。',
@@ -4176,13 +4665,14 @@ const TutorialLabs=(()=>{
         '最后一个参数从 0 到 2，依次代表三种选法。输出包含入选编号和有证据的字段。',
         '参数依次为合并轮数和待切文本的下标。输出包含合并记录和切分结果。',
         '依次填入四个目标概率的分母。输出为各项损失、续写概率、平均损失和困惑度。',
-        '前四个参数为只评回答、保留卡片数、结束标记计分和“喵”的概率分母。开关用 1 表示开启。可选列表依次给出“怎么”“叫”和结束标记的概率分母。'
+        '前四个参数为只评回答、保留卡片数、结束标记计分和“喵”的概率分母。开关用 1 表示开启。可选列表依次给出“怎么”“叫”和结束标记的概率分母。',
+        ...CardModel.hints
       ][i]}</p><pre><code>${replay(i,v)}</code></pre>
       <button class="plain" data-tt-download="${i}">下载本课 Python 文件</button></details>`
   }
   function carried(hash){
     const match=/^#tutorial\/6\/lab\/(\d+-\d+-\d+-\d+)$/.exec(hash)
-    if(!match)return null
+    if(!match)return CardModel.carried(hash)
     const ds=match[1].split('-').map(Number)
     return ds.every(d=>fractions.some(([v])=>v===d))?ds:null
   }
@@ -4192,15 +4682,15 @@ const TutorialLabs=(()=>{
     const i=Number(lab.dataset.lesson)
     let values=defaults[i].slice()
     function redraw(selector){
-      const opened=lab.querySelector('.tt-replay').open
+      const expanded=[...lab.querySelectorAll('details')].map(d=>d.open)
       lab.innerHTML=draw(i,values)
-      lab.querySelector('.tt-replay').open=opened
+      lab.querySelectorAll('details').forEach((d,n)=>{d.open=!!expanded[n]})
       lab.querySelector(selector)?.focus({preventScroll:true})
     }
     const incoming=carried(location.hash)
     if(incoming){
       const [a,b,d,c]=incoming
-      values=[1,5,1,d,[a,b,c]]
+      values=i===6?[1,5,1,d,[a,b,c]]:incoming
       lab.innerHTML=draw(i,values)
     }
     lab.onchange=e=>{
@@ -4214,6 +4704,12 @@ const TutorialLabs=(()=>{
       const target=e.target.closest('button')
       if(!target||target.hasAttribute('data-tt-download'))return
       const {ttSplit,ttCell,ttShift}=target.dataset
+      if(target.dataset.cmAdd){
+        values[3]+=Number(target.dataset.cmAdd)
+        redraw('[data-cm-add="'+target.dataset.cmAdd+'"]:enabled')
+        if(!lab.contains(document.activeElement))lab.querySelector('[data-tt-field="3"]').focus({preventScroll:true})
+        return
+      }
       if(target.dataset.ttStep){
         values[0]+=Number(target.dataset.ttStep)
         redraw('[data-tt-step="'+target.dataset.ttStep+'"]:enabled')
@@ -4226,7 +4722,7 @@ const TutorialLabs=(()=>{
       redraw(ttShift!==undefined?'[data-tt-shift]':'[aria-pressed=true]')
     }
     document.querySelector('#tt-reset').onclick=()=>{
-      if(carried(location.hash))history.replaceState(null,'','#tutorial/6/lab')
+      if(carried(location.hash))history.replaceState(null,'','#tutorial/'+i+'/lab')
       values=defaults[i].slice()
       redraw('select')
     }
@@ -4252,22 +4748,27 @@ const Tutorials=(()=>{
     answer(i,j)!==undefined&&answer(i,j)!==q[2]?[[i,j]]:[]))
   function listing(){
     return list.map((t,i)=>({key:key(i),label:'专题长课 '+num(i)+' · '+t.short,title:t.title,
-      search:[t.tag,t.aim,t.intro,...t.chapters.flat(),t.task,...t.quiz.flat(2)].join(' ')}))
+      search:[trackOf(i)?.name,t.tag,t.aim,t.intro,...t.chapters.flat(),t.task,...t.quiz.flat(2)].join(' ')}))
   }
-  const series=[4,5,6]
+  const tracks=[
+    {ids:[4,5,6],name:'从分词到微调',title:'一句话怎样变成训练样本？'},
+    {ids:[7,8,9],name:'从训练到检验',title:'模型认出了动物，还是记住了贴纸？'}
+  ]
+  const trackOf=i=>tracks.find(t=>t.ids.includes(i))
   function sequence(i){
-    if(!series.includes(i))return ''
-    return `<div class="tt-series" aria-label="从分词到微调">${series.map((n,j)=>
+    const track=trackOf(i)
+    if(!track)return ''
+    return `<div class="tt-series" aria-label="${track.name}">${track.ids.map((n,j)=>
       n===i?`<b aria-current="step">${j+1}　${list[n].short}</b>`:link(key(n),(j+1)+'　'+list[n].short)).join('')}</div>`
   }
   function strip(labs=false){
     const card=(t,i)=>
-      link(key(i)+(labs?'/lab':''),`<small>阶段 ${num(t.stage)} · ${t.short}</small>
+      link(key(i)+(labs?'/lab':''),`<small>${trackOf(i)?'第 '+(trackOf(i).ids.indexOf(i)+1)+' 课':'阶段 '+num(t.stage)} · ${t.short}</small>
         <b>${t.title}</b><span>${labs?'动手验证':'已答对 '+score(i)+' / 3'} ${icon('arrow',16)}</span>`)
     return `<section class="tt-strip"><h2>${labs?'专题实验':'专题长课'}</h2>
-      <div class="tt-track"><div><small>系列课 · 从分词到微调</small><b>一句话怎样变成训练样本？</b></div>
-        ${series.map(i=>card(list[i],i)).join('')}</div>
-      <div>${list.map((t,i)=>series.includes(i)?'':card(t,i)).join('')}</div></section>`
+      ${tracks.map(t=>`<div class="tt-track ${t.ids[0]===7?'cm-track':''}"><div><small>系列课 · ${t.name}</small><b>${t.title}</b></div>
+        ${t.ids.map(i=>card(list[i],i)).join('')}</div>`).join('')}
+      <div>${list.map((t,i)=>trackOf(i)?'':card(t,i)).join('')}</div></section>`
   }
   function related(id,j){
     const i=list.findIndex(t=>pathOrder[t.stage]===id&&t.base===j)
@@ -4295,22 +4796,24 @@ const Tutorials=(()=>{
       <div id="tt-lab" data-lesson="${i}">${TutorialLabs.draw(i)}</div></section>`
   }
   function page(i){
-    const t=list[i],base=pathOrder[t.stage]
+    const t=list[i],base=pathOrder[t.stage],series=trackOf(i)?.ids
     const parts=t.chapters.map(([title],j)=>[num(j)+'　'+title,'chapter-'+j])
     parts.splice(t.labAt+1,0,['动手验证','experiment'])
     parts.push(['Python 复现','code'],['随堂练习','quiz'],['随课笔记','notes'])
     return `${back('library','课程与笔记')}<div class="tt-layout">
       <aside class="tt-toc"><b>${t.short}</b>${parts.map(([label,id])=>`<button data-tt-go="${id}">${label}</button>`).join('')}
       <select aria-label="跳到本课小节" id="tt-jump"><option value="">本课目录 · 跳到小节</option>${parts.map(([label,id])=>`<option value="${id}">${label}</option>`).join('')}</select></aside>
-      <article class="paper tt-article"><div class="kicker">专题长课 ${num(i)}　·　阶段 ${num(t.stage)} 选学</div>
+      <article class="paper tt-article"><div class="kicker">专题长课 ${num(i)}　·　${trackOf(i)?.name||("阶段 "+num(t.stage)+" 选学")}</div>
       <h1>${t.title}</h1>${toolsForLesson(key(i))}${sequence(i)}<p class="lead">${t.intro}</p>
       <div class="readgoal"><b>学习目标</b>${t.aim}</div>
-      <p>${link('lesson/'+base+'/'+t.base,'先修课 · '+units[base].lessons[t.base][0]+' →','plain')}</p>
+      <p>${link('lesson/'+base+'/'+t.base,'先修课 · 阶段 '+num(t.stage)+' · '+units[base].lessons[t.base][0]+' →','plain')}</p>
       ${t.chapters.map(([title,a,b,c,example],j)=>`<section id="tt-chapter-${j}">
         <h2><span>${num(j)}</span>${title}</h2><p>${a}</p><p>${b}</p><p>${c}</p>
         <div class="tt-math">${esc(example)}</div></section>${j===t.labAt?lab(t,i):''}`).join('')}
-      ${i===6?link('transformer','想看参数怎样更新？去 Transformer 实验室训练一个小模型 →','tt-more'):''}
+      ${i===6?link(key(7),'接着学 · 亲手更新两个权重，看看概率从哪里来 →','tt-more'):''}
+      ${i===6||i===9?link('transformer','想看参数怎样更新？去 Transformer 实验室训练一个小模型 →','tt-more'):''}
       <section id="tt-code"><h2>用 Python 复现</h2>
+        ${i>=7?'<p>三节课共用一个文件。本节对应 <code>'+['one_step','train','audit'][i-7]+'()</code>。展开实验下方的「用当前参数复算」，就能取到这次的调用代码。</p>':''}
         <p>下载后，在文件所在目录运行 <code>python ${t.file}</code>。只需 Python 3 标准库。看到 PASS 表示示例通过自检。</p>
         <details><summary>展开完整代码</summary><pre><code>${esc(tutorialCode[t.file])}</code></pre></details>
         <button class="btn" data-tt-download="${i}">${icon('down',16)}下载 ${t.file}</button></section>
@@ -4318,7 +4821,7 @@ const Tutorials=(()=>{
         ${t.quiz.map((_,j)=>question(i,j)).join('')}
         <button data-tt-redo="${i}" class="plain">再练本节已答对的题</button></section>
       <section id="tt-notes">${notes(key(i))}</section>
-      <div class="actions">${series.includes(i)&&i!==series.at(-1)?link(key(i+1),'接着学 · '+list[i+1].short+' →','btn primary'):link('library','返回课程库','btn')}${link('lesson/'+base+'/'+t.base,'回到阶段 '+num(t.stage),'btn')}</div>
+      <div class="actions">${series&&i!==series.at(-1)?link(key(i+1),'接着学 · '+list[i+1].short+' →','btn primary'):link('library','返回课程库','btn')}${link('lesson/'+base+'/'+t.base,'回到阶段 '+num(t.stage),'btn')}</div>
       </article></div>`
   }
   function jump(id){

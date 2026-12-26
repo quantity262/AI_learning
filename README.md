@@ -25,15 +25,20 @@ Record my journey of AI_learning
 
 ### 专题长课
 
-从学习地图下方或「课程库 → 专题长课」进入。七节选学课各自用同一组数据贯穿讲解、互动实验和 Python 复算。每节有三道随堂题，错题会进入错题本。选择「互动实验 → 专题实验」可以直接开始操作。
+从学习地图下方或「课程库 → 专题长课」进入。十节选学课各自用同一组数据贯穿讲解、互动实验和 Python 复算。每节有三道随堂题，错题会进入错题本。选择「互动实验 → 专题实验」可以直接开始操作。
 
 **系列课 · 从分词到微调** 用“小猫怎么叫”和回答“喵”串联三个实验。按顺序学时，第一节停在两轮合并，第二节把“喵”的概率从 1/8 调到 1/2，再点「带着这四个概率去做微调实验」。同一份预测在全部计分时平均损失为 1.25 比特，只评回答及结束标记时为 1 比特。
+
+**系列课 · 从训练到检验** 接着上面的猫狗问答，从手动指定概率过渡到用两个权重算出概率。先让每只猫都贴蓝色、每只狗都贴橙色。用默认设置训练八轮，原配色两张都答对，交换颜色后两张都答错。再将训练换色改成一对，对照两次测试的结果。三节共用 [card_model.py](知微AI/tutorials/card_model.py)，可以独立复算。模型使用给定的动物编码和贴纸信息，不处理照片。
 
 | 接在哪一节后面 | 动手做什么 | Python 示例 |
 | --- | --- | --- |
 | 06 文字如何变成 Token | 逐轮统计相邻对，按学到的 BPE 规则切分新句子 | [mini_bpe.py](知微AI/tutorials/mini_bpe.py) |
 | 08 预训练在学什么 | 将五张卡错开一格，计算四个目标的交叉熵和困惑度 | [next_token.py](知微AI/tutorials/next_token.py) |
 | 08 指令微调与偏好对齐 | 切换计分范围，检查截断后是否还有有效目标 | [answer_mask.py](知微AI/tutorials/answer_mask.py) |
+| 05 反向传播与参数更新 | 用一张蓝色猫卡算出梯度，观察“喵”的概率怎样改变 | [one_step](知微AI/tutorials/card_model.py) |
+| 03 用矩阵一次算完整批 | 逐轮训练八张卡，核对两个权重和损失曲线 | [train](知微AI/tutorials/card_model.py) |
+| 12 怎样证明新版本更好？ | 固定模型，只改贴纸和测验组成，比较分组成绩和答案翻转 | [audit](知微AI/tutorials/card_model.py) |
 | 04 欠拟合与过拟合 | 比较决策树的七个切分点，找出相同得分下不同的错例 | [tree.py](知微AI/tutorials/tree.py) |
 | 05 前向传播与输出 | 点选卷积输出格，追踪九个像素各自的贡献 | [convolution.py](知微AI/tutorials/convolution.py) |
 | 07 注意力里的 Q、K、V | 同时移动两个位置，观察 RoPE 旋转后的点积 | [rope.py](知微AI/tutorials/rope.py) |
@@ -49,7 +54,7 @@ Record my journey of AI_learning
 
 ### 进阶实战
 
-在顶部进入「进阶实战」，或从阶段卡片下方进入对应进阶课。每个阶段有两节进阶课，共用一组可调参数的实验。全站共 75 节课、39 个互动实验与推导、157 道自动判分题。另有 12 组动画、独立的 Transformer 训练实验室和 10 个结课案例。
+在顶部进入「进阶实战」，或从阶段卡片下方进入对应进阶课。每个阶段有两节进阶课，共用一组可调参数的实验。全站共 78 节课、42 个互动实验与推导、166 道自动判分题。另有 12 组动画、独立的 Transformer 训练实验室和 10 个结课案例。
 
 试试第 04 阶段的 K-Means。把更新轮数调到 8，保留「左侧集中」并点「保存对照」，然后改为「三处分散」。展开对照图，找出哪些点换了组。两次簇内平方和约为 42.67 和 17.77。
 
@@ -70,10 +75,10 @@ Record my journey of AI_learning
 | 图解总览 | 12 组可播放、可拖动进度、可并排对照的原理演示 |
 | 从向量到生成 | 8 节精讲、8 个互动推导和 16 道计算题 |
 | 进阶实战 | 24 节进阶课、12 个可保存对照的实验、24 道计算题 |
-| 专题长课 | 7 节课、7 个互动实验、21 道随堂题，支持按当前参数复算 |
+| 专题长课 | 10 节课、10 个互动实验、30 道随堂题，支持按当前参数复算 |
 | 编程项目 | 阅读时间预测、手写二分类器、检索评测、Java 回答校验 |
 | 模拟面试 | 12 道情境题，含分步提示、逐项自评、追问与复盘导出 |
-| Python 练习 | 27 段示例，只使用标准库 |
+| Python 练习 | 30 段示例，只使用标准库 |
 
 三个学习区依次覆盖人工智能基础、AI 数学、Python 与 AI 编程、机器学习、深度学习、自然语言处理、Transformer、大语言模型、大模型应用开发、RAG、Agent 与 MCP、AI 工程实战。
 
@@ -98,6 +103,7 @@ python -X utf8 知微AI/tutorials/rerank.py
 python -X utf8 知微AI/tutorials/mini_bpe.py
 python -X utf8 知微AI/tutorials/next_token.py
 python -X utf8 知微AI/tutorials/answer_mask.py
+python -X utf8 知微AI/tutorials/card_model.py
 python -X utf8 知微AI/projects/baseline.py
 python -X utf8 知微AI/projects/classifier.py
 python -X utf8 知微AI/projects/retrieval.py

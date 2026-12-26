@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 const vm = require('node:vm')
-const scripts = ['content','language','art','labs','examples','extensions','deep-content','deep-labs','study','curriculum','applied-labs','visuals','advanced-content','advanced-labs','project-files','advanced','interview','guide','lesson-cases','casebook','explanations','tutorial-content','tutorial-code','tutorial-labs','tutorials']
+const scripts = ['content','language','art','labs','examples','extensions','deep-content','deep-labs','study','curriculum','applied-labs','visuals','advanced-content','advanced-labs','project-files','advanced','interview','guide','lesson-cases','casebook','explanations','tutorial-content','tutorial-code','card-model','tutorial-labs','tutorials']
 const context = vm.createContext({})
 for(const name of scripts){
   const file=path.join(__dirname,name+'.js')
@@ -214,9 +214,10 @@ for(const [i,{file,solution,starter}] of projectFiles.entries()){
   assert.match(starter,/PASS /)
 }
 const {tutorialContent,tutorialCode,TutorialLabs,Tutorials}=vm.runInContext('({tutorialContent,tutorialCode,TutorialLabs,Tutorials})',context)
-assert.equal(tutorialContent.length,7)
-assert.equal(new Set(tutorialContent.map(t=>t.file)).size,tutorialContent.length)
-assert.equal(Object.keys(lessonBody).length+tutorialContent.length,75)
+assert.equal(tutorialContent.length,10)
+assert.deepEqual([...new Set(tutorialContent.map(t=>t.file))].sort(),Object.keys(tutorialCode).sort())
+assert.equal(new Set(tutorialContent.map(t=>t.stage+'-'+t.base)).size,tutorialContent.length)
+assert.equal(Object.keys(lessonBody).length+tutorialContent.length,78)
 const bodySizes=[]
 for(const [i,t] of tutorialContent.entries()){
   assert.ok(api.units[api.pathOrder[t.stage]].lessons[t.base])
@@ -240,9 +241,9 @@ for(const [i,t] of tutorialContent.entries()){
   assert.equal(tutorialCode[t.file],fs.readFileSync(path.join(__dirname,'tutorials',t.file),'utf8'))
   assert.ok(api.safeStudy({...api.studyData(),notes:{['tutorial/'+i]:'记录'},stars:{['tutorial/'+i]:true}}))
 }
-assert.ok(!api.safeStudy({...api.studyData(),notes:{'tutorial/7':'无效'}}))
-for(const v of [undefined,{}, {'0-0':1,'3-2':2,'6-0':1}])assert.ok(Tutorials.valid(v))
-for(const v of [[],null,{'0-3':1},{'7-0':1},{'06-0':1},{'0-0':-1},{'0-0':3},{'0-0':'0'}])assert.ok(!Tutorials.valid(v))
+assert.ok(!api.safeStudy({...api.studyData(),notes:{'tutorial/10':'无效'}}))
+for(const v of [undefined,{}, {'0-0':1,'3-2':2,'6-0':1,'9-2':1}])assert.ok(Tutorials.valid(v))
+for(const v of [[],null,{'0-3':1},{'10-0':1},{'06-0':1},{'0-0':-1},{'0-0':3},{'0-0':'0'}])assert.ok(!Tutorials.valid(v))
 near(TutorialLabs.tree(3,1).gains[2],.3)
 assert.equal(TutorialLabs.tree(3,4).gains[2],null)
 assert.equal(TutorialLabs.tree(5,1).mistakes.join(), '4')
@@ -262,5 +263,20 @@ assert.equal(TutorialLabs.carried('#tutorial/6/lab/2-4-8-2').join(), '2,4,8,2')
 for(const invalid of ['1-0-1-2','1-2-3-4','1-2-4','1-2-4-8-16','2-2-2-2<script>']){
   assert.equal(TutorialLabs.carried('#tutorial/6/lab/'+invalid),null)
 }
+assert.equal(TutorialLabs.carried('#tutorial/8/lab/0.4-2-0-1').join(),'0.4,2,0,1')
+assert.equal(TutorialLabs.carried('#tutorial/9/lab/0.1-0-4-20').join(),'0.1,0,4,20,5')
+for(const hash of ['#tutorial/9/lab/1-2-4-21','#tutorial/9/lab/1-3-4-8','#tutorial/8/lab/1-2-5-0','#tutorial/8/lab/0.2-1-0-8','#tutorial/7/lab/1-1-0-8']){
+  assert.equal(TutorialLabs.carried(hash),null)
+}
+const model=vm.runInContext('CardModel',context)
+near(model.step(0.4,2).p,0.73105857863)
+assert.equal(model.train(0.4,2,0,8)[8].loss.toFixed(5),'0.05851')
+for(const [r,changed,correct,flips] of [[0,1,18,2],[0,9,2,2],[1,5,20,0],[2,5,20,0]]){
+  const result=model.audit(.4,2,r,8,changed)
+  assert.equal(result.correct,correct)
+  assert.equal(result.flips,flips)
+}
+assert.equal(model.audit(.4,1,0,8,5).flips,1)
+assert.equal(model.audit(.4,2,0,0,5).correct,10)
 console.log('专题长课正文字符数',bodySizes,'合计',bodySizes.reduce((a,b)=>a+b))
-console.log('通过 60 道题回顾映射、12 阶段、75 节课程、12 组图解、39 个实验与推导、4 套项目文件、12 个面试案例、采样与存储结构')
+console.log('通过 60 道题回顾映射、12 阶段、78 节课程、12 组图解、42 个实验与推导、4 套项目文件、12 个面试案例、采样与存储结构')

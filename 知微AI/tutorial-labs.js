@@ -242,10 +242,11 @@ const TutorialLabs=(()=>{
       <small>保留数含第一张“小猫”。只评回答时，问题仍在前缀中。忽略结束标记只改变计分范围。</small>`
   }
 
-  const defaults=[[3,1],[0,0,1,0,0,0],[3,1,30,0],[4,2,2],[2,0],[2,4,8,2],[1,5,1,8]]
+  const defaults=[[3,1],[0,0,1,0,0,0],[3,1,30,0],[4,2,2],[2,0],[2,4,8,2],[1,5,1,8],...CardModel.defaults]
   const plots=[plotTree,plotCNN,plotRope,plotRank,plotBpe,plotPredict,plotMask]
   // 用可直接粘贴到 Python 交互环境的调用重现实验。网页本身不执行 Python。
   function replay(i,v){
+    if(i>=7)return CardModel.replay(i,v)
     switch(i){
       case 0:return `from tree import gains\nprint(gains(${v[1]})[${v[0]-1}])`
       case 1:return `from convolution import feature_map\noutput = feature_map(${v.slice(0,4).join(', ')})\nprint(output[${v[4]}][${v[5]}])`
@@ -257,7 +258,8 @@ const TutorialLabs=(()=>{
     }
   }
   function draw(i,v=defaults[i]){
-    return plots[i](v)+`<details class="tt-replay"><summary>用当前参数复算</summary>
+    const diagram=i>=7?CardModel.draw(i,v,options):plots[i](v)
+    return diagram+`<details class="tt-replay"><summary>用当前参数复算</summary>
       <p>下载本课的 Python 文件，在同一目录打开 Python 交互环境，粘贴以下代码。列表下标从 0 开始。${[
         '返回所选分界线的下降量。None 表示该分法不可用。',
         '前两个参数控制横向边缘和交换黑白，1 表示开启，0 表示关闭。最后一行取出选中格的值。',
@@ -265,13 +267,14 @@ const TutorialLabs=(()=>{
         '最后一个参数从 0 到 2，依次代表三种选法。输出包含入选编号和有证据的字段。',
         '参数依次为合并轮数和待切文本的下标。输出包含合并记录和切分结果。',
         '依次填入四个目标概率的分母。输出为各项损失、续写概率、平均损失和困惑度。',
-        '前四个参数为只评回答、保留卡片数、结束标记计分和“喵”的概率分母。开关用 1 表示开启。可选列表依次给出“怎么”“叫”和结束标记的概率分母。'
+        '前四个参数为只评回答、保留卡片数、结束标记计分和“喵”的概率分母。开关用 1 表示开启。可选列表依次给出“怎么”“叫”和结束标记的概率分母。',
+        ...CardModel.hints
       ][i]}</p><pre><code>${replay(i,v)}</code></pre>
       <button class="plain" data-tt-download="${i}">下载本课 Python 文件</button></details>`
   }
   function carried(hash){
     const match=/^#tutorial\/6\/lab\/(\d+-\d+-\d+-\d+)$/.exec(hash)
-    if(!match)return null
+    if(!match)return CardModel.carried(hash)
     const ds=match[1].split('-').map(Number)
     return ds.every(d=>fractions.some(([v])=>v===d))?ds:null
   }
@@ -281,15 +284,15 @@ const TutorialLabs=(()=>{
     const i=Number(lab.dataset.lesson)
     let values=defaults[i].slice()
     function redraw(selector){
-      const opened=lab.querySelector('.tt-replay').open
+      const expanded=[...lab.querySelectorAll('details')].map(d=>d.open)
       lab.innerHTML=draw(i,values)
-      lab.querySelector('.tt-replay').open=opened
+      lab.querySelectorAll('details').forEach((d,n)=>{d.open=!!expanded[n]})
       lab.querySelector(selector)?.focus({preventScroll:true})
     }
     const incoming=carried(location.hash)
     if(incoming){
       const [a,b,d,c]=incoming
-      values=[1,5,1,d,[a,b,c]]
+      values=i===6?[1,5,1,d,[a,b,c]]:incoming
       lab.innerHTML=draw(i,values)
     }
     lab.onchange=e=>{
@@ -303,6 +306,12 @@ const TutorialLabs=(()=>{
       const target=e.target.closest('button')
       if(!target||target.hasAttribute('data-tt-download'))return
       const {ttSplit,ttCell,ttShift}=target.dataset
+      if(target.dataset.cmAdd){
+        values[3]+=Number(target.dataset.cmAdd)
+        redraw('[data-cm-add="'+target.dataset.cmAdd+'"]:enabled')
+        if(!lab.contains(document.activeElement))lab.querySelector('[data-tt-field="3"]').focus({preventScroll:true})
+        return
+      }
       if(target.dataset.ttStep){
         values[0]+=Number(target.dataset.ttStep)
         redraw('[data-tt-step="'+target.dataset.ttStep+'"]:enabled')
@@ -315,7 +324,7 @@ const TutorialLabs=(()=>{
       redraw(ttShift!==undefined?'[data-tt-shift]':'[aria-pressed=true]')
     }
     document.querySelector('#tt-reset').onclick=()=>{
-      if(carried(location.hash))history.replaceState(null,'','#tutorial/6/lab')
+      if(carried(location.hash))history.replaceState(null,'','#tutorial/'+i+'/lab')
       values=defaults[i].slice()
       redraw('select')
     }

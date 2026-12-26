@@ -32,14 +32,16 @@ checks.forEach((pair,n)=>pair.forEach((value,j)=>{
 console.log('24 道进阶题复算通过')
 
 // 每个实验都用 Python 独立复算，覆盖网页的全部参数组合。
+vm.runInContext(fs.readFileSync(path.join(__dirname,'card-model.js'),'utf8'),ctx)
+const cardModel=vm.runInContext('CardModel',ctx)
 vm.runInContext(fs.readFileSync(path.join(__dirname,'tutorial-labs.js'),'utf8'),ctx)
 const experiments=vm.runInContext('TutorialLabs',ctx)
 function python(args,input){
   return execFileSync(process.env.PYTHON||'python',['-I','-B','-X','utf8',...args],{
-    encoding:'utf8',timeout:10000,cwd:path.join(__dirname,'tutorials'),input
+    encoding:'utf8',timeout:20000,maxBuffer:4*1024*1024,cwd:path.join(__dirname,'tutorials'),input
   })
 }
-for(const name of ['tree','convolution','rope','rerank','mini_bpe','next_token','answer_mask']){
+for(const name of ['tree','convolution','rope','rerank','mini_bpe','next_token','answer_mask','card_model']){
   assert.ok(python([name+'.py']).includes('PASS '+name))
 }
 const expected=JSON.parse(python(['-c',`
@@ -106,5 +108,45 @@ assert.match(exampleOutput[3],/R2.*R4.*09:00.*东楼/)
 assert.match(exampleOutput[4],/小猫.*怎么.*叫/)
 assert.match(exampleOutput[5],/1\.75/)
 assert.match(exampleOutput[6],/喵.*结束.*2\.0/)
-assert.match(exampleOutput[7],/喵.*结束.*3\.0/)
-console.log('7 个 Python 示例、复算片段、实验参数与跨课概率传递验证通过')
+assert.match(exampleOutput[7],/0\.73105/)
+assert.match(exampleOutput[8],/0\.56183/)
+assert.match(exampleOutput[9],/2, 0, 2, 10/)
+assert.match(exampleOutput[10],/喵.*结束.*3\.0/)
+
+// 训练过程与换色测验共用这一个 Python 模块，逐轮对照两边的结果。
+const cards=JSON.parse(python(['-c',`
+import json, sys
+from itertools import product
+sys.path.insert(0, '.')
+from card_model import one_step, train, audit
+settings = list(product((0.1, 0.4, 1, 2), range(3)))
+runs = [(*args, r) for args in settings for r in range(5)]
+print(json.dumps({
+    'single': [[args, one_step(*args)] for args in settings],
+    'curves': [[args, train(*args, 20)] for args in runs],
+    'tests': [[[*args, n], [audit(*args, n, m) for m in range(11)]]
+              for args in runs for n in range(21)]
+}))
+`]))
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' ≠ '+b)
+for(const [args,[g,checks,[w,v],p,loss]] of cards.single){
+  const actual=cardModel.step(...args)
+  for(const [i,grad] of [actual.gw,actual.gv].entries()){
+    close(grad,g[i])
+    close(actual.checks[i],checks[i])
+    close(actual.checks[i],grad)
+  }
+  close(actual.w,w);close(actual.v,v);close(actual.p,p);close(actual.loss,loss)
+}
+for(const [args,expected] of cards.curves){
+  const result=cardModel.train(...args,20)
+  assert.equal(result.length,21)
+  expected.forEach(([w,v,loss],i)=>{
+    close(result[i].w,w);close(result[i].v,v);close(result[i].loss,loss)
+  })
+}
+for(const [args,results] of cards.tests)results.forEach((expected,m)=>{
+  const {original,reverse,flips,correct}=cardModel.audit(...args,m)
+  assert.deepEqual([original,reverse,flips,correct],expected,'测验 '+args.join()+' / '+m)
+})
+console.log('10 个专题实验复算通过，包括 12 次单步更新、60 条训练曲线和 '+cards.tests.length*11+' 组换色测验')
