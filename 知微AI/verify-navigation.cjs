@@ -320,6 +320,33 @@ async function check(page){
   await page.locator('input[data-j="0"]').press('Home')
   assert.match(await page.locator('#out').innerText(),/＜0.05%/)
   await checkDownloads(page,go)
+  await page.setViewportSize({width:320,height:740})
+  const audit=await page.evaluate(()=>{
+    const links=new Set(['home']),issues=[]
+    let sliders=0
+    for(const h of links){
+      history.replaceState({},'','#'+h)
+      route()
+      if(!app.classList.contains(h.split('/')[0]))issues.push('意外跳转 '+h)
+      if(document.documentElement.scrollWidth>innerWidth)issues.push('页面溢出 '+h)
+      for(const el of app.querySelectorAll('input[type=range][data-j],input[type=range][data-param]')){
+        sliders++
+        if(!el.labels.length||!el.getAttribute('aria-label')||
+           el.getAttribute('aria-valuetext')!==el.closest('label').querySelector('output').textContent)issues.push('滑块 '+h)
+      }
+      for(const link of document.querySelectorAll('a[href^="#"]'))if(link.hash)links.add(link.hash.slice(1))
+    }
+    return {pages:links.size,sliders,issues}
+  })
+  assert.deepEqual(audit.issues,[])
+  assert.ok(audit.pages>=190&&audit.sliders>=28)
+  await go('lab/0')
+  const threshold=page.getByRole('slider',{name:'提醒阈值'})
+  await threshold.press('Home')
+  await threshold.press('ArrowRight')
+  assert.equal(await threshold.getAttribute('aria-valuetext'),'0.01')
+  console.log(audit.pages+' 条窄屏路由及 '+audit.sliders+' 个滑块检查通过')
+  await page.setViewportSize({width:1280,height:720})
   await labChecks(page,go)
   const validSave=await page.evaluate(()=>JSON.stringify(state))
   assert.equal(await page.evaluate(()=>valid({...fresh(),final:{10:1}})),false)

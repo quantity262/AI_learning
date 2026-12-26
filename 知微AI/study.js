@@ -47,7 +47,7 @@ function library(){
 }
 let deepParams=[]
 function deepControls(i){
- return deepLabs[i][0].map(([label,def,opts,max,step,scale],j)=>'<label>'+label+(Array.isArray(opts)?'<select data-param="'+j+'">'+opts.map((v,k)=>'<option value="'+k+'" '+(k===def?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<output id="display'+j+'">'+def/(scale||1)+'</output><input type="range" data-param="'+j+'" value="'+def+'" min="'+opts+'" max="'+max+'" step="'+step+'">')+'</label>').join('')
+ return deepLabs[i][0].map(([label,def,opts,max,step,scale],j)=>'<label for="deep-control-'+j+'">'+label+(Array.isArray(opts)?'<select id="deep-control-'+j+'" data-param="'+j+'">'+opts.map((v,k)=>'<option value="'+k+'" '+(k===def?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<output id="display'+j+'">'+def/(scale||1)+'</output><input id="deep-control-'+j+'" aria-label="'+label+'" aria-valuetext="'+def/(scale||1)+'" type="range" data-param="'+j+'" value="'+def+'" min="'+opts+'" max="'+max+'" step="'+step+'">')+'</label>').join('')
 }
 function draw(i){
  const target=$('#deepvisual')
@@ -55,7 +55,11 @@ function draw(i){
  document.querySelectorAll('[data-param]').forEach(el=>{
  const j=Number(el.dataset.param)
  el.value=deepParams[j]
- if($('#display'+j))$('#display'+j).textContent=deepParams[j]/(deepLabs[i][0][j][5]||1)
+ const display=$('#display'+j)
+ if(display){
+   display.textContent=deepParams[j]/(deepLabs[i][0][j][5]||1)
+   el.setAttribute('aria-valuetext',display.textContent)
+ }
  })
 }
 function numeric(i,j){

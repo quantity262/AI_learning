@@ -1164,7 +1164,7 @@ function library(){
 }
 let deepParams=[]
 function deepControls(i){
- return deepLabs[i][0].map(([label,def,opts,max,step,scale],j)=>'<label>'+label+(Array.isArray(opts)?'<select data-param="'+j+'">'+opts.map((v,k)=>'<option value="'+k+'" '+(k===def?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<output id="display'+j+'">'+def/(scale||1)+'</output><input type="range" data-param="'+j+'" value="'+def+'" min="'+opts+'" max="'+max+'" step="'+step+'">')+'</label>').join('')
+ return deepLabs[i][0].map(([label,def,opts,max,step,scale],j)=>'<label for="deep-control-'+j+'">'+label+(Array.isArray(opts)?'<select id="deep-control-'+j+'" data-param="'+j+'">'+opts.map((v,k)=>'<option value="'+k+'" '+(k===def?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<output id="display'+j+'">'+def/(scale||1)+'</output><input id="deep-control-'+j+'" aria-label="'+label+'" aria-valuetext="'+def/(scale||1)+'" type="range" data-param="'+j+'" value="'+def+'" min="'+opts+'" max="'+max+'" step="'+step+'">')+'</label>').join('')
 }
 function draw(i){
  const target=$('#deepvisual')
@@ -1172,7 +1172,11 @@ function draw(i){
  document.querySelectorAll('[data-param]').forEach(el=>{
  const j=Number(el.dataset.param)
  el.value=deepParams[j]
- if($('#display'+j))$('#display'+j).textContent=deepParams[j]/(deepLabs[i][0][j][5]||1)
+ const display=$('#display'+j)
+ if(display){
+   display.textContent=deepParams[j]/(deepLabs[i][0][j][5]||1)
+   el.setAttribute('aria-valuetext',display.textContent)
+ }
  })
 }
 function numeric(i,j){
@@ -5515,9 +5519,9 @@ const LabStudy=(()=>{
       <p class="lg-intro">依次选用下面两组参数，每组点一次「记录本次结果」。也可以自己调节。</p>
       <div class="panel">${presets(id)}
         <div class="controls">${l.controls.map(([name,init,min,max,step,scale],j)=>
-          '<label>'+name+(Array.isArray(min)?
-            `<select data-j="${j}">${min.map((v,k)=>`<option value="${k}" ${k===params[j]?'selected':''}>${v}</option>`).join('')}</select>`:
-            `<output data-j="${j}">${params[j]/(scale||1)}</output><input data-j="${j}" type="range" min="${min}" max="${max}" step="${step}" value="${params[j]}">`)+'</label>').join('')}</div>
+          '<label for="lab-control-'+j+'">'+name+(Array.isArray(min)?
+            `<select id="lab-control-${j}" data-j="${j}">${min.map((v,k)=>`<option value="${k}" ${k===params[j]?'selected':''}>${v}</option>`).join('')}</select>`:
+            `<output data-j="${j}">${params[j]/(scale||1)}</output><input id="lab-control-${j}" aria-label="${name}" data-j="${j}" type="range" min="${min}" max="${max}" step="${step}" value="${params[j]}">`)+'</label>').join('')}</div>
         <div id="out" aria-live="polite"></div>
         <div class="actions">${btn('reset:'+id,icon('refresh',16)+'重置参数','plain')}${btn('snap:'+id,'记录本次结果','btn light')}</div>
       </div>
@@ -5534,6 +5538,7 @@ const LabStudy=(()=>{
     app.querySelectorAll('output[data-j]').forEach(o=>{
       const j=Number(o.dataset.j)
       o.textContent=label(labs[id].controls[j],params[j])
+      $('#lab-control-'+j).setAttribute('aria-valuetext',o.textContent)
     })
     app.querySelectorAll('.lg-preset').forEach((el,k)=>el.setAttribute('aria-pressed',same(guide(id).pair[k],params)))
   }

@@ -99,9 +99,9 @@ const LabStudy=(()=>{
       <p class="lg-intro">依次选用下面两组参数，每组点一次「记录本次结果」。也可以自己调节。</p>
       <div class="panel">${presets(id)}
         <div class="controls">${l.controls.map(([name,init,min,max,step,scale],j)=>
-          '<label>'+name+(Array.isArray(min)?
-            `<select data-j="${j}">${min.map((v,k)=>`<option value="${k}" ${k===params[j]?'selected':''}>${v}</option>`).join('')}</select>`:
-            `<output data-j="${j}">${params[j]/(scale||1)}</output><input data-j="${j}" type="range" min="${min}" max="${max}" step="${step}" value="${params[j]}">`)+'</label>').join('')}</div>
+          '<label for="lab-control-'+j+'">'+name+(Array.isArray(min)?
+            `<select id="lab-control-${j}" data-j="${j}">${min.map((v,k)=>`<option value="${k}" ${k===params[j]?'selected':''}>${v}</option>`).join('')}</select>`:
+            `<output data-j="${j}">${params[j]/(scale||1)}</output><input id="lab-control-${j}" aria-label="${name}" data-j="${j}" type="range" min="${min}" max="${max}" step="${step}" value="${params[j]}">`)+'</label>').join('')}</div>
         <div id="out" aria-live="polite"></div>
         <div class="actions">${btn('reset:'+id,icon('refresh',16)+'重置参数','plain')}${btn('snap:'+id,'记录本次结果','btn light')}</div>
       </div>
@@ -118,6 +118,7 @@ const LabStudy=(()=>{
     app.querySelectorAll('output[data-j]').forEach(o=>{
       const j=Number(o.dataset.j)
       o.textContent=label(labs[id].controls[j],params[j])
+      $('#lab-control-'+j).setAttribute('aria-valuetext',o.textContent)
     })
     app.querySelectorAll('.lg-preset').forEach((el,k)=>el.setAttribute('aria-pressed',same(guide(id).pair[k],params)))
   }
