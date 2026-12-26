@@ -161,6 +161,10 @@ print(round(score(3, 1, 30, 0), 4))
 
 导入前会列出当前页和备份中的已读阶段课、实验记录、草稿和笔记数量。若其他标签页已有更新，先导出本页内容并刷新，再决定是否导入。
 
+## 离线发布检查
+
+提交后在仓库根目录执行 `git -c core.autocrlf=false archive --format=zip --output=知微AI-完整项目.zip HEAD`。在配置好 Playwright 的环境中进入 `知微AI`，用 Python 3.10+ 执行 `python -X utf8 verify-release.py`。脚本会核对 Git 文件清单和内容，在临时目录解压，并断网比较两个入口、迁移测试进度和复算模型报告。
+
 ## 修改项目
 
 - connections.js 按地图顺序保存 12 道串讲题，作答记录使用原始阶段编号。专题题的回看小节由 tutorials.js 中的 reviewSections 指定。

@@ -517,9 +517,77 @@ async function check(page){
   console.log(count+' 种测验状态、12 道串讲题、30 道专题题回看和进阶复习通过')
 }
 
+async function release(browser,root){
+  const errors=[]
+  async function open(entry){
+    const context=await browser.newContext({offline:true})
+    const p=await context.newPage()
+    p.on('pageerror',error=>errors.push(error.message))
+    p.on('request',request=>{if(/^https?:/.test(request.url()))errors.push(request.url())})
+    p.on('requestfailed',request=>errors.push(request.url()))
+    await p.goto(pathToFileURL(entry).href)
+    await p.locator('.pathboard').waitFor({timeout:5000})
+    return p
+  }
+  async function inspect(page){
+    return page.evaluate(()=>{
+      const results={}
+      for(const lesson of contents()){
+        history.replaceState({},'','#'+lesson.key)
+        route()
+        results[lesson.key]=document.querySelector('#app').innerText
+      }
+      return results
+    })
+  }
+  const fs=require('node:fs')
+  const single=await open(path.join(root,'开始学习.html'))
+  const source=await open(path.join(root,'知微AI/index.html'))
+  const lessons=await inspect(single)
+  assert.equal(Object.keys(lessons).length,78)
+  assert.deepEqual(await inspect(source),lessons)
+  const go=(p,h)=>p.evaluate(h=>{history.replaceState({},'','#'+h);route()},h)
+  async function download(p,selector){
+    const pending=p.waitForEvent('download')
+    await p.locator(selector).click()
+    const file=await pending
+    return fs.readFileSync(await file.path())
+  }
+  await go(single,'lab/0')
+  await single.locator('[data-do="snap:0"]').click()
+  await single.locator('#note').fill('离线迁移 <对照> & 复现')
+  await go(single,'transformer')
+  await single.locator('[data-work="one"]').click()
+  const report=await download(single,'[data-work="export"]')
+  const reportPath=path.join(root,'报告.json')
+  fs.writeFileSync(reportPath,report,{flag:'wx'})
+  await single.locator('.wfoot summary').click()
+  const replay=await download(single,'[data-work="replay"]')
+  assert.deepEqual(replay,fs.readFileSync(path.join(root,'知微AI/replay_transformer.py')))
+  const output=require('node:child_process').execFileSync(process.env.PYTHON||'python',
+    ['-I','-B','-X','utf8',path.join(root,'知微AI/replay_transformer.py'),reportPath],{encoding:'utf8',timeout:15000})
+  assert.match(output,/全部 9 条样本与网页一致/)
+  await go(single,'profile')
+  const buffer=await download(single,'[data-do="export"]')
+  await go(source,'profile')
+  source.once('dialog',d=>d.accept())
+  await source.locator('#file').setInputFiles({name:'进度.json',mimeType:'application/json',buffer})
+  await source.waitForFunction(v=>JSON.stringify(state)===v,JSON.stringify(JSON.parse(buffer)))
+  await source.reload()
+  await go(source,'lab/0')
+  assert.equal(await source.locator('#note').inputValue(),'离线迁移 <对照> & 复现')
+  assert.equal(await source.locator('.lg-row').count(),1)
+  assert.equal(await source.evaluate(()=>state.workshop.rates.length),1)
+  assert.deepEqual(errors,[])
+  console.log('离线双入口 78 节正文、跨入口进度迁移与 9 条模型预测复算通过')
+}
+
 async function main(){
   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||undefined,headless:true})
-  try{const context=await browser.newContext();await check(await context.newPage())}
+  try{
+    if(process.argv[2]==='--release')await release(browser,process.argv[3])
+    else await check(await (await browser.newContext()).newPage())
+  }
   finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
