@@ -37,7 +37,11 @@ function contents(){
 function searchRow(e,q){
  const note=study().notes[e.key]||''
  let href=e.key,label=e.label,text=note
- if(q&&e.key.startsWith('tutorial/')&&!e.title.toLowerCase().includes(q)){
+ const inNote=q&&note.toLowerCase().includes(q)
+ if(note&&(libraryFilter===4||inNote)){
+   href+='/notes'
+   label+=' · 随课笔记'
+ }else if(q&&e.key.startsWith('tutorial/')&&!e.title.toLowerCase().includes(q)){
    const chapters=tutorialContent[Number(e.key.slice(9))].chapters
    const j=chapters.findIndex(parts=>parts.some(s=>s.toLowerCase().includes(q)))
    if(j>=0){

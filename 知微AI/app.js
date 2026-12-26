@@ -193,17 +193,26 @@ function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  if(page==='advance'&&(!/^(?:[0-9]|1[01])$/.test(si)||!/^[01]$/.test(sj)))page='academy'
  if(page==='project'&&!/^[0-3]$/.test(si))page='academy'
  if(page==='interview'&&!/^(?:[0-9]|1[01])$/.test(si))page='academy'
- if(page==='tutorial'&&!TutorialLabs.carried(location.hash)&&(!Tutorials.has(si)||!/^#tutorial\/\d+(?:\/(?:lab|quiz|chapter-[0-4]|recall\/[0-2]))?$/.test(location.hash)))page='library'
+ if(page==='tutorial'&&!TutorialLabs.carried(location.hash)&&(!Tutorials.has(si)||!/^#tutorial\/\d+(?:\/(?:lab|quiz|notes|chapter-[0-4]|recall\/[0-2]))?$/.test(location.hash)))page='library'
  header(page)
  app.className='wrap '+page
  app.innerHTML=({home,library,tutorial:()=>Tutorials.page(i),casebook:Casebook.directory,academy:Expansion.hub,interview:()=>Interview.page(i),advance:()=>Expansion.page(i,j),project:()=>Expansion.project(i),gallery:Comparison.gallery,visual:()=>Comparison.page(i-1),transformer:Workshop.page,deep:()=>deep(i),lesson:()=>lesson(i,j),labs:()=>pageTitle('互动实验','任选一个问题动手验证。改变一个条件，比较两次结果，再写下你的发现。')+link('gallery','查看 12 组动态对照图解 →','btn light')+Tutorials.strip(true)+Workshop.banner()+Expansion.labLinks()+'<div class="sectionhead"><h2>阶段实验</h2></div><div class="grid labgrid">'+cards()+'</div><div class="sectionhead"><h2>精讲中的互动推导</h2></div><div class="grid">'+deepTopics.map((t,n)=>link('deep/'+n,'<small>精讲 '+num(n)+'</small><h3>'+t.short+'</h3><p>'+t.aim+'</p>','card cardbody')).join('')+'</div>',lab:()=>LabStudy.page(i),quiz:()=>quiz(i),review,challenge,profile})[page]()
+ const heading=app.querySelector('h1')?.textContent.trim()
+ document.title=(heading||'互动学习实验室')+' · 知微 AI'
  Roadmap.mount(page);if(page==='visual')Comparison.draw()
  const selected=$('.side .current')
  if(selected&&innerWidth<=960)selected.parentElement.scrollLeft=selected.offsetLeft-selected.parentElement.offsetLeft-18
  app.querySelectorAll('.q').forEach(row=>{if(row.querySelector('.yes'))row.querySelectorAll('.option').forEach(el=>el.disabled=true)})
  scrollTo(0,keep?y:0)
  if(page==='lab')LabStudy.mount(i)
- if(page==='tutorial')Tutorials.mount(keep?'':sj)
+ const noteTarget=location.hash.endsWith('/notes')&&app.querySelector('textarea[data-note]')
+ if(page==='tutorial')Tutorials.mount(keep||noteTarget?'':sj)
+ if(!keep&&noteTarget){
+   const region=noteTarget.closest('.notes')
+   region.tabIndex=-1
+   region.focus({preventScroll:true})
+   region.scrollIntoView({block:'center'})
+ }
  if(!keep){
    Guide.resume();Casebook.resume()
    if(page==='quiz'&&sj==='connect')Connections.focus(i)
