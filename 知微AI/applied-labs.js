@@ -42,12 +42,13 @@ const compactTable=(columns,rows)=>'<div class="wtable"><table><thead><tr>'+colu
 labs.push(
  {
   prompt:'权重改变 1，哪一行样本的预测变化最大？',
-  task:'保持图片权重 0.5，改变每千字耗时和偏置。找到让三个样本的均方误差都降到零的一组参数。',
+  task:'保持图片权重 0.5，改变每千字耗时和偏置。找到让三行预测都等于实际值的一组参数，检查均方误差能否降到零。',
   controls:[['每千字耗时',3,1,7,1],['准备时间',1,0,3,1]],
   run([w,b]){
     const {rows,mse}=batchPrediction(w,b)
     return result('<div class="formula">预测 = 千字数 × '+w+' + 图片数 × 0.5 + '+b+'</div>'+compactTable(['输入','预测','实际','误差'],rows.map(r=>['['+r.a+', '+r.b+']',r.y,r.target,r.err])),
-      '均方误差 '+fixed(mse,3),'权重的变化会被输入特征放大，偏置则统一加到每个预测上。第 3 行的字数最多，对字数权重最敏感。')
+      '均方误差 '+fixed(mse,3),'权重的变化会被输入特征放大，偏置则统一加到每个预测上。第 3 行的字数最多，对字数权重最敏感。',
+      [...rows.map((r,i)=>['第 '+(i+1)+' 行预测',r.y,'分钟']),['均方误差',fixed(mse,3)]])
   }
  },
  {
@@ -58,8 +59,9 @@ labs.push(
     const {retained,timings,available}=requestTrace(size,n,first,gap)
     const sizes=[224,300,200,160*retained]
     const visual='<div class="math">规则与问题 224 · 证据 300 · 预留输出 200</div>'+bars(['问题','证据','输出','历史'],sizes.map(x=>x/size))
-    if(!timings.length)return result(visual,'超出窗口 '+(-available)+' Token，停止发送','仅三项固定内容就需要 724 Token，删除历史也不够。')
-    return result(visual+compactTable(['片段','到达时间'],timings.map((t,i)=>[i+1,t+' ms'])),'保留 '+retained+' / '+n+' 轮 · 末段 '+timings.at(-1)+' ms','还剩 '+(available-retained*160)+' Token。这里模拟 6 段，分段计数与 Token 数分开。')
+    const metrics=[['保留历史',retained,'轮'],['末段到达',timings.length?timings.at(-1):'未发送','ms']]
+    if(!timings.length)return result(visual,'超出窗口 '+(-available)+' Token，停止发送','仅三项固定内容就需要 724 Token，删除历史也不够。',metrics)
+    return result(visual+compactTable(['片段','到达时间'],timings.map((t,i)=>[i+1,t+' ms'])),'保留 '+retained+' / '+n+' 轮 · 末段 '+timings.at(-1)+' ms','还剩 '+(available-retained*160)+' Token。这里模拟 6 段，分段计数与 Token 数分开。',metrics)
   }
  },
  {
@@ -68,7 +70,8 @@ labs.push(
   controls:[['课程',0,['A','B','无效编号']],['模拟响应',2,['剩余 3 个','已满','先超时后成功','持续超时']],['调用上限',1,1,3,1]],
   run([course,scenario,budget]){
     const {log,calls,status}=toolTrace(['A','B','X'][course],scenario,budget)
-    return result(compactTable(['步骤','模拟事件'],log),status+' · 实际调用 '+calls+' 次','只把查询动作计入上限。发现与本地校验不计入。响应由选定情境给出，本实验未连接真实 MCP 服务。')
+    return result(compactTable(['步骤','模拟事件'],log),status+' · 实际调用 '+calls+' 次','只把查询动作计入上限。发现与本地校验不计入。响应由选定情境给出，本实验未连接真实 MCP 服务。',
+      [['实际调用',calls,'次'],['查询结果',status]])
   }
  },
  {
@@ -79,6 +82,7 @@ labs.push(
     const {rows,p95,end,wait}=queueTrace(slots,interval,cache)
     const chart=rows.map((r,j)=>'<div class="qline"><b>R'+(j+1)+'</b><div><i style="left:'+100*r.arrival/end+'%;width:'+100*r.wait/end+'%"></i><span style="left:'+100*r.start/end+'%;width:'+100*(r.finish-r.start)/end+'%"></span></div><small>'+r.finish+'</small></div>').join('')
     return result('<p class="hint">浅橙表示等待，紫色表示执行。右侧是完成时刻。</p>'+chart+compactTable(['请求','工作槽','等待','响应时长'],rows.map((r,i)=>[i+1,r.slot<0?'缓存':r.slot+1,r.wait,r.latency])),
-      '平均等待 '+fixed(wait,1)+' ms · P95 '+p95+' ms','每次生成固定 200 ms。命中缓存只需 20 ms，不占用工作槽。6 条样本用最近秩计算的 P95 等于最大响应时长。')
+      '平均等待 '+fixed(wait,1)+' ms · P95 '+p95+' ms','每次生成固定 200 ms。命中缓存只需 20 ms，不占用工作槽。6 条样本用最近秩计算的 P95 等于最大响应时长。',
+      [['平均等待',fixed(wait,1),'ms'],['P95 响应时长',p95,'ms']])
   }
  })

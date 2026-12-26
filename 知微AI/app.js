@@ -7,7 +7,7 @@ let state=fresh(), flashTimer, memoryOnly=false
 function valid(x){
  if(!Connections.valid(x?.connectionAnswers)||!Tutorials.valid(x?.tutorialAnswers)||!Casebook.valid(x?.caseAnswers)||!Interview.valid(x?.interview)||!Expansion.valid(x?.extra)||!Workshop.valid(x?.workshop)||!safeStudy(x?.study))return false
  if(!x||x.version!==1||!['read','answers','records','wrong','final'].every(k=>x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k])))return false
- if(!Object.values(x.records).every(a=>Array.isArray(a)&&a.every(r=>r&&typeof r.text==='string'&&typeof r.summary==='string'&&typeof r.date==='string')))return false
+ if(!LabStudy.valid(x))return false
  return Object.keys(x.wrong).every(k=>/^(?:[0-9]|1[01])-[0-4]$/.test(k))&&Object.values(x.answers).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&Object.values(x.final).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&typeof x.reflection==='string'&&typeof x.last==='string'&&(!x.last||/^(lesson\/(?:[0-9]|1[01])\/[0-2]|lab\/(?:[0-9]|1[01])|quiz\/(?:[0-9]|1[01]))$/.test(x.last))
 }
 try{let cached=JSON.parse(localStorage.getItem(key));if(valid(cached))state=cached}catch{memoryOnly=true}
@@ -34,7 +34,7 @@ function header(page){
 function cards(){
  return pathOrder.map(i=>{
  const u=units[i]
- return link('lab/'+i,`<div class="cover" style="--wash:${u.color}"><span>${stageNo(i)}</span>${Roadmap.illustration(i)}</div><div class="cardbody"><h3>${u.lab}</h3><p>${labs[i].prompt}</p><div class="go">${logged(i)?'再做一次':'进入实验'}${icon('arrow',17)}</div></div>`,'card')
+ return link('lab/'+i,`<div class="cover" style="--wash:${u.color}"><span>${stageNo(i)}</span>${Roadmap.illustration(i)}</div><div class="cardbody"><h3>${u.lab}</h3><p>${labs[i].prompt}</p><div class="go">${state.labDrafts?.[i]?'继续草稿':logged(i)?'再做一次':'进入实验'}${icon('arrow',17)}</div></div>`,'card')
  }).join('')
 }
 const home=Roadmap.home
@@ -48,30 +48,6 @@ const layout=(i,active,content)=>'<div class="layout">'+sidebar(i,active)+'<arti
 function lesson(i,j){
  const [name,lead,body,example,ask,answer]=units[i].lessons[j]
  return layout(i,j,`<div class="kicker">第 ${j+1} / 3 节　·　${units[i].tag}</div><h1>${name}</h1>${toolsForLesson("lesson/"+i+"/"+j)}${Guide.head(i,j)}<p class="lead">${lead}</p><h3>理解原理</h3><p>${body}</p>${Explanations.render("lesson/"+i+"/"+j)}${Guide.example(i,j,example)}${Casebook.lesson(i,j)}${Tutorials.related(i,j)}<h3>想一想</h3><p>${ask}</p><details><summary>查看参考答案</summary><p>${answer}</p></details>${extended(i,j)}${j===2?Roadmap.related(i):""}<div class="actions">${j?link('lesson/'+i+'/'+(j-1),icon('back')+'上一节','btn'):back()} ${btn('finish:'+i+':'+j,(read(i,j)?'继续':'学完了')+'，'+(j<2?'下一节':'去做实验')+icon('arrow'),'btn primary')}</div>`)
-}
-let params=[], snapshots=[]
-function paramLabels(i){return labs[i].controls.map(([title,a,b,c,d,m],j)=>title+' '+(Array.isArray(b)?b[params[j]]:params[j]/(m||1))).join(' · ')}
-function updateLab(i){
- const res=labs[i].run(params)
- $('#out').innerHTML=res.visual+'<h4 class="result">'+res.summary+'</h4><p class="hint">'+res.why+'</p>'
- document.querySelectorAll('output').forEach(o=>{const j=+o.dataset.j;o.textContent=params[j]/(labs[i].controls[j][5]||1)})
-}
-function lab(i){
- const l=labs[i];params=l.controls.map(c=>c[1]);snapshots=[]
- return layout(i,3,`<div class="kicker">互动实验　/　${units[i].tag}</div><h1>${units[i].lab}</h1><p class="lead">${l.prompt}</p><p>${l.task}</p>
- <div class="panel"><div class="controls">${l.controls.map(([label,a,b,c,d,m],j)=>'<label>'+label+(Array.isArray(b)?'<select data-j="'+j+'">'+b.map((v,k)=>'<option value="'+k+'" '+(k===a?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<output data-j="'+j+'">'+a/(m||1)+'</output><input data-j="'+j+'" type="range" min="'+b+'" max="'+c+'" step="'+d+'" value="'+a+'">')+'</label>').join('')}</div><div id="out" aria-live="polite"></div><div class="actions">${btn('reset:'+i,icon('refresh',16)+'重置','plain')}${btn('snap:'+i,'记录本次结果','btn light')}</div></div>
- <div id="compare"></div>
- <details><summary>动手写代码 · Python 示例</summary><p class="hint">这段示例可独立运行，只用 Python 3 标准库。先预测输出，再试着修改参数。末尾的 assert 用来检查指定例子是否符合预期。</p><pre><code>${esc(examples[i])}</code></pre>${btn('python:'+i,icon('down')+'下载本节 .py 文件','btn')}</details>
- <h3>实验笔记</h3><p class="hint">记录两组不同的参数，写下你的观察。保存后可在学习档案中回看。</p><textarea id="note" rows="3" placeholder="我改变了……结果……原因可能是……" aria-label="实验观察"></textarea>
- <div class="actions">${link('quiz/'+i,'直接去测验','plain')}${btn('log:'+i,'保存实验并测验 '+icon('arrow'),'btn primary')}</div>`)
-}
-function snap(i){
- let label=paramLabels(i)
- if(snapshots.some(r=>r.label===label)){flash('先改变参数，再记录另一组');return}
- snapshots.push({label,summary:labs[i].run(params).summary})
- if(snapshots.length>2)snapshots.shift()
- $('#compare').innerHTML='<h4>最近两组结果 · '+snapshots.length+' / 2</h4>'+snapshots.map((s,j)=>'<div class="match"><b>'+('AB'[j])+'　'+s.label+'</b><br>'+s.summary+'</div>').join('')
- flash(snapshots.length===1?'已记录 A，改变参数后再记录一次':'已保留最近两组不同的结果')
 }
 function item(i,j,review=false){
  const k=i+'-'+j,q=question(i,j),a=state.answers[k],answered=a!=null
@@ -107,8 +83,8 @@ function quiz(i){
  return layout(i,4,`<div class="kicker">阶段 ${stageNo(i)}　/　自我检测</div><h1>阶段测验</h1><p>至少答对 4 题，且第 5 题要答对。完成三节课、保存实验并通过测验后，阶段进度达到 100%。下方的串讲题单独计分。</p>${units[i].quiz.map((_,j)=>item(i,j)).join('')}${quizSummary(i)}${Connections.card(i)}`)
 }
 function review(){
- const extra=Connections.review()+Tutorials.review()+Casebook.review()+Expansion.review(),keys=Object.keys(state.wrong).filter(k=>!scored(...k.split('-').map(Number)))
- return '<div class="narrow">'+pageTitle('错题本','还有 '+(keys.length+Connections.mistakes().length+Tutorials.mistakes().length+Casebook.mistakes().length+Object.keys(state.extra?.wrong||{}).length)+' 道题待巩固。答对后会自动移出。')+(extra?'<div class="paper">'+extra+'</div>':'')+(keys.length?'<div class="paper">'+keys.map(k=>item(...k.split('-').map(Number),true)).join('')+'</div>':extra?'':'<div class="paper empty">'+artwork(6)+'<h3>目前没有待复习的题</h3>'+link('home','回到学习中心','btn primary')+'</div>')+'</div>'
+ const extra=LabStudy.review()+Connections.review()+Tutorials.review()+Casebook.review()+Expansion.review(),keys=Object.keys(state.wrong).filter(k=>!scored(...k.split('-').map(Number)))
+ return '<div class="narrow">'+pageTitle('错题本','还有 '+(keys.length+LabStudy.mistakes().length+Connections.mistakes().length+Tutorials.mistakes().length+Casebook.mistakes().length+Object.keys(state.extra?.wrong||{}).length)+' 道题待巩固。答对后会自动移出。')+(extra?'<div class="paper">'+extra+'</div>':'')+(keys.length?'<div class="paper">'+keys.map(k=>item(...k.split('-').map(Number),true)).join('')+'</div>':extra?'':'<div class="paper empty">'+artwork(6)+'<h3>目前没有待复习的题</h3>'+link('home','回到学习中心','btn primary')+'</div>')+'</div>'
 }
 const cases=[
  ['一次最多可以报名几门课？','A1 · 2 门','A2 · 4 门','最多 3 门'],
@@ -130,8 +106,9 @@ function challenge(){
  <h3>${ready?(count*10+' 分 · '+(count>=8&&state.final[6]===1&&state.final[7]===0?'已通过':'请复习标出的答案后再试')):'已作答 '+Object.keys(state.final).length+' / 10'}</h3><p>挑一题复盘，写下原判断、核对的证据与改进方法。</p><textarea rows="4" aria-label="结课复盘" id="reflection">${esc(state.reflection)}</textarea><div class="actions">${btn('recase','重新答题')}${btn('report','导出作答与复盘','btn primary')}</div></div></div>`
 }
 function profile(){
- const records=units.flatMap((u,i)=>(state.records[i]||[]).map(r=>({...r,i}))).reverse()
- return '<div class="narrow">'+pageTitle('学习档案','进度保存在当前浏览器，换设备或移动文件之前请导出备份。')+'<div class="paper"><div class="stats">'+[[units.reduce((n,u,i)=>n+[0,1,2].filter(j=>read(i,j)).length,0)+ '/36','阶段课程'],[units.filter((u,i)=>logged(i)).length+'/12','阶段实验'],[units.reduce((n,u,i)=>n+score(i),0)+'/60','阶段答题']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>精讲计算题　'+allSolved()+' / 16　 ·　'+link('library','笔记 '+Object.keys(study().notes).length+' 篇 · 收藏 '+Object.keys(study().stars).length+' 节','plain')+'</p>'+Connections.progress()+Tutorials.progress()+Casebook.progress()+Expansion.progress()+Interview.start()+'<div class="actions">'+btn('import','导入备份')+'<input id="file" hidden type="file" accept=".json">'+btn('export',icon('down')+'导出进度','btn primary')+'</div></div><h2>实验记录</h2>'+(records.length?records.map(r=>'<article class="paper"><small>'+esc(r.date)+'</small><h3>'+units[r.i].lab+'</h3><div class="math">'+textBlock(r.summary)+'</div><p>'+textBlock(r.text)+'</p>'+link('lab/'+r.i,'重做实验 →','plain')+'</article>').join(''):'<div class="paper">还没有保存实验。 '+link('labs','挑一个实验 →','plain')+'</div>')+'</div>'
+ const drafts=LabStudy.drafts()
+ const records=units.flatMap((u,i)=>(state.records[i]||[]).map((r,index)=>({...r,i,index}))).reverse()
+ return '<div class="narrow">'+pageTitle('学习档案','进度保存在当前浏览器，换设备或移动文件之前请导出备份。')+'<div class="paper"><div class="stats">'+[[units.reduce((n,u,i)=>n+[0,1,2].filter(j=>read(i,j)).length,0)+ '/36','阶段课程'],[units.filter((u,i)=>logged(i)).length+'/12','阶段实验'],[units.reduce((n,u,i)=>n+score(i),0)+'/60','阶段答题']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>精讲计算题　'+allSolved()+' / 16　 ·　'+link('library','笔记 '+Object.keys(study().notes).length+' 篇 · 收藏 '+Object.keys(study().stars).length+' 节','plain')+'</p>'+LabStudy.progress()+Connections.progress()+Tutorials.progress()+Casebook.progress()+Expansion.progress()+Interview.start()+'<div class="actions">'+btn('import','导入备份')+'<input id="file" hidden type="file" accept=".json">'+btn('export',icon('down')+'导出进度','btn primary')+'</div></div>'+(drafts?'<h2>实验草稿</h2><div class="paper">'+drafts+'</div>':'')+'<h2>实验记录</h2>'+(records.length?records.map(r=>'<article class="paper"><small>'+esc(r.date)+'</small><h3>'+units[r.i].lab+'</h3><div class="math">'+textBlock(r.summary)+'</div><p>'+textBlock(r.text)+'</p>'+(r.samples?btn('replay:'+r.i+':'+r.index,'复现这两组 →','plain'):link('lab/'+r.i,'重做实验 →','plain'))+'</article>').join(''):'<div class="paper">还没有保存实验。 '+link('labs','挑一个实验 →','plain')+'</div>')+'</div>'
 }
 function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  const [p,si,sj]=location.hash.slice(1).split('/'),i=+si,j=+sj
@@ -149,13 +126,13 @@ function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  if(page==='tutorial'&&!TutorialLabs.carried(location.hash)&&(!Tutorials.has(si)||!/^#tutorial\/\d+(?:\/(?:lab|quiz|recall\/[0-2]))?$/.test(location.hash)))page='library'
  header(page)
  app.className='wrap '+page
- app.innerHTML=({home,library,tutorial:()=>Tutorials.page(i),casebook:Casebook.directory,academy:Expansion.hub,interview:()=>Interview.page(i),advance:()=>Expansion.page(i,j),project:()=>Expansion.project(i),gallery:Comparison.gallery,visual:()=>Comparison.page(i-1),transformer:Workshop.page,deep:()=>deep(i),lesson:()=>lesson(i,j),labs:()=>pageTitle('互动实验','任选一个问题动手验证。改变一个条件，比较两次结果，再写下你的发现。')+link('gallery','查看 12 组动态对照图解 →','btn light')+Tutorials.strip(true)+Workshop.banner()+Expansion.labLinks()+'<div class="sectionhead"><h2>阶段实验</h2></div><div class="grid labgrid">'+cards()+'</div><div class="sectionhead"><h2>精讲中的互动推导</h2></div><div class="grid">'+deepTopics.map((t,n)=>link('deep/'+n,'<small>精讲 '+num(n)+'</small><h3>'+t.short+'</h3><p>'+t.aim+'</p>','card cardbody')).join('')+'</div>',lab:()=>lab(i),quiz:()=>quiz(i),review,challenge,profile})[page]()
+ app.innerHTML=({home,library,tutorial:()=>Tutorials.page(i),casebook:Casebook.directory,academy:Expansion.hub,interview:()=>Interview.page(i),advance:()=>Expansion.page(i,j),project:()=>Expansion.project(i),gallery:Comparison.gallery,visual:()=>Comparison.page(i-1),transformer:Workshop.page,deep:()=>deep(i),lesson:()=>lesson(i,j),labs:()=>pageTitle('互动实验','任选一个问题动手验证。改变一个条件，比较两次结果，再写下你的发现。')+link('gallery','查看 12 组动态对照图解 →','btn light')+Tutorials.strip(true)+Workshop.banner()+Expansion.labLinks()+'<div class="sectionhead"><h2>阶段实验</h2></div><div class="grid labgrid">'+cards()+'</div><div class="sectionhead"><h2>精讲中的互动推导</h2></div><div class="grid">'+deepTopics.map((t,n)=>link('deep/'+n,'<small>精讲 '+num(n)+'</small><h3>'+t.short+'</h3><p>'+t.aim+'</p>','card cardbody')).join('')+'</div>',lab:()=>LabStudy.page(i),quiz:()=>quiz(i),review,challenge,profile})[page]()
  Roadmap.mount(page);if(page==='visual')Comparison.draw()
- if(page==='lab')updateLab(i)
  const selected=$('.side .current')
  if(selected&&innerWidth<=960)selected.parentElement.scrollLeft=selected.offsetLeft-selected.parentElement.offsetLeft-18
  app.querySelectorAll('.q').forEach(row=>{if(row.querySelector('.yes'))row.querySelectorAll('.option').forEach(el=>el.disabled=true)})
  scrollTo(0,keep?y:0)
+ if(page==='lab')LabStudy.mount(i)
  if(page==='tutorial')Tutorials.mount(keep?'':sj)
  if(!keep){
    Guide.resume();Casebook.resume()
@@ -168,7 +145,7 @@ function download(name,text,type='text/plain'){
 }
 app.addEventListener('input',e=>{
  const t=e.target
- if(t.matches('input[data-j],select[data-j]')){params[+t.dataset.j]=+t.value;updateLab(+location.hash.split('/')[1])}
+ if(app.classList.contains('lab'))LabStudy.input(+location.hash.split('/')[1],t)
  if(t.id==='reflection'){state.reflection=t.value;save()}
 })
 app.addEventListener('change',async e=>{
@@ -182,13 +159,9 @@ app.addEventListener('click',e=>{
  switch(a){
 
  case 'finish':state.read[k]=true;save();location.hash=j<2?'lesson/'+i+'/'+(j+1):'lab/'+i;break
- case 'reset':params=labs[i].controls.map(c=>c[1]);document.querySelectorAll('input[data-j],select[data-j]').forEach(el=>el.value=params[+el.dataset.j]);updateLab(i);break
- case 'snap':snap(i);break
- case 'log':{
- const text=$('#note').value.trim()
- if(snapshots.length!==2||!text){flash('请先记录两组不同结果，写下观察');break}
- ;(state.records[i]??=[]).push({text,summary:snapshots.map(s=>s.label+'\n'+s.summary).join('\n'),date:new Date().toLocaleString('zh-CN')})
- save();location.hash='quiz/'+i;break}
+ case 'reset':case 'snap':case 'log':case 'preset':case 'guess':case 'reguess':
+ case 'swap':case 'toGuess':case 'removeGroup':case 'restoreGroup':case 'replay':
+   LabStudy.action(a,i,j);break
  case 'answer':if(state.answers[k]!=null)break
  state.answers[k]=+z
  if(scored(i,j))delete state.wrong[k];else state.wrong[k]=true

@@ -494,6 +494,71 @@ details .tt-chips,.tt-mask{margin-top:12px}
 @media(max-width:600px){.cbcase{margin-inline:-10px;padding:13px}.cbcase h3{font-size:19px}.cbcase th,.cbcase td{padding:8px 5px;font-size:13px}.cbchoice,.cbcase p,.cbwhy{font-size:14px}.cbtop,.cbtop .plain{font-size:13px}}
 
 </style>
+<style>
+/* 阶段实验。紫色标记当前操作，A、B 各自带字母和数值。 */
+.lab{--lg-a:#6547c4;--lg-b:#087566}
+.lab .panel,.lab #lg-predict,.lab #compare{scroll-margin-top:18px}
+.lg-head,.lg-switch,.lg-row,.lg-line{display:flex;align-items:center;gap:12px}
+.lg-head{flex-wrap:wrap;gap:4px 14px}
+.lg-head span,.lg-presets small{color:#62627a;font-size:14px}
+.lg-head .plain{margin-left:auto;font-size:14px}
+#lg-predict{margin-block:22px;padding:18px 20px;border-left:4px solid var(--lg-a);border-radius:2px 12px 12px 2px;background:#f5f3fc}
+#lg-predict .lg-head b{color:#5536ad}
+#lg-predict h3{margin:10px 0 14px;font-size:17px;line-height:1.75}
+.lg-options{display:flex;flex-wrap:wrap;gap:8px}
+.lg-options button,.lg-switch button{display:block;flex:1 1 126px;background:white;border:1px solid #d9d5e8;border-radius:9px;padding:10px 12px;line-height:1.55;font-size:15px;min-height:44px}
+.lg-options button:enabled:hover,.lg-switch button:hover{border-color:var(--lg-a)}
+.lg-options button[aria-pressed=true]{background:#fff2ec;border-color:#ba5228}
+.lg-options button:disabled{cursor:default}
+.lg-options button:disabled[aria-pressed=true]{background:#e2f6ed;border-color:var(--lg-b)}
+.lg-feedback{margin-top:12px;line-height:1.85;color:var(--bad)}
+.lg-options:has(:disabled)+.lg-feedback{color:var(--lg-b)}
+#lg-predict details{background:white;margin-bottom:0}
+#lg-predict details details{background:#f6f7fa}
+.lg-lab{justify-content:space-between;margin:26px 0 12px}
+.paper .lg-lab h3{margin:0}
+.lg-presets{margin-bottom:18px}
+.lg-switch{gap:8px;margin-top:10px}
+.lg-switch button{font-weight:600;flex-basis:0;min-width:0;color:var(--lg-a)}
+.lg-switch button[aria-pressed=true]{color:#fff;background:var(--lg-a);border-color:var(--lg-a)}
+.lg-presets small{display:block;margin-top:6px}
+#compare{margin:22px 0;padding:18px 20px;border:1px solid #dce1eb;border-radius:12px}
+#compare .lg-head{justify-content:space-between}
+.lg-row{padding-top:14px;font-size:14px}
+.lg-row span{flex:1}
+.lg-row .plain{min-height:32px;align-items:center;flex-shrink:0}
+.lg-row .plain:last-child{color:#7b5261}
+.lg-diff{background:#eff6f5;border-radius:8px;padding:12px 16px;color:#185d54;font-size:15px;margin:14px 0}
+.paper .lg-diff p{margin:5px 0 0}
+.lg-metric{font-size:15px;margin-top:14px;font-variant-numeric:tabular-nums}
+.lg-metric>div:first-child{font-weight:600}
+.lg-line{padding:4px 0;color:var(--lg-a)}
+.lg-line:last-child,.lg-row+.lg-row>b{color:var(--lg-b)}
+.lg-line b,.lg-row b{width:21px;flex-shrink:0;text-align:center}
+.lg-row b{color:var(--lg-a)}
+.lg-track{flex:1;background:#efeff5;height:10px;border-radius:3px}
+.lg-track i{display:block;background:currentColor;height:100%;border-radius:3px}
+.lg-track+span{min-width:110px;text-align:right;font-weight:600}
+.lab .panel .controls label:has(select){flex-basis:165px}
+@media(max-width:610px){
+ #lg-predict,#compare,.lab .panel{padding:15px 12px}
+ .lg-options{display:grid;grid-template-columns:1fr}
+ .lg-options button,.lg-switch button{padding:9px 6px}
+ .lg-head .plain{margin-left:0}
+ .lab .panel .controls label:has(select){flex-basis:100%}
+ .lg-row,.lg-line{gap:6px}
+ .lg-row{flex-wrap:wrap}
+ .lg-track+span{min-width:82px}
+ .lab .panel .actions{margin-top:14px}
+ .lab .panel .math{padding:12px}
+}
+.paper .lg-clue,.paper .lg-intro{font-size:15px;line-height:1.75;margin:8px 0 15px;color:#55536b}
+#lg-predict h3{margin-bottom:6px}
+#compare>.plain{margin-top:14px;font-size:14px}
+.lg-row .plain{min-height:40px;padding-inline:3px}
+@media(max-width:400px){.lg-row .plain{min-height:44px}}
+
+</style>
 </head>
 <body>
 <header id="header"></header>
@@ -660,7 +725,8 @@ const fixed=(x,n=2)=>Number(x.toFixed(n))
 const pct=x=>Number.isFinite(x)?fixed(x*100,1)+'%':'无定义'
 const bars=(labels,values,c='#8160ed')=>values.map((x,i)=>`<div class="bar"><b>${labels[i]}</b><div><span style="width:${Number.isFinite(x)?Math.min(100,Math.max(0,x*100)):0}%;background:${c}"></span></div><strong>${pct(x)}</strong></div>`).join('')
 const softmax=arr=>{const m=Math.max(...arr),ex=arr.map(x=>Math.exp(x-m)),sum=ex.reduce((a,b)=>a+b);return ex.map(e=>e/sum)}
-const result=(visual,summary,why)=>({visual,summary,why})
+// 对照图与原实验共用一次计算。每项依次是名称、数值或文字、可选单位。
+const result=(visual,summary,why,metrics)=>({visual,summary,why,metrics})
 function rankText(question,docs){
  const grams=str=>new Set(Array.from({length:str.length-1},(_,i)=>str.slice(i,i+2)))
  const a=grams(question)
@@ -680,7 +746,8 @@ const labs=[
  let label=send?(real?(tp++,'命中'):(fp++,'误报')):(real?(fn++,'漏报'):(tn++,'正确忽略'))
  return `<div class="sample ${real===send?'good':'bad'}"><strong>${'ABCDEFGH'[i]} · ${(s/100).toFixed(2)}</strong><small>实际${real?'求助':'无需求'}</small><b>${label}</b></div>`
  }).join('')
- return result('<div class="samples">'+visual+'</div>'+bars(['精确率','召回率'],[tp/(tp+fp),tp/(tp+fn)]),'阈值 '+(t/100).toFixed(2)+'　命中 '+tp+' · 误报 '+fp+' · 漏报 '+fn+' · 正确忽略 '+tn,'分数达到阈值就提醒。'+(tp+fp?'共提醒 '+(tp+fp)+' 条，其中 '+tp+' 条真求助。4 条真求助中找到了 '+tp+' 条。':'没有发出提醒，精确率的分母为 0。'))
+ return result('<div class="samples">'+visual+'</div>'+bars(['精确率','召回率'],[tp/(tp+fp),tp/(tp+fn)]),'阈值 '+(t/100).toFixed(2)+'　命中 '+tp+' · 误报 '+fp+' · 漏报 '+fn+' · 正确忽略 '+tn,'分数达到阈值就提醒。'+(tp+fp?'共提醒 '+(tp+fp)+' 条，其中 '+tp+' 条真求助。4 条真求助中找到了 '+tp+' 条。':'没有发出提醒，精确率的分母为 0。'),
+   [['命中',tp,'条'],['误报',fp,'条'],['漏报',fn,'条']])
  }},
 {
  prompt:'固定起点 w = 1。学习率 0.10 和 0.45，哪个会更快接近最低点？',
@@ -691,7 +758,8 @@ const labs=[
  for(let i=0;i<steps;i++){w-=rate/100*5*(w-3);arr.push(w)}
  const loss=w=>2.5*(w-3)**2,span=Math.max(2.5,...arr.map(t=>Math.abs(t-3)*1.1)),x=w=>245+(w-3)/span*210,y=w=>191-160*((w-3)/span)**2
  const plot=path('M35 191H455M245 191V22')+path('M35 31Q245 351 455 31')+arr.map((a,i)=>(i?'<path stroke="#9374ed" stroke-dasharray="4 3" d="M'+x(arr[i-1])+' '+y(arr[i-1])+'L'+x(a)+' '+y(a)+'"/>':'')+circle(x(a),y(a),i===steps?7:4,i===steps?yellow:vio)).join('')+'<g stroke="none" fill="#332854" font-size="14"><text x="254" y="23">损失 L</text><text x="215" y="215">w = 3</text><text x="430" y="215">w →</text></g>'
- return result('<div class="plot">'+svg(plot,'0 0 490 225',1.6)+'</div><div class="math">'+arr.map(x=>fixed(x,4)).join(' → ')+'</div>','w = '+fixed(w,5)+'　损失 = '+fixed(loss(w),6),'黄色为当前点。L = 2.5(w − 3)²，每一步将误差乘以 '+fixed(1-rate/100*5)+'。'+(rate===20?'一次更新即可到达最低点。':rate>=40?'误差绝对值没有缩小。':'误差的绝对值逐步缩小。'))
+ return result('<div class="plot">'+svg(plot,'0 0 490 225',1.6)+'</div><div class="math">'+arr.map(x=>fixed(x,4)).join(' → ')+'</div>','w = '+fixed(w,5)+'　损失 = '+fixed(loss(w),6),'黄色为当前点。L = 2.5(w − 3)²，每一步将误差乘以 '+fixed(1-rate/100*5)+'。'+(rate===20?'一次更新即可到达最低点。':rate>=40?'误差绝对值没有缩小。':'误差的绝对值逐步缩小。'),
+   [['距最低点的横向距离',fixed(Math.abs(w-3),6)],['平方损失',fixed(loss(w),6)]])
  }},
 {
  prompt:'K = 1 会记住每个训练点。把 K 提高到 5，新的样本会更容易分对吗？',
@@ -705,11 +773,13 @@ const labs=[
  for(let x=0;x<40;x++)for(let y=0;y<20;y++)field+=box(x*12,y*12,12.4,12.4,predict([x/2+.25,y/2+.25])?'#ffe3cb':'#e1dbfc',0)
  const dots=(arr,hollow)=>arr.map(([x,y,c])=>'<circle cx="'+x*24+'" cy="'+y*24+'" r="'+(hollow?5:7)+'" fill="'+(hollow?'white':c?'#f79342':vio)+'" stroke="'+(c?'#b54b0e':'#4b31b5')+'" stroke-width="2.7"/>').join('')
  const acc=a=>a.filter(pt=>predict(pt)===pt[2]).length/a.length
- return result('<div class="plot">'+svg('<g stroke="none">'+field+'</g>'+dots(train,false)+dots(valid,true),'0 0 480 240')+'</div>','K = '+k+'　训练 '+pct(acc(train))+' · 验证 '+pct(acc(valid)),'底色是模型预测的区域。紫色与橙色表示两类。训练评分包含样本自身，验证点不参与投票。距离相同按数据顺序取邻居。')
+ const trainAcc=acc(train),validAcc=acc(valid)
+ return result('<div class="plot">'+svg('<g stroke="none">'+field+'</g>'+dots(train,false)+dots(valid,true),'0 0 480 240')+'</div>','K = '+k+'　训练 '+pct(trainAcc)+' · 验证 '+pct(validAcc),'底色是模型预测的区域。紫色与橙色表示两类。训练评分包含样本自身，验证点不参与投票。距离相同按数据顺序取邻居。',
+   [['训练准确率',trainAcc*100,'%'],['验证准确率',validAcc*100,'%']])
  }},
 {
- prompt:'两个开关同时开启时，隐藏层怎样把输出从 2 降到 0？',
- task:'观察学习系数 a 的变化。切换激活函数，再检查全部四种输入能否同时正确。',
+ prompt:'两个开关都关闭时，移除 ReLU 为什么会让模型判错？',
+ task:'观察学习系数 a 的变化。切换激活方式，看看哪一行的分类发生改变。',
  controls:[['激活方式',0,['ReLU','无激活']],['训练步数',3,0,10,1],['观察输入',3,['00','01','10','11']]],
  run([linear,steps,input]){
  const f=z=>linear?z:Math.max(0,z)
@@ -718,7 +788,8 @@ const labs=[
  let correct=0
  const rows=['00','01','10','11'].map((s,i)=>{let sum=+s[0]+ +s[1],h1=f(sum),h2=f(sum-1),out=h1+a*h2,ok=Number(out>=.5)===Number(sum===1);if(ok)correct++
  return '<tr class="'+(input===i?'select':'')+'"><td>'+s+'</td><td>'+h1+'</td><td>'+h2+'</td><td>'+fixed(out,4)+'</td><td>'+(ok?'正确':'错误')+'</td></tr>'}).join('')
- return result('<div class="math">s = x₁ + x₂　→　h₁ = f(s)，h₂ = f(s − 1)　→　y = h₁ + a × h₂</div><table><tr><th>输入</th><th>h₁</th><th>h₂</th><th>输出</th><th>分类</th></tr>'+rows+'</table>','系数 a = '+fixed(a,5)+'　正确 '+correct+' / 4','仅用样本 11 的平方损失更新 a，步长 0.25。输出 ≥ 0.5 判为 1。'+(linear?'去掉激活后，00 的第二个隐藏值变成 −1。':'ReLU 让负值变为 0。'))
+ return result('<div class="math">s = x₁ + x₂　→　h₁ = f(s)，h₂ = f(s − 1)　→　y = h₁ + a × h₂</div><table><tr><th>输入</th><th>h₁</th><th>h₂</th><th>输出</th><th>分类</th></tr>'+rows+'</table>','系数 a = '+fixed(a,5)+'　正确 '+correct+' / 4','仅用样本 11 的平方损失更新 a，步长 0.25。输出 ≥ 0.5 判为 1。'+(linear?'去掉激活后，00 的第二个隐藏值变成 −1。':'ReLU 让负值变为 0。'),
+   [['四种输入中分对',correct,'种'],['输入 00 的输出',fixed(f(0)+a*f(-1),4)],['输入 11 的输出',fixed(f(2)+a*f(1),4)]])
  }},
 {
  prompt:'“学习”后最常出现“数学”。把温度调高，它被抽中的比例会怎样变化？',
@@ -728,7 +799,8 @@ const labs=[
  const count=[10,50,100,500][which],words=['数学','编程','英语'],probs=softmax([6,3,1].map(c=>Math.log(c)/(temp/10)))
  let state=seed,ns=[0,0,0],out=[]
  for(let i=0;i<count;i++){state=(Math.imul(1664525,state)+1013904223)>>>0;let u=state/4294967296;let id=u<probs[0]?0:u<probs[0]+probs[1]?1:2;ns[id]++;if(i<10)out.push(words[id])}
- return result('<h4>理论概率 · 相邻词计数 6 / 3 / 1</h4>'+bars(words,probs)+'<h4>抽样频率</h4>'+bars(words,ns.map(n=>n/count),'#2ba88e')+'<div class="math">'+out.join(' · ')+'</div>','T = '+temp/10+'　'+count+' 次中“数学”出现 '+ns[0]+' 次','每次从同一个前缀“学习”独立抽取一个后继词。下方列出前十次结果。这里只使用相邻词统计。')
+ return result('<h4>理论概率 · 相邻词计数 6 / 3 / 1</h4>'+bars(words,probs)+'<h4>抽样频率</h4>'+bars(words,ns.map(n=>n/count),'#2ba88e')+'<div class="math">'+out.join(' · ')+'</div>','T = '+temp/10+'　'+count+' 次中“数学”出现 '+ns[0]+' 次','每次从同一个前缀“学习”独立抽取一个后继词。下方列出前十次结果。这里只使用相邻词统计。',
+   [['“数学”理论概率',fixed(100*probs[0],1),'%'],['“数学”抽样频率',fixed(100*ns[0]/count,1),'%']])
  }},
 {
  prompt:'在第二个位置读“学”时，能看到第三个位置的“AI”吗？',
@@ -737,8 +809,9 @@ const labs=[
  run([q,mask]){
  const vec=[[1,0],[0,1],[1,2]],values=[2,4,8],names=['我','学','AI']
  const scores=vec.map(([x,y],j)=>mask&&j>q?-Infinity:(x*vec[q][0]+y*vec[q][1])/Math.sqrt(2))
- const p=softmax(scores)
- return result('<div class="math">Q = ['+vec[q]+']　　K = [1,0]、[0,1]、[1,2]<br>点积 ÷ √2 后应用掩码　→　'+scores.map(x=>isFinite(x)?fixed(x,3):'−∞').join('　')+'</div><h4>Softmax 后的权重</h4>'+bars(names,p)+'<div class="math">'+p.map((a,i)=>fixed(a,3)+' × '+values[i]).join(' + ')+'</div>','“'+names[q]+'” 的加权输出 ≈ '+fixed(p.reduce((s,x,i)=>s+x*values[i],0),4),'这里 Q 与 K 共用三组教学向量，V 简化为标量 2、4、8。'+(mask?'未来位置被排除，剩下的权重之和仍为 1。':'允许访问所有位置，观察未来信息如何改变结果。'))
+ const p=softmax(scores),output=fixed(p.reduce((s,x,i)=>s+x*values[i],0),4)
+ return result('<div class="math">Q = ['+vec[q]+']　　K = [1,0]、[0,1]、[1,2]<br>点积 ÷ √2 后应用掩码　→　'+scores.map(x=>isFinite(x)?fixed(x,3):'−∞').join('　')+'</div><h4>Softmax 后的权重</h4>'+bars(names,p)+'<div class="math">'+p.map((a,i)=>fixed(a,3)+' × '+values[i]).join(' + ')+'</div>','“'+names[q]+'” 的加权输出 ≈ '+output,'这里 Q 与 K 共用三组教学向量，V 简化为标量 2、4、8。'+(mask?'未来位置被排除，剩下的权重之和仍为 1。':'允许访问所有位置，观察未来信息如何改变结果。'),
+   [['“AI”的权重',fixed(p[2]*100,1),'%'],['加权输出',output]])
  }},
 {
  prompt:'同一份材料，只要求“给出编号”就能保证回答正确吗？',
@@ -748,7 +821,8 @@ const labs=[
  const asks=['周五晚上七点还能提交吗？','错过截止时间能补交吗？'],instructions=['直接回答。','给出依据编号。','只用材料，保留时间边界并标注来源。材料未说明时写未知。']
  const answers=[['周五当天可以提交。','可以，周五全天都能交。[R1]','不能。周五 18 点前须提交，19 点已经超时。[R1]'],['可以找老师补交。','可以再交一次。[R2]','未知。材料没有说明逾期补交政策。']]
  const why=[['没有核对 18 点的时间条件。','编号存在，但原文没有说全天可交。','时间和结论一致，保留了“前”这一边界。'],['材料没有提供老师可以补收的依据。','提交次数不能证明逾期可以补交。','明确指出了证据缺口。']]
- return result('<div class="math">R1　提交截止时间为周五 18 点前。<br>R2　每人最多提交两次。</div><h4>提示</h4>'+asks[id]+instructions[mode]+'<h4>预写的教学回答</h4><blockquote>'+answers[id][mode]+'</blockquote><details><summary>核对事实与证据</summary>'+why[id][mode]+'</details>',asks[id]+' · '+['直接提问','要求引用','限定证据'][mode],'这是固定案例对照，没有调用在线模型。它用来练习审核回答，不能据此估计不同提示的实际成功率。')
+ return result('<div class="math">R1　提交截止时间为周五 18 点前。<br>R2　每人最多提交两次。</div><h4>提示</h4>'+asks[id]+instructions[mode]+'<h4>预写的教学回答</h4><blockquote>'+answers[id][mode]+'</blockquote><details><summary>核对事实与证据</summary>'+why[id][mode]+'</details>',asks[id]+' · '+['直接提问','要求引用','限定证据'][mode],'这是固定案例对照，没有调用在线模型。它用来练习审核回答，不能据此估计不同提示的实际成功率。',
+   [['教学回答',answers[id][mode]],['核对结果',why[id][mode]]])
  }},
 {
  prompt:'只保留一个检索片段，能同时找到答疑的时间和地点吗？',
@@ -758,7 +832,8 @@ const labs=[
  const matches=rankText(queries[id],docs).slice(0,k).filter(x=>x.score>0)
  const gold=[[1,4],[2],[6],[],[]][id],missing=gold.filter(n=>!matches.some(e=>e.id===n))
  const answer=id===3?'需要查询实时余位，当前无工具连接。':id===4?'教材价格未知，手册中没有依据。':missing.length?'证据不足，缺少 R'+missing.join('、R')+'。':['每周三下午三点 [R1]，教学楼二楼 [R4]。','周五十八点前 [R2]。','每人可以提交两次 [R6]。'][id]
- return result(matches.map(e=>'<div class="match"><b>R'+e.id+' · '+fixed(e.score,3)+'</b> '+e.doc+'<small>双字重合　'+e.hit.join(' / ')+'</small></div>').join('')+'<details><summary>查阅全部 8 条虚构资料</summary>'+docs.map((d,j)=>'<p>R'+(j+1)+'　'+d+'</p>').join('')+'</details>','示例回答　'+answer,'现场计算双字集合的余弦相似度，只保留正分候选。回答由预设证据规则选择。相似不等于有依据。')
+ return result(matches.map(e=>'<div class="match"><b>R'+e.id+' · '+fixed(e.score,3)+'</b> '+e.doc+'<small>双字重合　'+e.hit.join(' / ')+'</small></div>').join('')+'<details><summary>查阅全部 8 条虚构资料</summary>'+docs.map((d,j)=>'<p>R'+(j+1)+'　'+d+'</p>').join('')+'</details>','示例回答　'+answer,'现场计算双字集合的余弦相似度，只保留正分候选。回答由预设证据规则选择。相似不等于有依据。',
+   [['正分候选',matches.length,'段'],['命中所需证据',gold.length?(gold.length-missing.length)+' / '+gold.length:'手册无答案'],['示例回答',answer]])
  }}
 ]
 
@@ -1686,12 +1761,13 @@ const compactTable=(columns,rows)=>'<div class="wtable"><table><thead><tr>'+colu
 labs.push(
  {
   prompt:'权重改变 1，哪一行样本的预测变化最大？',
-  task:'保持图片权重 0.5，改变每千字耗时和偏置。找到让三个样本的均方误差都降到零的一组参数。',
+  task:'保持图片权重 0.5，改变每千字耗时和偏置。找到让三行预测都等于实际值的一组参数，检查均方误差能否降到零。',
   controls:[['每千字耗时',3,1,7,1],['准备时间',1,0,3,1]],
   run([w,b]){
     const {rows,mse}=batchPrediction(w,b)
     return result('<div class="formula">预测 = 千字数 × '+w+' + 图片数 × 0.5 + '+b+'</div>'+compactTable(['输入','预测','实际','误差'],rows.map(r=>['['+r.a+', '+r.b+']',r.y,r.target,r.err])),
-      '均方误差 '+fixed(mse,3),'权重的变化会被输入特征放大，偏置则统一加到每个预测上。第 3 行的字数最多，对字数权重最敏感。')
+      '均方误差 '+fixed(mse,3),'权重的变化会被输入特征放大，偏置则统一加到每个预测上。第 3 行的字数最多，对字数权重最敏感。',
+      [...rows.map((r,i)=>['第 '+(i+1)+' 行预测',r.y,'分钟']),['均方误差',fixed(mse,3)]])
   }
  },
  {
@@ -1702,8 +1778,9 @@ labs.push(
     const {retained,timings,available}=requestTrace(size,n,first,gap)
     const sizes=[224,300,200,160*retained]
     const visual='<div class="math">规则与问题 224 · 证据 300 · 预留输出 200</div>'+bars(['问题','证据','输出','历史'],sizes.map(x=>x/size))
-    if(!timings.length)return result(visual,'超出窗口 '+(-available)+' Token，停止发送','仅三项固定内容就需要 724 Token，删除历史也不够。')
-    return result(visual+compactTable(['片段','到达时间'],timings.map((t,i)=>[i+1,t+' ms'])),'保留 '+retained+' / '+n+' 轮 · 末段 '+timings.at(-1)+' ms','还剩 '+(available-retained*160)+' Token。这里模拟 6 段，分段计数与 Token 数分开。')
+    const metrics=[['保留历史',retained,'轮'],['末段到达',timings.length?timings.at(-1):'未发送','ms']]
+    if(!timings.length)return result(visual,'超出窗口 '+(-available)+' Token，停止发送','仅三项固定内容就需要 724 Token，删除历史也不够。',metrics)
+    return result(visual+compactTable(['片段','到达时间'],timings.map((t,i)=>[i+1,t+' ms'])),'保留 '+retained+' / '+n+' 轮 · 末段 '+timings.at(-1)+' ms','还剩 '+(available-retained*160)+' Token。这里模拟 6 段，分段计数与 Token 数分开。',metrics)
   }
  },
  {
@@ -1712,7 +1789,8 @@ labs.push(
   controls:[['课程',0,['A','B','无效编号']],['模拟响应',2,['剩余 3 个','已满','先超时后成功','持续超时']],['调用上限',1,1,3,1]],
   run([course,scenario,budget]){
     const {log,calls,status}=toolTrace(['A','B','X'][course],scenario,budget)
-    return result(compactTable(['步骤','模拟事件'],log),status+' · 实际调用 '+calls+' 次','只把查询动作计入上限。发现与本地校验不计入。响应由选定情境给出，本实验未连接真实 MCP 服务。')
+    return result(compactTable(['步骤','模拟事件'],log),status+' · 实际调用 '+calls+' 次','只把查询动作计入上限。发现与本地校验不计入。响应由选定情境给出，本实验未连接真实 MCP 服务。',
+      [['实际调用',calls,'次'],['查询结果',status]])
   }
  },
  {
@@ -1723,7 +1801,8 @@ labs.push(
     const {rows,p95,end,wait}=queueTrace(slots,interval,cache)
     const chart=rows.map((r,j)=>'<div class="qline"><b>R'+(j+1)+'</b><div><i style="left:'+100*r.arrival/end+'%;width:'+100*r.wait/end+'%"></i><span style="left:'+100*r.start/end+'%;width:'+100*(r.finish-r.start)/end+'%"></span></div><small>'+r.finish+'</small></div>').join('')
     return result('<p class="hint">浅橙表示等待，紫色表示执行。右侧是完成时刻。</p>'+chart+compactTable(['请求','工作槽','等待','响应时长'],rows.map((r,i)=>[i+1,r.slot<0?'缓存':r.slot+1,r.wait,r.latency])),
-      '平均等待 '+fixed(wait,1)+' ms · P95 '+p95+' ms','每次生成固定 200 ms。命中缓存只需 20 ms，不占用工作槽。6 条样本用最近秩计算的 P95 等于最大响应时长。')
+      '平均等待 '+fixed(wait,1)+' ms · P95 '+p95+' ms','每次生成固定 200 ms。命中缓存只需 20 ms，不占用工作槽。6 条样本用最近秩计算的 P95 等于最大响应时长。',
+      [['平均等待',fixed(wait,1),'ms'],['P95 响应时长',p95,'ms']])
   }
  })
 
@@ -5118,6 +5197,412 @@ const Tutorials=(()=>{
 
 </script>
 <script>
+// 顺序对应学习地图。pair 采用实验控件的原始刻度，每组只改变一个条件。
+const labGuides=[
+ {
+  pair:[[50],[75]],
+  clue:'达到门槛就提醒。得分落在两条线之间的帖子是 C（0.73，无需求）、D（0.64，求助）、E（0.56，无需求）。',
+  question:'同样八条帖子，提醒线从 0.50 提到 0.75。消失的三次提醒里，有几条原本是真求助？',
+  answers:[
+   ['0 条','C 和 E 确实是误报，但还有一条得分 0.64 的帖子。看看它的真实标签。'],
+   ['1 条','D 是真求助。C 和 E 不需要帮助。三次提醒一起消失，代价是多漏一条。'],
+   ['2 条','新门槛下一共漏掉 D 和 F。F 的得分只有 0.43，旧门槛下就没收到提醒。']
+  ],correct:1,
+  steps:[
+   '只找分数达到 0.50、却没到 0.75 的帖子。A、B 一直提醒，F、G、H 一直不提醒，真正改变的是 C、D、E。逐条核对标签，比对着两组百分比猜原因更可靠。',
+   '第一组提醒 5 条，命中 3 条，精确率是 3 ÷ 5。第二组提醒 2 条，两条都命中，精确率升到 100%。但四条真求助只找到两条，召回率从 75% 降到 50%。'
+  ],
+  tryNext:'如果只允许一次误报，试着找出能保住 D 的门槛。',
+  check:'要排除 E，阈值要高于 0.56。要保留 D，阈值又不能超过 0.64。选 0.60 时只误报 C，仍能命中 A、B、D。'
+ },
+ {
+  pair:[[10,1],[45,1]],
+  clue:'最低点在 w = 3。起点梯度是 −10，更新时用旧权重减去学习率乘梯度。损失为 2.5 × (w − 3)²。',
+  question:'从 w = 1 出发，只更新一次。学习率从 0.10 提到 0.45 后，损失和起点的 10 相比会怎样？',
+  answers:[
+   ['降到 0','一次到达 w = 3 只需前进 2。先用梯度大小 10 算算这次会走多远。'],
+   ['仍是 10','要让损失不变，越过最低点后还得离它恰好 2。检查新位置是不是 5。'],
+   ['升到 15.625','这一步走了 4.5，落在 5.5，离最低点反而更远。']
+  ],correct:2,
+  steps:[
+   '把最低点 w = 3 当作目的地。出发时梯度为 5 × (1 − 3) = −10。按公式减掉学习率乘梯度，学习率为 0.10 时前进 1，走到 2，损失是 2.5 × 1² = 2.5。',
+   '改为 0.45 后前进 4.5，超过目的地 2.5。平方损失变成 2.5 × 2.5² = 15.625。图的坐标范围会自动调整，比较两组时应读出具体数值。'
+  ],
+  tryNext:'把更新次数改成 2，试试哪种学习率会让 w 在 1 和 5 之间往返。',
+  check:'选 0.40。第一步到 5，那里梯度是 10，第二步减 4 回到 1。若想一次到 3，学习率应为 2 ÷ 10 = 0.20。'
+ },
+ {
+  pair:[[3,1],[4,1]],
+  clue:'三篇文章依次有 2、1、3 千字，配图分别是 3、4、2 张。每张图始终用半分钟。',
+  question:'每篇都加 1 分钟准备时间。每千字耗时从 3 增至 4 分钟，三行预测依次增加多少？',
+  answers:[
+   ['2、1、3 分钟','权重多 1，预测就多出各自的千字数乘 1。'],
+   ['1、1、1 分钟','每行都加同一个数是改变偏置的效果。这里改变的是乘在字数上的系数。'],
+   ['3、4、2 分钟','这是图片数量。每张图仍按 0.5 分钟计算。']
+  ],correct:0,
+  steps:[
+   '第一行 [2, 3] 表示 2 千字、3 张图。原来要 2 × 3 + 3 × 0.5 + 1 = 8.5 分钟。只替换第一个乘法里的 3，就得到 10.5。两次相减时，图片和准备时间正好抵消。',
+   '三行原来的误差是 −2、−1、−3。分别平方再平均，得到 (4 + 1 + 9) ÷ 3 ≈ 4.667。三处恰好补足以后，三个误差全是 0。这个结果只能说明模型符合表里的三条记录。'
+  ],
+  tryNext:'保持每千字 4 分钟，准备时间从 1 改到 2，哪一行变化最大？',
+  check:'三行都增加 1 分钟。准备时间在乘法外，每行加一次。三个误差都变成 1，均方误差也变成 1。'
+ },
+ {
+  pair:[[1],[5]],
+  clue:'图中的实心点参加投票，空心点用来验证。每一大片同色区域里，都混进了一个与周围颜色相反的实心点。',
+  question:'把投票邻居从 1 个增至 5 个。下方图中，训练准确率和验证准确率分别怎样变化？',
+  answers:[
+   ['训练下降，验证上升','孤立的训练点失去决定权。它自己可能分错，周围的验证点却更容易分对。'],
+   ['两者一起上升','K = 1 时每个训练点都能选中自己，训练准确率已是 100%。'],
+   ['训练上升，验证下降','训练集里允许自己投票。增加邻居后，自己的票反而只占五分之一。']
+  ],correct:0,
+  steps:[
+   '先找左侧紫色区域内的橙色实心点。最近的邻居只有一个时，附近几个紫色空心点会跟着它被判成橙色。改成五人投票，周围更多的紫色实心点可以扭转结果。',
+   '先数实心点，再数空心点。训练从 16 个全对变成 14 个正确，验证却从 4 / 8 变成 8 / 8。验证点只是用来核对，它们的颜色没有参与投票。'
+  ],
+  tryNext:'如果反复看这 8 个验证点来选 K，最后的 100% 能代表新数据吗？',
+  check:'这 8 个点已经参与了选择。先固定 K，再取一批未参与选择的点做测试，才能更可信地估计新数据表现。'
+ },
+ {
+  pair:[[0,3,0],[1,3,0]],
+  clue:'两位输入之和是 s。第二个隐藏单元收到 s − 1，ReLU 会把负值变成 0，接到它后面的系数是负数。',
+  question:'同样用 11 训练三步。把 ReLU 改成无激活后，哪种输入会从正确变成错误？',
+  answers:[
+   ['11','11 对应的两个隐藏输入都是正数。两种激活方式都会保留它们。'],
+   ['00','第二个隐藏单元收到 −1。去掉 ReLU 后，负数和负系数相乘，输出变成正数。'],
+   ['01 和 10','它们的输入和都是 1，第二个单元收到 0。两种方式在这里给出相同结果。']
+  ],correct:1,
+  steps:[
+   '只看表中高亮的 00。两位相加是 0，两个隐藏单元分别收到 0 和 −1。ReLU 截掉负数，两路都输出 0。去掉激活后，第二路直接把 −1 传给输出层。',
+   '三步以后系数 a = −1.875。于是 00 的输出是 0 + (−1.875) × (−1) = 1.875，超过分类线 0.5。两次训练只看了 11，在那一行模型的计算完全相同，因此学出的 a 也相同。'
+  ],
+  tryNext:'改回 ReLU，只训练一步。11 的输出正好是 0.5，这次分对了吗？',
+  check:'没有。规则是达到 0.5 就判为 1，11 的目标却为 0。再更新一步得到 0.25，此时才分对。'
+ },
+ {
+  pair:[[5,42,2],[20,42,2]],
+  clue:'三个数字分别代表“数学、编程、英语”。温度为 0.5 时把计数平方，为 2 时开平方，最后除以三项之和。',
+  question:'词频固定为 6、3、1。温度从 0.5 提至 2，“数学”的理论概率会怎样变？',
+  answers:[
+   ['一直是 60%','6 ÷ 10 对应温度为 1 的情况。温度改变后，各词的相对权重也改变了。'],
+   ['升到接近 100%','让最高分的词更突出，需要把温度调低。'],
+   ['从约 78% 降至 47%','温度升高后，三个词之间的差距缩小，占优势的词分到的概率减少。']
+  ],correct:2,
+  steps:[
+   '这台预测器把三个计数分别取 1/T 次方，再用每个结果除以总和。T = 0.5 相当于平方，得到 36、9、1，所以“数学”占 36 ÷ 46，约 78.3%。',
+   'T = 2 相当于开平方。第一项占 √6 ÷ (√6 + √3 + 1)，约 47.3%。固定种子 42 时，两组各抽 100 次，实际抽到 73 次和 48 次。理论概率描述抽取规则，次数记录这次试验的结果。'
+  ],
+  tryNext:'固定温度和抽样次数，只换随机种子。哪一排柱子一定不变？',
+  check:'理论概率不变。抽样序列可能变化，两次频率也可能恰好相同。固定种子方便重现一次实验，不能保证抽样频率等于理论值。'
+ },
+ {
+  pair:[[1,1],[1,0]],
+  clue:'三个位置的值依次为 2、4、8。开启掩码时只允许前两项参与计算，关闭后第三项的注意力分数最高。',
+  question:'停在“我｜学｜AI”的“学”上。关闭因果掩码后，加权输出为什么会超过 4？',
+  answers:[
+   ['“学”的值从 4 变大了','三张卡的值始终是 2、4、8，改变的是每张卡分到的权重。'],
+   ['三个权重的总和超过了 1','两次都经过 Softmax。即使多出一个候选，归一化后的权重总和也仍是 1。'],
+   ['值为 8 的“AI”参与了加权','末尾的“AI”获得了约 57.6% 的权重，它单独贡献的部分就已经超过 4。']
+  ],correct:2,
+  steps:[
+   '开启掩码时，“学”只能看“我”和“学”。两张卡的值是 2 和 4。无论权重怎样分，只要都不小于 0 且合计为 1，结果就落在 2 和 4 之间。实际约为 3.3395。',
+   '关闭后，“AI”与“学”的点积是 2，除以 √2 约为 1.414，在三个分数中最高。它贡献约 0.576 × 8 = 4.608，再加前两项得到约 6.0238。若训练目标是预测“AI”，这一步已经看到了答案。'
+  ],
+  tryNext:'把查询位置换成最后一个词“AI”，再次切换掩码。结果会变吗？',
+  check:'不会。最后一个位置后面已经没有词，开关掩码时可见的都是三张卡。'
+ },
+ {
+  pair:[[1,0],[2,0]],
+  clue:'手册还写着“每人最多提交两次”[R2]。判断时分别核对时刻、次数和资料编号。',
+  question:'R1 写着“周五 18 点前提交”。问周五 19 点还能否交。哪条回答同时符合时间条件和引用要求？',
+  answers:[
+   ['可以，周五全天都能交。[R1]','资料编号是真的，但“全天”把 18 点之后也算进去了。'],
+   ['不能，19 点已过截止时间。[R1]','把问题里的时间和 R1 放到同一条时间线上，19 点晚于 18 点。'],
+   ['可以，允许提交两次。[R2]','R2 限制的是次数，无法证明可以延长时间。']
+  ],correct:1,
+  steps:[
+   '遮住方括号里的编号，把回答改写成一条能核对的断言。例如“周五全天都能交”意味着 23 点也能交。只要拿 23 点与原文中的 18 点比较，就能发现冲突。',
+   '“限定证据”的示例同时保留了日期、时刻和“前”这个边界。这里比较的是两条预写回答。即便把同样的指令交给真实模型，也仍要逐条检查回答和来源。'
+  ],
+  tryNext:'把问题切到“是否可补交”。知道可以提交两次，能推出逾期也能交吗？',
+  check:'不能。即使一个人只交了一次，也可能已经过期。两条资料都没有写逾期规则，可靠的回答应指出这一点。'
+ },
+ {
+  pair:[[1024,4,400,120],[1088,4,400,120]],
+  clue:'规则与问题用 224，证据用 300，输出预留 200。有四轮旧对话可供保留，放不下一整轮就舍去这一轮。',
+  question:'每轮历史占 160 个 Token。窗口从 1024 扩到 1088，只增加 64，能多保留几轮完整历史？',
+  answers:[
+   ['0 轮','只看增加的 64 会漏掉旧窗口里没用完的空间。把两部分合起来再试。'],
+   ['2 轮','新窗口能保留两轮，旧窗口已经能保留一轮。问题问的是新增轮数。'],
+   ['1 轮','原本剩下 140，加上 64 变成 204，刚好足够再放一轮。']
+  ],correct:2,
+  steps:[
+   '先给问题、证据、输出留好空间，共 224 + 300 + 200 = 724 个 Token。旧窗口剩下 1024 − 724 = 300，只能放一轮，余下 140。新窗口剩下 364，可以放两轮，还剩 44。',
+   '两组最后一段都在 1000 毫秒到达。六段之间只有五个间隔，所以是 400 + 5 × 120。这个模拟把窗口大小与延迟独立设置，不能据此推断真实服务中输入长度总是与耗时无关。'
+  ],
+  tryNext:'把窗口缩到 704，再把历史轮数调到 0。请求能发出去吗？',
+  check:'固定部分就占 724，仍差 20。需要缩短固定内容、减少输出预留或扩大窗口。'
+ },
+ {
+  pair:[[0,1],[0,3]],
+  clue:'按相似度从高到低，前三段分别是 R1、R4、R8。先把要查的两件事拆开，再看哪一件还缺证据。',
+  question:'问题同时问答疑时间和地点。Top-K 从 1 增到 3 后，哪条新增材料补齐了缺失的信息？',
+  answers:[
+   ['R4，答疑地点在教学楼二楼','R1 已经给出时间。R4 明确回答了剩下的地点问题。'],
+   ['R8，报名截止时间为九月一日','R8 也包含“时间”，但说的是报名截止时间。'],
+   ['R1，答疑时间为每周三下午三点','它在第一组就排第一，仍然缺少地点。']
+  ],correct:0,
+  steps:[
+   '先把问题分成两个待填空格。R1 能填“什么时候”，却没有地点。只取一段时，即使第一名确实相关，也不够给出完整回答。',
+   '取三段会多拿到 R4 和 R8。R4 填上了地点，R8 只是字面相似。比较两次所需证据的覆盖数量，能看出多拿两段里只有一段真正解决了问题。'
+  ],
+  tryNext:'改问“课程现在还有几个名额”，再把 Top-K 拉到 8，为什么仍然没有数字？',
+  check:'这份手册没有实时余位。增加候选只会在原资料范围内找得更广，需要实时查询才能补上这类信息。'
+ },
+ {
+  pair:[[0,2,1],[0,2,2]],
+  clue:'上限包括第一次查询。每次实验都从头开始，超时表示没有收到结果。',
+  question:'课程 A 的只读查询第一次超时，第二次会返回 2。将调用上限从 1 提到 2，两次实验各能告诉同学什么？',
+  answers:[
+   ['已满 → 剩余 2 个','超时没有返回数字。只有查询成功且结果为 0，才有依据说已满。'],
+   ['暂时无法确认 → 剩余 2 个','第一次实验用完唯一一次机会。第二次实验允许再查询一次，拿到明确数字。'],
+   ['两次都剩余 2 个','知道模拟脚本下一步会返回什么，和程序已经拿到该结果是两回事。']
+  ],correct:1,
+  steps:[
+   '把自己放在程序的位置，只看已经发生的事件。发现工具和检查课程编号在两组里都会进行。这里仅实际查询占用调用次数，因此第一次超时后，上限为 1 的实验就结束了。',
+   '第二组还剩一次机会，第二次成功返回 2，程序立即停止。这里查询只读取余位。若操作会修改报名记录，超时后还要核实上一次有没有生效，不能直接套用这个重试规则。'
+  ],
+  tryNext:'改为“已满”，把上限提高到 3。程序会用完三次机会吗？',
+  check:'一次就够。0 是成功返回的有效结果。调用上限限制最多可以试几次，成功后就无须继续。'
+ },
+ {
+  pair:[[1,50,0],[2,50,0]],
+  clue:'两组都没有缓存。每个槽一次处理一个请求，第一个请求在第 0 毫秒到达。',
+  question:'六个请求每隔 50 毫秒到达，每次处理 200 毫秒。工作槽从 1 个变成 2 个，最后一个请求从到达到完成用了多久？',
+  answers:[
+   ['400 毫秒','第六个请求在 250 毫秒到达，650 毫秒完成，差值是 400。'],
+   ['650 毫秒','这是从第一个请求到达开始计时的完成时刻。第六个请求自己更晚到达。'],
+   ['200 毫秒','这是实际处理时间。第六个请求开始执行前还排了队。']
+  ],correct:0,
+  steps:[
+   '先看一个工作槽。第六个请求到达时，前面的任务还没做完，它要等到 1000 毫秒才能开始。1200 毫秒完成，响应时长是 1200 − 250 = 950 毫秒。',
+   '改为两个槽，第二个槽依次处理第 2、4、6 个请求，开始时刻为 50、250、450。第六个请求等了 200，再执行 200。六条请求的平均等待从 375 降到 100 毫秒，单条任务执行仍需 200 毫秒。'
+  ],
+  tryNext:'仍用两个工作槽，把到达间隔改为 100 毫秒。还需要排队吗？',
+  check:'不需要。第 3 个请求到达时第 1 个刚好完成，后面也能轮流接上。每个请求都只花 200 毫秒，因此这组六条的 P95 也是 200 毫秒。'
+ }
+]
+
+</script>
+<script>
+// 主线实验共用的预测、对照与草稿。进度只由明确保存的实验记录决定。
+const LabStudy=(()=>{
+  const guide=id=>labGuides[stageIndex(id)]
+  const isId=id=>/^(?:[0-9]|1[01])$/.test(id)
+  const same=(a,b)=>a.length===b.length&&a.every((v,j)=>v===b[j])
+  const defaults=id=>labs[id].controls.map(c=>c[1])
+  const label=([name,init,min,max,step,scale],v)=>Array.isArray(min)?min[v]:scale===100?(v/100).toFixed(2):String(v/(scale||1))
+  const describe=(id,p)=>labs[id].controls.map((c,j)=>c[0]+' '+label(c,p[j])).join(' · ')
+  const validParams=(id,p)=>isId(id)&&Array.isArray(p)&&p.length===labs[id].controls.length&&
+    labs[id].controls.every(([,init,min,max,step],j)=>{
+      const v=p[j]
+      return Number.isInteger(v)&&(Array.isArray(min)?v>=0&&v<min.length:v>=min&&v<=max&&(v-min)%step===0)
+    })
+  const validSamples=(id,a)=>Array.isArray(a)&&a.length<=2&&a.every(p=>validParams(id,p))&&
+    (a.length<2||!same(...a))
+  const validMap=(o,check)=>o===undefined||!!o&&typeof o==='object'&&!Array.isArray(o)&&
+    Object.entries(o).every(([id,v])=>isId(id)&&check(id,v))
+  function valid(x){
+    return validMap(x?.labGuesses,(id,v)=>Number.isInteger(v)&&v>=0&&v<3)&&
+      validMap(x?.labDrafts,(id,d)=>d&&typeof d.note==='string'&&validParams(id,d.params)&&validSamples(id,d.samples))&&
+      validMap(x?.records,(id,records)=>Array.isArray(records)&&records.every(r=>r&&typeof r.text==='string'&&
+        typeof r.summary==='string'&&typeof r.date==='string'&&
+        (r.samples===undefined||(validSamples(id,r.samples)&&r.samples.length===2))))
+  }
+  const picked=id=>state.labGuesses?.[id]
+  const solved=id=>picked(id)===guide(id).correct
+  const mistakes=()=>pathOrder.filter(id=>picked(id)!==undefined&&!solved(id))
+  const predictLink=id=>'lab/'+id+'/predict'
+  function progress(){
+    const count=pathOrder.filter(solved).length
+    const next=mistakes()[0]??pathOrder.find(id=>!solved(id))??pathOrder[0]
+    return '<p>实验预测　已答对 '+count+' / 12　'+link(predictLink(next),(count===12?'回看':'继续')+'阶段 '+stageNo(next)+' →','plain')+'</p>'
+  }
+  const drafts=()=>pathOrder.filter(id=>state.labDrafts?.[id]).map(id=>
+    link('lab/'+id,'<span><small>阶段 '+stageNo(id)+' · 已记录 '+state.labDrafts[id].samples.length+' / 2 组</small><b>'+units[id].lab+' · 继续实验</b></span>'+icon('arrow'),'librow')).join('')
+  const review=()=>mistakes().map(id=>link(predictLink(id),
+    '<span><small>实验预测 · 阶段 '+stageNo(id)+' · '+units[id].lab+'</small><b>'+guide(id).question+'</b></span>'+icon('arrow'),'librow')).join('')
+
+  function prediction(id){
+    const g=guide(id),a=picked(id),ok=solved(id)
+    return `<div class="lg-head"><b>先猜结果</b><span>选做 · 单独计分</span>${a===undefined?'':btn('reguess:'+id,'重新预测','plain')}</div>
+      <h3>${g.question}</h3><p class="lg-clue">${g.clue}</p>
+      <div class="lg-options">${g.answers.map(([text],j)=>
+        `<button data-do="guess:${id}:${j}" aria-pressed="${j===a}" ${ok?'disabled':''}>${text}</button>`).join('')}</div>
+      ${a===undefined?'':`<div role="status" tabindex="-1" class="lg-feedback">${ok?'猜对了。':'再想想。'}${g.answers[a][1]}</div>
+      <details><summary>逐步拆解这个对照</summary>${g.steps.map(p=>'<p>'+p+'</p>').join('')}
+        <b>再试一步</b><p>${g.tryNext}</p><details><summary>核对推理</summary><p>${g.check}</p></details></details>`}`
+  }
+  function presets(id){
+    const [a,b]=guide(id).pair,cs=labs[id].controls,j=a.findIndex((v,n)=>v!==b[n])
+    const fixed=cs.flatMap((c,k)=>k===j?[]:[c[0]+' '+label(c,a[k])])
+    return `<div class="lg-presets"><div class="lg-head"><b>推荐对照</b><span>只改${cs[j][0]}</span></div>
+      <div class="lg-switch">${[a,b].map((p,k)=>btn('preset:'+id+':'+k,cs[j][0]+' '+label(cs[j],p[j]),'lg-preset')).join('')}</div>
+      ${fixed.length?'<small>保持不变　'+fixed.join(' · ')+'</small>':''}</div>`
+  }
+
+  // 同一单位共用刻度，无单位的指标逐项比较。文字结果或未发送的请求直接展示，避免用 0 代替未知。
+  function comparison(id,samples){
+    const [a,b]=samples,cs=labs[id].controls
+    const changes=cs.flatMap((c,k)=>a[k]===b[k]?[]:[c[0]+' '+label(c,a[k])+' → '+label(c,b[k])])
+    const [one,two]=samples.map(p=>labs[id].run(p).metrics)
+    return `<div class="lg-diff"><b>${changes.join('　·　')}</b>
+      ${changes.length>1?'<p>这两组同时改变了 '+changes.length+' 个条件。可以保留一组，每次只改一项再记录，才能分清各项的影响。</p>':''}</div>
+      ${one.map(([title,x,unit=''],j)=>{
+        const y=two[j][1],numeric=Number.isFinite(x)&&Number.isFinite(y)
+        const max=unit==='%'?100:unit?Math.max(1,...one.concat(two).filter(([,v,u])=>u===unit&&Number.isFinite(v)).map(([,v])=>v)):Math.max(x,y)||1
+        const format=v=>typeof v==='number'?v+(unit==='%'?'%':unit?' '+unit:''):v
+        return `<div class="lg-metric"><div>${title}${numeric&&x===y?' · 不变':''}</div>
+          ${[x,y].map((v,k)=>`<div class="lg-line"><b>${'AB'[k]}</b>
+            ${numeric?`<div class="lg-track" aria-hidden="true"><i style="width:${v/max*100}%"></i></div>`:''}
+            <span>${esc(format(v))}</span></div>`).join('')}</div>`
+      }).join('')}`
+  }
+  let params=[],samples=[]
+  function records(id){
+    const preset=guide(id).pair.findIndex(p=>same(p,samples[0]||[]))
+    const swap=samples.length===1&&preset>=0?btn('swap:'+id+':'+(1-preset),'切换到另一组推荐参数 ↑','plain'):''
+    const actions=samples.map((p,k)=>`<div class="lg-row"><b>${'AB'[k]}</b><span>${describe(id,p)}</span>
+      ${btn('restoreGroup:'+id+':'+k,'查看','plain')}${btn('removeGroup:'+id+':'+k,'移除','plain')}</div>`).join('')
+    return `<div class="lg-head"><b>我的对照</b><span>已记录 ${samples.length} / 2 组</span></div>${actions}${samples.length===2?
+      comparison(id,samples)+btn('toGuess:'+id,'回到预测题 ↑','plain'):'<p class="hint">'+(samples.length?'现在只改一个条件，记录第二组，看看结果怎样变化。':'先选择一组推荐参数或自由调节，再点「记录本次结果」。')+'</p>'+swap}`
+  }
+  function page(id){
+    const l=labs[id],draft=state.labDrafts?.[id]
+    params=draft?.params.slice()||defaults(id)
+    samples=draft?.samples.slice()||[]
+    return layout(id,3,`<div class="kicker">互动实验　/　${units[id].tag}</div><h1>${units[id].lab}</h1>
+      <section id="lg-predict" tabindex="-1">${prediction(id)}</section>
+      <div class="lg-head lg-lab"><h3>动手验证</h3><span id="lg-save">${draft?'已恢复草稿':''}</span></div>
+      <p class="lg-intro">依次选用下面两组参数，每组点一次「记录本次结果」。也可以自己调节。</p>
+      <div class="panel">${presets(id)}
+        <div class="controls">${l.controls.map(([name,init,min,max,step,scale],j)=>
+          '<label>'+name+(Array.isArray(min)?
+            `<select data-j="${j}">${min.map((v,k)=>`<option value="${k}" ${k===params[j]?'selected':''}>${v}</option>`).join('')}</select>`:
+            `<output data-j="${j}">${params[j]/(scale||1)}</output><input data-j="${j}" type="range" min="${min}" max="${max}" step="${step}" value="${params[j]}">`)+'</label>').join('')}</div>
+        <div id="out" aria-live="polite"></div>
+        <div class="actions">${btn('reset:'+id,icon('refresh',16)+'重置参数','plain')}${btn('snap:'+id,'记录本次结果','btn light')}</div>
+      </div>
+      <section id="compare" aria-live="polite">${records(id)}</section>
+      <details><summary>动手写代码 · Python 示例</summary><p class="hint">这段示例可独立运行，只用 Python 3 标准库。先预测输出，再试着修改参数。末尾的 assert 用来检查指定例子是否符合预期。</p><pre><code>${esc(examples[id])}</code></pre>${btn('python:'+id,icon('down')+'下载本节 .py 文件','btn')}</details>
+      <h3>实验笔记</h3><p>${l.task}</p>
+      <p class="hint">草稿会自动保留。记录两组参数并写下观察后，点「保存实验并测验」才会计入阶段进度。</p>
+      <textarea id="note" rows="3" placeholder="我固定了……只改变……两组结果分别是……原因可能是……" aria-label="实验观察">${esc(draft?.note||'')}</textarea>
+      <div class="actions">${link('quiz/'+id,'直接去测验','plain')}${btn('log:'+id,'保存实验并测验 '+icon('arrow'),'btn primary')}</div>`)
+  }
+  function draw(id){
+    const res=labs[id].run(params)
+    $('#out').innerHTML=res.visual+'<h4 class="result">'+res.summary+'</h4><p class="hint">'+res.why+'</p>'
+    app.querySelectorAll('output[data-j]').forEach(o=>{
+      const j=Number(o.dataset.j)
+      o.textContent=label(labs[id].controls[j],params[j])
+    })
+    app.querySelectorAll('.lg-preset').forEach((el,k)=>el.setAttribute('aria-pressed',same(guide(id).pair[k],params)))
+  }
+  function mount(id){
+    draw(id)
+    if(location.hash.endsWith('/predict'))$('#lg-predict').focus()
+    if(location.hash.endsWith('/replay'))$('#compare').scrollIntoView({block:'start'})
+  }
+  function stash(id){
+    const note=$('#note').value
+    state.labDrafts??={}
+    if(!samples.length&&!note&&same(params,defaults(id)))delete state.labDrafts[id]
+    else state.labDrafts[id]={params:params.slice(),samples:samples.slice(),note}
+    save()
+    $('#lg-save').textContent=memoryOnly?'仅本次有效，请导出备份':state.labDrafts[id]?'草稿已保存':''
+  }
+  function apply(id,p){
+    params=p.slice()
+    app.querySelectorAll('input[data-j],select[data-j]').forEach(el=>el.value=params[Number(el.dataset.j)])
+    draw(id)
+    stash(id)
+  }
+  function refresh(id){
+    $('#compare').innerHTML=records(id)
+    stash(id)
+  }
+  function record(id){
+    if(samples.some(p=>same(p,params))){flash('这组参数已记录，改变一个条件再试');return}
+    if(samples.length===2){flash('已有两组，请先移除要替换的一组');$('#compare').scrollIntoView({block:'center'});return}
+    samples.push(params.slice())
+    refresh(id)
+    if(samples.length===2)$('#compare').scrollIntoView({block:'start'})
+    else $('#compare').scrollIntoView({block:'nearest'})
+  }
+  function submit(id){
+    const text=$('#note').value.trim()
+    if(samples.length!==2){flash('请先记录两组不同参数');$('#compare').scrollIntoView({block:'center'});return}
+    if(!text){flash('写下你的观察再保存');$('#note').focus();return}
+    const summary=samples.map(p=>describe(id,p)+'\n'+labs[id].run(p).summary).join('\n')
+    ;(state.records[id]??=[]).push({text,summary,date:new Date().toLocaleString('zh-CN'),samples})
+    if(state.labDrafts)delete state.labDrafts[id]
+    save()
+    location.hash='quiz/'+id
+  }
+  function replay(id,index){
+    const r=state.records[id][index]
+    if(state.labDrafts?.[id]&&!confirm('用这两组数据和笔记替换本阶段的草稿？已保存的实验记录会保留。'))return
+    ;(state.labDrafts??={})[id]={params:r.samples[1].slice(),samples:r.samples.slice(),note:r.text}
+    save()
+    location.hash='lab/'+id+'/replay'
+  }
+  function action(name,id,k){
+    switch(name){
+      case 'guess':
+      case 'reguess':{
+        state.labGuesses??={}
+        if(name==='guess')state.labGuesses[id]=k
+        else delete state.labGuesses[id]
+        save()
+        $('#lg-predict').innerHTML=prediction(id)
+        const next=$('.lg-feedback')||$('.lg-options button')
+        next.focus({preventScroll:true})
+        next.scrollIntoView({block:'nearest'})
+        break
+      }
+      case 'toGuess':$('#lg-predict').focus();$('#lg-predict').scrollIntoView({block:'start'});break
+      case 'swap':
+        apply(id,guide(id).pair[k])
+        $('.panel').scrollIntoView({block:'start'})
+        break
+      case 'preset':apply(id,guide(id).pair[k]);break
+      case 'reset':apply(id,defaults(id));break
+      case 'snap':record(id);break
+      case 'restoreGroup':
+        apply(id,samples[k])
+        $('.panel').scrollIntoView({block:'start'})
+        break
+      case 'removeGroup':
+        samples.splice(k,1)
+        refresh(id)
+        break
+      case 'log':submit(id);break
+      case 'replay':replay(id,k);break
+    }
+  }
+  function input(id,t){
+    if(t.matches('input[data-j],select[data-j]')){
+      params[Number(t.dataset.j)]=Number(t.value)
+      draw(id)
+      stash(id)
+    }else if(t.id==='note')stash(id)
+  }
+  return {page,mount,action,input,valid,validParams,comparison,progress,drafts,mistakes,review}
+})()
+
+</script>
+<script>
 'use strict'
 const $=s=>document.querySelector(s), app=$('#app'),key='zhiwei.study.v1'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -5127,7 +5612,7 @@ let state=fresh(), flashTimer, memoryOnly=false
 function valid(x){
  if(!Connections.valid(x?.connectionAnswers)||!Tutorials.valid(x?.tutorialAnswers)||!Casebook.valid(x?.caseAnswers)||!Interview.valid(x?.interview)||!Expansion.valid(x?.extra)||!Workshop.valid(x?.workshop)||!safeStudy(x?.study))return false
  if(!x||x.version!==1||!['read','answers','records','wrong','final'].every(k=>x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k])))return false
- if(!Object.values(x.records).every(a=>Array.isArray(a)&&a.every(r=>r&&typeof r.text==='string'&&typeof r.summary==='string'&&typeof r.date==='string')))return false
+ if(!LabStudy.valid(x))return false
  return Object.keys(x.wrong).every(k=>/^(?:[0-9]|1[01])-[0-4]$/.test(k))&&Object.values(x.answers).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&Object.values(x.final).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&typeof x.reflection==='string'&&typeof x.last==='string'&&(!x.last||/^(lesson\/(?:[0-9]|1[01])\/[0-2]|lab\/(?:[0-9]|1[01])|quiz\/(?:[0-9]|1[01]))$/.test(x.last))
 }
 try{let cached=JSON.parse(localStorage.getItem(key));if(valid(cached))state=cached}catch{memoryOnly=true}
@@ -5154,7 +5639,7 @@ function header(page){
 function cards(){
  return pathOrder.map(i=>{
  const u=units[i]
- return link('lab/'+i,`<div class="cover" style="--wash:${u.color}"><span>${stageNo(i)}</span>${Roadmap.illustration(i)}</div><div class="cardbody"><h3>${u.lab}</h3><p>${labs[i].prompt}</p><div class="go">${logged(i)?'再做一次':'进入实验'}${icon('arrow',17)}</div></div>`,'card')
+ return link('lab/'+i,`<div class="cover" style="--wash:${u.color}"><span>${stageNo(i)}</span>${Roadmap.illustration(i)}</div><div class="cardbody"><h3>${u.lab}</h3><p>${labs[i].prompt}</p><div class="go">${state.labDrafts?.[i]?'继续草稿':logged(i)?'再做一次':'进入实验'}${icon('arrow',17)}</div></div>`,'card')
  }).join('')
 }
 const home=Roadmap.home
@@ -5168,30 +5653,6 @@ const layout=(i,active,content)=>'<div class="layout">'+sidebar(i,active)+'<arti
 function lesson(i,j){
  const [name,lead,body,example,ask,answer]=units[i].lessons[j]
  return layout(i,j,`<div class="kicker">第 ${j+1} / 3 节　·　${units[i].tag}</div><h1>${name}</h1>${toolsForLesson("lesson/"+i+"/"+j)}${Guide.head(i,j)}<p class="lead">${lead}</p><h3>理解原理</h3><p>${body}</p>${Explanations.render("lesson/"+i+"/"+j)}${Guide.example(i,j,example)}${Casebook.lesson(i,j)}${Tutorials.related(i,j)}<h3>想一想</h3><p>${ask}</p><details><summary>查看参考答案</summary><p>${answer}</p></details>${extended(i,j)}${j===2?Roadmap.related(i):""}<div class="actions">${j?link('lesson/'+i+'/'+(j-1),icon('back')+'上一节','btn'):back()} ${btn('finish:'+i+':'+j,(read(i,j)?'继续':'学完了')+'，'+(j<2?'下一节':'去做实验')+icon('arrow'),'btn primary')}</div>`)
-}
-let params=[], snapshots=[]
-function paramLabels(i){return labs[i].controls.map(([title,a,b,c,d,m],j)=>title+' '+(Array.isArray(b)?b[params[j]]:params[j]/(m||1))).join(' · ')}
-function updateLab(i){
- const res=labs[i].run(params)
- $('#out').innerHTML=res.visual+'<h4 class="result">'+res.summary+'</h4><p class="hint">'+res.why+'</p>'
- document.querySelectorAll('output').forEach(o=>{const j=+o.dataset.j;o.textContent=params[j]/(labs[i].controls[j][5]||1)})
-}
-function lab(i){
- const l=labs[i];params=l.controls.map(c=>c[1]);snapshots=[]
- return layout(i,3,`<div class="kicker">互动实验　/　${units[i].tag}</div><h1>${units[i].lab}</h1><p class="lead">${l.prompt}</p><p>${l.task}</p>
- <div class="panel"><div class="controls">${l.controls.map(([label,a,b,c,d,m],j)=>'<label>'+label+(Array.isArray(b)?'<select data-j="'+j+'">'+b.map((v,k)=>'<option value="'+k+'" '+(k===a?'selected':'')+'>'+v+'</option>').join('')+'</select>':'<output data-j="'+j+'">'+a/(m||1)+'</output><input data-j="'+j+'" type="range" min="'+b+'" max="'+c+'" step="'+d+'" value="'+a+'">')+'</label>').join('')}</div><div id="out" aria-live="polite"></div><div class="actions">${btn('reset:'+i,icon('refresh',16)+'重置','plain')}${btn('snap:'+i,'记录本次结果','btn light')}</div></div>
- <div id="compare"></div>
- <details><summary>动手写代码 · Python 示例</summary><p class="hint">这段示例可独立运行，只用 Python 3 标准库。先预测输出，再试着修改参数。末尾的 assert 用来检查指定例子是否符合预期。</p><pre><code>${esc(examples[i])}</code></pre>${btn('python:'+i,icon('down')+'下载本节 .py 文件','btn')}</details>
- <h3>实验笔记</h3><p class="hint">记录两组不同的参数，写下你的观察。保存后可在学习档案中回看。</p><textarea id="note" rows="3" placeholder="我改变了……结果……原因可能是……" aria-label="实验观察"></textarea>
- <div class="actions">${link('quiz/'+i,'直接去测验','plain')}${btn('log:'+i,'保存实验并测验 '+icon('arrow'),'btn primary')}</div>`)
-}
-function snap(i){
- let label=paramLabels(i)
- if(snapshots.some(r=>r.label===label)){flash('先改变参数，再记录另一组');return}
- snapshots.push({label,summary:labs[i].run(params).summary})
- if(snapshots.length>2)snapshots.shift()
- $('#compare').innerHTML='<h4>最近两组结果 · '+snapshots.length+' / 2</h4>'+snapshots.map((s,j)=>'<div class="match"><b>'+('AB'[j])+'　'+s.label+'</b><br>'+s.summary+'</div>').join('')
- flash(snapshots.length===1?'已记录 A，改变参数后再记录一次':'已保留最近两组不同的结果')
 }
 function item(i,j,review=false){
  const k=i+'-'+j,q=question(i,j),a=state.answers[k],answered=a!=null
@@ -5227,8 +5688,8 @@ function quiz(i){
  return layout(i,4,`<div class="kicker">阶段 ${stageNo(i)}　/　自我检测</div><h1>阶段测验</h1><p>至少答对 4 题，且第 5 题要答对。完成三节课、保存实验并通过测验后，阶段进度达到 100%。下方的串讲题单独计分。</p>${units[i].quiz.map((_,j)=>item(i,j)).join('')}${quizSummary(i)}${Connections.card(i)}`)
 }
 function review(){
- const extra=Connections.review()+Tutorials.review()+Casebook.review()+Expansion.review(),keys=Object.keys(state.wrong).filter(k=>!scored(...k.split('-').map(Number)))
- return '<div class="narrow">'+pageTitle('错题本','还有 '+(keys.length+Connections.mistakes().length+Tutorials.mistakes().length+Casebook.mistakes().length+Object.keys(state.extra?.wrong||{}).length)+' 道题待巩固。答对后会自动移出。')+(extra?'<div class="paper">'+extra+'</div>':'')+(keys.length?'<div class="paper">'+keys.map(k=>item(...k.split('-').map(Number),true)).join('')+'</div>':extra?'':'<div class="paper empty">'+artwork(6)+'<h3>目前没有待复习的题</h3>'+link('home','回到学习中心','btn primary')+'</div>')+'</div>'
+ const extra=LabStudy.review()+Connections.review()+Tutorials.review()+Casebook.review()+Expansion.review(),keys=Object.keys(state.wrong).filter(k=>!scored(...k.split('-').map(Number)))
+ return '<div class="narrow">'+pageTitle('错题本','还有 '+(keys.length+LabStudy.mistakes().length+Connections.mistakes().length+Tutorials.mistakes().length+Casebook.mistakes().length+Object.keys(state.extra?.wrong||{}).length)+' 道题待巩固。答对后会自动移出。')+(extra?'<div class="paper">'+extra+'</div>':'')+(keys.length?'<div class="paper">'+keys.map(k=>item(...k.split('-').map(Number),true)).join('')+'</div>':extra?'':'<div class="paper empty">'+artwork(6)+'<h3>目前没有待复习的题</h3>'+link('home','回到学习中心','btn primary')+'</div>')+'</div>'
 }
 const cases=[
  ['一次最多可以报名几门课？','A1 · 2 门','A2 · 4 门','最多 3 门'],
@@ -5250,8 +5711,9 @@ function challenge(){
  <h3>${ready?(count*10+' 分 · '+(count>=8&&state.final[6]===1&&state.final[7]===0?'已通过':'请复习标出的答案后再试')):'已作答 '+Object.keys(state.final).length+' / 10'}</h3><p>挑一题复盘，写下原判断、核对的证据与改进方法。</p><textarea rows="4" aria-label="结课复盘" id="reflection">${esc(state.reflection)}</textarea><div class="actions">${btn('recase','重新答题')}${btn('report','导出作答与复盘','btn primary')}</div></div></div>`
 }
 function profile(){
- const records=units.flatMap((u,i)=>(state.records[i]||[]).map(r=>({...r,i}))).reverse()
- return '<div class="narrow">'+pageTitle('学习档案','进度保存在当前浏览器，换设备或移动文件之前请导出备份。')+'<div class="paper"><div class="stats">'+[[units.reduce((n,u,i)=>n+[0,1,2].filter(j=>read(i,j)).length,0)+ '/36','阶段课程'],[units.filter((u,i)=>logged(i)).length+'/12','阶段实验'],[units.reduce((n,u,i)=>n+score(i),0)+'/60','阶段答题']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>精讲计算题　'+allSolved()+' / 16　 ·　'+link('library','笔记 '+Object.keys(study().notes).length+' 篇 · 收藏 '+Object.keys(study().stars).length+' 节','plain')+'</p>'+Connections.progress()+Tutorials.progress()+Casebook.progress()+Expansion.progress()+Interview.start()+'<div class="actions">'+btn('import','导入备份')+'<input id="file" hidden type="file" accept=".json">'+btn('export',icon('down')+'导出进度','btn primary')+'</div></div><h2>实验记录</h2>'+(records.length?records.map(r=>'<article class="paper"><small>'+esc(r.date)+'</small><h3>'+units[r.i].lab+'</h3><div class="math">'+textBlock(r.summary)+'</div><p>'+textBlock(r.text)+'</p>'+link('lab/'+r.i,'重做实验 →','plain')+'</article>').join(''):'<div class="paper">还没有保存实验。 '+link('labs','挑一个实验 →','plain')+'</div>')+'</div>'
+ const drafts=LabStudy.drafts()
+ const records=units.flatMap((u,i)=>(state.records[i]||[]).map((r,index)=>({...r,i,index}))).reverse()
+ return '<div class="narrow">'+pageTitle('学习档案','进度保存在当前浏览器，换设备或移动文件之前请导出备份。')+'<div class="paper"><div class="stats">'+[[units.reduce((n,u,i)=>n+[0,1,2].filter(j=>read(i,j)).length,0)+ '/36','阶段课程'],[units.filter((u,i)=>logged(i)).length+'/12','阶段实验'],[units.reduce((n,u,i)=>n+score(i),0)+'/60','阶段答题']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>精讲计算题　'+allSolved()+' / 16　 ·　'+link('library','笔记 '+Object.keys(study().notes).length+' 篇 · 收藏 '+Object.keys(study().stars).length+' 节','plain')+'</p>'+LabStudy.progress()+Connections.progress()+Tutorials.progress()+Casebook.progress()+Expansion.progress()+Interview.start()+'<div class="actions">'+btn('import','导入备份')+'<input id="file" hidden type="file" accept=".json">'+btn('export',icon('down')+'导出进度','btn primary')+'</div></div>'+(drafts?'<h2>实验草稿</h2><div class="paper">'+drafts+'</div>':'')+'<h2>实验记录</h2>'+(records.length?records.map(r=>'<article class="paper"><small>'+esc(r.date)+'</small><h3>'+units[r.i].lab+'</h3><div class="math">'+textBlock(r.summary)+'</div><p>'+textBlock(r.text)+'</p>'+(r.samples?btn('replay:'+r.i+':'+r.index,'复现这两组 →','plain'):link('lab/'+r.i,'重做实验 →','plain'))+'</article>').join(''):'<div class="paper">还没有保存实验。 '+link('labs','挑一个实验 →','plain')+'</div>')+'</div>'
 }
 function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  const [p,si,sj]=location.hash.slice(1).split('/'),i=+si,j=+sj
@@ -5269,13 +5731,13 @@ function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  if(page==='tutorial'&&!TutorialLabs.carried(location.hash)&&(!Tutorials.has(si)||!/^#tutorial\/\d+(?:\/(?:lab|quiz|recall\/[0-2]))?$/.test(location.hash)))page='library'
  header(page)
  app.className='wrap '+page
- app.innerHTML=({home,library,tutorial:()=>Tutorials.page(i),casebook:Casebook.directory,academy:Expansion.hub,interview:()=>Interview.page(i),advance:()=>Expansion.page(i,j),project:()=>Expansion.project(i),gallery:Comparison.gallery,visual:()=>Comparison.page(i-1),transformer:Workshop.page,deep:()=>deep(i),lesson:()=>lesson(i,j),labs:()=>pageTitle('互动实验','任选一个问题动手验证。改变一个条件，比较两次结果，再写下你的发现。')+link('gallery','查看 12 组动态对照图解 →','btn light')+Tutorials.strip(true)+Workshop.banner()+Expansion.labLinks()+'<div class="sectionhead"><h2>阶段实验</h2></div><div class="grid labgrid">'+cards()+'</div><div class="sectionhead"><h2>精讲中的互动推导</h2></div><div class="grid">'+deepTopics.map((t,n)=>link('deep/'+n,'<small>精讲 '+num(n)+'</small><h3>'+t.short+'</h3><p>'+t.aim+'</p>','card cardbody')).join('')+'</div>',lab:()=>lab(i),quiz:()=>quiz(i),review,challenge,profile})[page]()
+ app.innerHTML=({home,library,tutorial:()=>Tutorials.page(i),casebook:Casebook.directory,academy:Expansion.hub,interview:()=>Interview.page(i),advance:()=>Expansion.page(i,j),project:()=>Expansion.project(i),gallery:Comparison.gallery,visual:()=>Comparison.page(i-1),transformer:Workshop.page,deep:()=>deep(i),lesson:()=>lesson(i,j),labs:()=>pageTitle('互动实验','任选一个问题动手验证。改变一个条件，比较两次结果，再写下你的发现。')+link('gallery','查看 12 组动态对照图解 →','btn light')+Tutorials.strip(true)+Workshop.banner()+Expansion.labLinks()+'<div class="sectionhead"><h2>阶段实验</h2></div><div class="grid labgrid">'+cards()+'</div><div class="sectionhead"><h2>精讲中的互动推导</h2></div><div class="grid">'+deepTopics.map((t,n)=>link('deep/'+n,'<small>精讲 '+num(n)+'</small><h3>'+t.short+'</h3><p>'+t.aim+'</p>','card cardbody')).join('')+'</div>',lab:()=>LabStudy.page(i),quiz:()=>quiz(i),review,challenge,profile})[page]()
  Roadmap.mount(page);if(page==='visual')Comparison.draw()
- if(page==='lab')updateLab(i)
  const selected=$('.side .current')
  if(selected&&innerWidth<=960)selected.parentElement.scrollLeft=selected.offsetLeft-selected.parentElement.offsetLeft-18
  app.querySelectorAll('.q').forEach(row=>{if(row.querySelector('.yes'))row.querySelectorAll('.option').forEach(el=>el.disabled=true)})
  scrollTo(0,keep?y:0)
+ if(page==='lab')LabStudy.mount(i)
  if(page==='tutorial')Tutorials.mount(keep?'':sj)
  if(!keep){
    Guide.resume();Casebook.resume()
@@ -5288,7 +5750,7 @@ function download(name,text,type='text/plain'){
 }
 app.addEventListener('input',e=>{
  const t=e.target
- if(t.matches('input[data-j],select[data-j]')){params[+t.dataset.j]=+t.value;updateLab(+location.hash.split('/')[1])}
+ if(app.classList.contains('lab'))LabStudy.input(+location.hash.split('/')[1],t)
  if(t.id==='reflection'){state.reflection=t.value;save()}
 })
 app.addEventListener('change',async e=>{
@@ -5302,13 +5764,9 @@ app.addEventListener('click',e=>{
  switch(a){
 
  case 'finish':state.read[k]=true;save();location.hash=j<2?'lesson/'+i+'/'+(j+1):'lab/'+i;break
- case 'reset':params=labs[i].controls.map(c=>c[1]);document.querySelectorAll('input[data-j],select[data-j]').forEach(el=>el.value=params[+el.dataset.j]);updateLab(i);break
- case 'snap':snap(i);break
- case 'log':{
- const text=$('#note').value.trim()
- if(snapshots.length!==2||!text){flash('请先记录两组不同结果，写下观察');break}
- ;(state.records[i]??=[]).push({text,summary:snapshots.map(s=>s.label+'\n'+s.summary).join('\n'),date:new Date().toLocaleString('zh-CN')})
- save();location.hash='quiz/'+i;break}
+ case 'reset':case 'snap':case 'log':case 'preset':case 'guess':case 'reguess':
+ case 'swap':case 'toGuess':case 'removeGroup':case 'restoreGroup':case 'replay':
+   LabStudy.action(a,i,j);break
  case 'answer':if(state.answers[k]!=null)break
  state.answers[k]=+z
  if(scored(i,j))delete state.wrong[k];else state.wrong[k]=true

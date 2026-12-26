@@ -3,7 +3,8 @@ const fixed=(x,n=2)=>Number(x.toFixed(n))
 const pct=x=>Number.isFinite(x)?fixed(x*100,1)+'%':'无定义'
 const bars=(labels,values,c='#8160ed')=>values.map((x,i)=>`<div class="bar"><b>${labels[i]}</b><div><span style="width:${Number.isFinite(x)?Math.min(100,Math.max(0,x*100)):0}%;background:${c}"></span></div><strong>${pct(x)}</strong></div>`).join('')
 const softmax=arr=>{const m=Math.max(...arr),ex=arr.map(x=>Math.exp(x-m)),sum=ex.reduce((a,b)=>a+b);return ex.map(e=>e/sum)}
-const result=(visual,summary,why)=>({visual,summary,why})
+// 对照图与原实验共用一次计算。每项依次是名称、数值或文字、可选单位。
+const result=(visual,summary,why,metrics)=>({visual,summary,why,metrics})
 function rankText(question,docs){
  const grams=str=>new Set(Array.from({length:str.length-1},(_,i)=>str.slice(i,i+2)))
  const a=grams(question)
@@ -23,7 +24,8 @@ const labs=[
  let label=send?(real?(tp++,'命中'):(fp++,'误报')):(real?(fn++,'漏报'):(tn++,'正确忽略'))
  return `<div class="sample ${real===send?'good':'bad'}"><strong>${'ABCDEFGH'[i]} · ${(s/100).toFixed(2)}</strong><small>实际${real?'求助':'无需求'}</small><b>${label}</b></div>`
  }).join('')
- return result('<div class="samples">'+visual+'</div>'+bars(['精确率','召回率'],[tp/(tp+fp),tp/(tp+fn)]),'阈值 '+(t/100).toFixed(2)+'　命中 '+tp+' · 误报 '+fp+' · 漏报 '+fn+' · 正确忽略 '+tn,'分数达到阈值就提醒。'+(tp+fp?'共提醒 '+(tp+fp)+' 条，其中 '+tp+' 条真求助。4 条真求助中找到了 '+tp+' 条。':'没有发出提醒，精确率的分母为 0。'))
+ return result('<div class="samples">'+visual+'</div>'+bars(['精确率','召回率'],[tp/(tp+fp),tp/(tp+fn)]),'阈值 '+(t/100).toFixed(2)+'　命中 '+tp+' · 误报 '+fp+' · 漏报 '+fn+' · 正确忽略 '+tn,'分数达到阈值就提醒。'+(tp+fp?'共提醒 '+(tp+fp)+' 条，其中 '+tp+' 条真求助。4 条真求助中找到了 '+tp+' 条。':'没有发出提醒，精确率的分母为 0。'),
+   [['命中',tp,'条'],['误报',fp,'条'],['漏报',fn,'条']])
  }},
 {
  prompt:'固定起点 w = 1。学习率 0.10 和 0.45，哪个会更快接近最低点？',
@@ -34,7 +36,8 @@ const labs=[
  for(let i=0;i<steps;i++){w-=rate/100*5*(w-3);arr.push(w)}
  const loss=w=>2.5*(w-3)**2,span=Math.max(2.5,...arr.map(t=>Math.abs(t-3)*1.1)),x=w=>245+(w-3)/span*210,y=w=>191-160*((w-3)/span)**2
  const plot=path('M35 191H455M245 191V22')+path('M35 31Q245 351 455 31')+arr.map((a,i)=>(i?'<path stroke="#9374ed" stroke-dasharray="4 3" d="M'+x(arr[i-1])+' '+y(arr[i-1])+'L'+x(a)+' '+y(a)+'"/>':'')+circle(x(a),y(a),i===steps?7:4,i===steps?yellow:vio)).join('')+'<g stroke="none" fill="#332854" font-size="14"><text x="254" y="23">损失 L</text><text x="215" y="215">w = 3</text><text x="430" y="215">w →</text></g>'
- return result('<div class="plot">'+svg(plot,'0 0 490 225',1.6)+'</div><div class="math">'+arr.map(x=>fixed(x,4)).join(' → ')+'</div>','w = '+fixed(w,5)+'　损失 = '+fixed(loss(w),6),'黄色为当前点。L = 2.5(w − 3)²，每一步将误差乘以 '+fixed(1-rate/100*5)+'。'+(rate===20?'一次更新即可到达最低点。':rate>=40?'误差绝对值没有缩小。':'误差的绝对值逐步缩小。'))
+ return result('<div class="plot">'+svg(plot,'0 0 490 225',1.6)+'</div><div class="math">'+arr.map(x=>fixed(x,4)).join(' → ')+'</div>','w = '+fixed(w,5)+'　损失 = '+fixed(loss(w),6),'黄色为当前点。L = 2.5(w − 3)²，每一步将误差乘以 '+fixed(1-rate/100*5)+'。'+(rate===20?'一次更新即可到达最低点。':rate>=40?'误差绝对值没有缩小。':'误差的绝对值逐步缩小。'),
+   [['距最低点的横向距离',fixed(Math.abs(w-3),6)],['平方损失',fixed(loss(w),6)]])
  }},
 {
  prompt:'K = 1 会记住每个训练点。把 K 提高到 5，新的样本会更容易分对吗？',
@@ -48,11 +51,13 @@ const labs=[
  for(let x=0;x<40;x++)for(let y=0;y<20;y++)field+=box(x*12,y*12,12.4,12.4,predict([x/2+.25,y/2+.25])?'#ffe3cb':'#e1dbfc',0)
  const dots=(arr,hollow)=>arr.map(([x,y,c])=>'<circle cx="'+x*24+'" cy="'+y*24+'" r="'+(hollow?5:7)+'" fill="'+(hollow?'white':c?'#f79342':vio)+'" stroke="'+(c?'#b54b0e':'#4b31b5')+'" stroke-width="2.7"/>').join('')
  const acc=a=>a.filter(pt=>predict(pt)===pt[2]).length/a.length
- return result('<div class="plot">'+svg('<g stroke="none">'+field+'</g>'+dots(train,false)+dots(valid,true),'0 0 480 240')+'</div>','K = '+k+'　训练 '+pct(acc(train))+' · 验证 '+pct(acc(valid)),'底色是模型预测的区域。紫色与橙色表示两类。训练评分包含样本自身，验证点不参与投票。距离相同按数据顺序取邻居。')
+ const trainAcc=acc(train),validAcc=acc(valid)
+ return result('<div class="plot">'+svg('<g stroke="none">'+field+'</g>'+dots(train,false)+dots(valid,true),'0 0 480 240')+'</div>','K = '+k+'　训练 '+pct(trainAcc)+' · 验证 '+pct(validAcc),'底色是模型预测的区域。紫色与橙色表示两类。训练评分包含样本自身，验证点不参与投票。距离相同按数据顺序取邻居。',
+   [['训练准确率',trainAcc*100,'%'],['验证准确率',validAcc*100,'%']])
  }},
 {
- prompt:'两个开关同时开启时，隐藏层怎样把输出从 2 降到 0？',
- task:'观察学习系数 a 的变化。切换激活函数，再检查全部四种输入能否同时正确。',
+ prompt:'两个开关都关闭时，移除 ReLU 为什么会让模型判错？',
+ task:'观察学习系数 a 的变化。切换激活方式，看看哪一行的分类发生改变。',
  controls:[['激活方式',0,['ReLU','无激活']],['训练步数',3,0,10,1],['观察输入',3,['00','01','10','11']]],
  run([linear,steps,input]){
  const f=z=>linear?z:Math.max(0,z)
@@ -61,7 +66,8 @@ const labs=[
  let correct=0
  const rows=['00','01','10','11'].map((s,i)=>{let sum=+s[0]+ +s[1],h1=f(sum),h2=f(sum-1),out=h1+a*h2,ok=Number(out>=.5)===Number(sum===1);if(ok)correct++
  return '<tr class="'+(input===i?'select':'')+'"><td>'+s+'</td><td>'+h1+'</td><td>'+h2+'</td><td>'+fixed(out,4)+'</td><td>'+(ok?'正确':'错误')+'</td></tr>'}).join('')
- return result('<div class="math">s = x₁ + x₂　→　h₁ = f(s)，h₂ = f(s − 1)　→　y = h₁ + a × h₂</div><table><tr><th>输入</th><th>h₁</th><th>h₂</th><th>输出</th><th>分类</th></tr>'+rows+'</table>','系数 a = '+fixed(a,5)+'　正确 '+correct+' / 4','仅用样本 11 的平方损失更新 a，步长 0.25。输出 ≥ 0.5 判为 1。'+(linear?'去掉激活后，00 的第二个隐藏值变成 −1。':'ReLU 让负值变为 0。'))
+ return result('<div class="math">s = x₁ + x₂　→　h₁ = f(s)，h₂ = f(s − 1)　→　y = h₁ + a × h₂</div><table><tr><th>输入</th><th>h₁</th><th>h₂</th><th>输出</th><th>分类</th></tr>'+rows+'</table>','系数 a = '+fixed(a,5)+'　正确 '+correct+' / 4','仅用样本 11 的平方损失更新 a，步长 0.25。输出 ≥ 0.5 判为 1。'+(linear?'去掉激活后，00 的第二个隐藏值变成 −1。':'ReLU 让负值变为 0。'),
+   [['四种输入中分对',correct,'种'],['输入 00 的输出',fixed(f(0)+a*f(-1),4)],['输入 11 的输出',fixed(f(2)+a*f(1),4)]])
  }},
 {
  prompt:'“学习”后最常出现“数学”。把温度调高，它被抽中的比例会怎样变化？',
@@ -71,7 +77,8 @@ const labs=[
  const count=[10,50,100,500][which],words=['数学','编程','英语'],probs=softmax([6,3,1].map(c=>Math.log(c)/(temp/10)))
  let state=seed,ns=[0,0,0],out=[]
  for(let i=0;i<count;i++){state=(Math.imul(1664525,state)+1013904223)>>>0;let u=state/4294967296;let id=u<probs[0]?0:u<probs[0]+probs[1]?1:2;ns[id]++;if(i<10)out.push(words[id])}
- return result('<h4>理论概率 · 相邻词计数 6 / 3 / 1</h4>'+bars(words,probs)+'<h4>抽样频率</h4>'+bars(words,ns.map(n=>n/count),'#2ba88e')+'<div class="math">'+out.join(' · ')+'</div>','T = '+temp/10+'　'+count+' 次中“数学”出现 '+ns[0]+' 次','每次从同一个前缀“学习”独立抽取一个后继词。下方列出前十次结果。这里只使用相邻词统计。')
+ return result('<h4>理论概率 · 相邻词计数 6 / 3 / 1</h4>'+bars(words,probs)+'<h4>抽样频率</h4>'+bars(words,ns.map(n=>n/count),'#2ba88e')+'<div class="math">'+out.join(' · ')+'</div>','T = '+temp/10+'　'+count+' 次中“数学”出现 '+ns[0]+' 次','每次从同一个前缀“学习”独立抽取一个后继词。下方列出前十次结果。这里只使用相邻词统计。',
+   [['“数学”理论概率',fixed(100*probs[0],1),'%'],['“数学”抽样频率',fixed(100*ns[0]/count,1),'%']])
  }},
 {
  prompt:'在第二个位置读“学”时，能看到第三个位置的“AI”吗？',
@@ -80,8 +87,9 @@ const labs=[
  run([q,mask]){
  const vec=[[1,0],[0,1],[1,2]],values=[2,4,8],names=['我','学','AI']
  const scores=vec.map(([x,y],j)=>mask&&j>q?-Infinity:(x*vec[q][0]+y*vec[q][1])/Math.sqrt(2))
- const p=softmax(scores)
- return result('<div class="math">Q = ['+vec[q]+']　　K = [1,0]、[0,1]、[1,2]<br>点积 ÷ √2 后应用掩码　→　'+scores.map(x=>isFinite(x)?fixed(x,3):'−∞').join('　')+'</div><h4>Softmax 后的权重</h4>'+bars(names,p)+'<div class="math">'+p.map((a,i)=>fixed(a,3)+' × '+values[i]).join(' + ')+'</div>','“'+names[q]+'” 的加权输出 ≈ '+fixed(p.reduce((s,x,i)=>s+x*values[i],0),4),'这里 Q 与 K 共用三组教学向量，V 简化为标量 2、4、8。'+(mask?'未来位置被排除，剩下的权重之和仍为 1。':'允许访问所有位置，观察未来信息如何改变结果。'))
+ const p=softmax(scores),output=fixed(p.reduce((s,x,i)=>s+x*values[i],0),4)
+ return result('<div class="math">Q = ['+vec[q]+']　　K = [1,0]、[0,1]、[1,2]<br>点积 ÷ √2 后应用掩码　→　'+scores.map(x=>isFinite(x)?fixed(x,3):'−∞').join('　')+'</div><h4>Softmax 后的权重</h4>'+bars(names,p)+'<div class="math">'+p.map((a,i)=>fixed(a,3)+' × '+values[i]).join(' + ')+'</div>','“'+names[q]+'” 的加权输出 ≈ '+output,'这里 Q 与 K 共用三组教学向量，V 简化为标量 2、4、8。'+(mask?'未来位置被排除，剩下的权重之和仍为 1。':'允许访问所有位置，观察未来信息如何改变结果。'),
+   [['“AI”的权重',fixed(p[2]*100,1),'%'],['加权输出',output]])
  }},
 {
  prompt:'同一份材料，只要求“给出编号”就能保证回答正确吗？',
@@ -91,7 +99,8 @@ const labs=[
  const asks=['周五晚上七点还能提交吗？','错过截止时间能补交吗？'],instructions=['直接回答。','给出依据编号。','只用材料，保留时间边界并标注来源。材料未说明时写未知。']
  const answers=[['周五当天可以提交。','可以，周五全天都能交。[R1]','不能。周五 18 点前须提交，19 点已经超时。[R1]'],['可以找老师补交。','可以再交一次。[R2]','未知。材料没有说明逾期补交政策。']]
  const why=[['没有核对 18 点的时间条件。','编号存在，但原文没有说全天可交。','时间和结论一致，保留了“前”这一边界。'],['材料没有提供老师可以补收的依据。','提交次数不能证明逾期可以补交。','明确指出了证据缺口。']]
- return result('<div class="math">R1　提交截止时间为周五 18 点前。<br>R2　每人最多提交两次。</div><h4>提示</h4>'+asks[id]+instructions[mode]+'<h4>预写的教学回答</h4><blockquote>'+answers[id][mode]+'</blockquote><details><summary>核对事实与证据</summary>'+why[id][mode]+'</details>',asks[id]+' · '+['直接提问','要求引用','限定证据'][mode],'这是固定案例对照，没有调用在线模型。它用来练习审核回答，不能据此估计不同提示的实际成功率。')
+ return result('<div class="math">R1　提交截止时间为周五 18 点前。<br>R2　每人最多提交两次。</div><h4>提示</h4>'+asks[id]+instructions[mode]+'<h4>预写的教学回答</h4><blockquote>'+answers[id][mode]+'</blockquote><details><summary>核对事实与证据</summary>'+why[id][mode]+'</details>',asks[id]+' · '+['直接提问','要求引用','限定证据'][mode],'这是固定案例对照，没有调用在线模型。它用来练习审核回答，不能据此估计不同提示的实际成功率。',
+   [['教学回答',answers[id][mode]],['核对结果',why[id][mode]]])
  }},
 {
  prompt:'只保留一个检索片段，能同时找到答疑的时间和地点吗？',
@@ -101,6 +110,7 @@ const labs=[
  const matches=rankText(queries[id],docs).slice(0,k).filter(x=>x.score>0)
  const gold=[[1,4],[2],[6],[],[]][id],missing=gold.filter(n=>!matches.some(e=>e.id===n))
  const answer=id===3?'需要查询实时余位，当前无工具连接。':id===4?'教材价格未知，手册中没有依据。':missing.length?'证据不足，缺少 R'+missing.join('、R')+'。':['每周三下午三点 [R1]，教学楼二楼 [R4]。','周五十八点前 [R2]。','每人可以提交两次 [R6]。'][id]
- return result(matches.map(e=>'<div class="match"><b>R'+e.id+' · '+fixed(e.score,3)+'</b> '+e.doc+'<small>双字重合　'+e.hit.join(' / ')+'</small></div>').join('')+'<details><summary>查阅全部 8 条虚构资料</summary>'+docs.map((d,j)=>'<p>R'+(j+1)+'　'+d+'</p>').join('')+'</details>','示例回答　'+answer,'现场计算双字集合的余弦相似度，只保留正分候选。回答由预设证据规则选择。相似不等于有依据。')
+ return result(matches.map(e=>'<div class="match"><b>R'+e.id+' · '+fixed(e.score,3)+'</b> '+e.doc+'<small>双字重合　'+e.hit.join(' / ')+'</small></div>').join('')+'<details><summary>查阅全部 8 条虚构资料</summary>'+docs.map((d,j)=>'<p>R'+(j+1)+'　'+d+'</p>').join('')+'</details>','示例回答　'+answer,'现场计算双字集合的余弦相似度，只保留正分候选。回答由预设证据规则选择。相似不等于有依据。',
+   [['正分候选',matches.length,'段'],['命中所需证据',gold.length?(gold.length-missing.length)+' / '+gold.length:'手册无答案'],['示例回答',answer]])
  }}
 ]

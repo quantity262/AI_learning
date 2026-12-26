@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 const vm = require('node:vm')
-const scripts = ['content','language','art','labs','examples','extensions','deep-content','deep-labs','study','curriculum','applied-labs','visuals','advanced-content','advanced-labs','project-files','advanced','interview','guide','connections','lesson-cases','casebook','explanations','tutorial-content','tutorial-code','card-model','tutorial-labs','tutorials']
+const scripts = ['content','language','art','labs','examples','extensions','deep-content','deep-labs','study','curriculum','applied-labs','visuals','advanced-content','advanced-labs','project-files','advanced','interview','guide','connections','lesson-cases','casebook','explanations','tutorial-content','tutorial-code','card-model','tutorial-labs','tutorials','lab-guides','lab-study']
 const context = vm.createContext({})
 for(const name of scripts){
   const file=path.join(__dirname,name+'.js')
@@ -94,6 +94,49 @@ for(const [n,id] of api.pathOrder.entries()){
 }
 assert.ok(bridges.valid(undefined)&&bridges.valid({})&&bridges.valid({0:2,11:0}))
 for(const invalid of [null,[],false,{'01':2},{12:0},{2:3},{2:1.5},{2:'1'},{1:-1}])assert.ok(!bridges.valid(invalid))
+// 对照实验必须只改变一个可操作的参数，核对讲解中的两组结果。
+const {LabStudy,labGuides}=vm.runInContext('({LabStudy,labGuides})',context)
+const pairChecks=[
+  [[3,2,1],[2,0,2]], [[1,2.5],[2.5,15.625]],
+  [[8.5,6,11,4.667],[10.5,7,14,0]], [[100,50],[87.5,100]],
+  [[4,0,0.125],[3,1.875,0.125]], [[78.3,73],[47.3,48]],
+  [[0,3.3395],[57.6,6.0238]], [[/全天都能交/,/没有说全天/],[/19 点已经超时/,/保留/]],
+  [[1,1000],[2,1000]], [[1,'1 / 2',/缺少 R4/],[3,'2 / 2',/R4/]],
+  [[1,'暂时无法确认'],[2,'剩余 2 个']], [[375,950],[100,400]]
+]
+assert.equal(labGuides.length,api.pathOrder.length)
+for(const [n,id] of api.pathOrder.entries()){
+  const g=labGuides[n]
+  assert.ok(g.question&&g.clue&&g.tryNext&&g.check&&g.steps.length===2&&g.steps.every(Boolean))
+  assert.equal(g.answers.length,3)
+  assert.ok(g.answers.every(([opt,why])=>opt&&why))
+  assert.equal(g.correct,[1,2,0,0,1,2,2,1,2,0,1,0][n])
+  assert.equal(g.pair.length,2)
+  assert.equal(g.pair[0].filter((v,j)=>v!==g.pair[1][j]).length,1)
+  for(const [k,params] of g.pair.entries()){
+    assert.ok(LabStudy.validParams(id,params))
+    const {metrics}=api.labs[id].run(params)
+    assert.equal(metrics.length,pairChecks[n][k].length)
+    for(const [j,[name,value]] of metrics.entries()){
+      assert.ok(name)
+      const expected=pairChecks[n][k][j]
+      if(expected instanceof RegExp)assert.match(value,expected)
+      else assert.equal(value,expected)
+    }
+  }
+  const draft={params:g.pair[1],samples:g.pair,note:'对照'}
+  const record={date:'今天',text:'笔记',summary:'比较'}
+  assert.ok(LabStudy.valid({labGuesses:{[id]:g.correct},labDrafts:{[id]:draft},records:{[id]:[record,{...record,samples:g.pair}]}}))
+  assert.ok(!LabStudy.valid({records:{[id]:[{...record,samples:[g.pair[0],g.pair[0]]}]}}))
+}
+assert.ok(LabStudy.valid({records:{}}))
+for(const data of [
+  {labGuesses:{12:1}},{labGuesses:{1:'2'}},{labGuesses:{1:3}},{labDrafts:[]},
+  {labDrafts:{'01':{params:[50],samples:[],note:''}}},{labDrafts:{0:{params:[101],samples:[],note:''}}},
+  {labDrafts:{2:{params:[2],samples:[],note:''}}},{labDrafts:{4:{params:[5,42,4],samples:[],note:''}}},
+  {labDrafts:{0:{params:[50],samples:[[5],[6],[7]],note:''}}},{records:{12:[]}}
+])assert.ok(!LabStudy.valid(data))
+console.log('12 道实验预测、24 组参数结果、草稿与新旧记录校验通过')
 assert.equal(api.stageNo(7),'10')
 assert.equal(api.stageNo(8),'03')
 for(const [stage,id] of api.pathOrder.entries()){
@@ -108,6 +151,7 @@ for(const [stage,id] of api.pathOrder.entries()){
       input[idx]=v
       const result=lab.run(input)
       assert.ok(result.visual&&result.summary&&result.why)
+      assert.ok(result.metrics.every(([name,v])=>name&&(typeof v==='string'?v.length>0:Number.isFinite(v)&&v>=0)))
       assert.doesNotMatch(result.visual+result.summary,/NaN|undefined|Infinity/)
     }
   }
