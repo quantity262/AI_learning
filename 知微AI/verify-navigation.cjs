@@ -379,6 +379,15 @@ async function check(page){
       assert.match(await points.first().locator('tbody tr').first().innerText(),/4, 4.*0\.5/)
     }
   }
+  await go('lab/7')
+  await page.locator('select[data-j="0"]').selectOption('5')
+  assert.match(await page.locator('#out .match').first().innerText(),/R4.*0\.548/)
+  await page.locator('select[data-j="0"]').selectOption('6')
+  await page.locator('input[data-j="1"]').press('End')
+  assert.equal(await page.locator('#out .match').count(),0)
+  assert.match(await page.locator('#out').innerText(),/没有正分候选/)
+  await page.locator('#out summary').click()
+  assert.match(await page.locator('#out').innerText(),/R4.*教学楼二楼/)
   await checkDownloads(page,go)
   await page.setViewportSize({width:320,height:740})
   await go('home')

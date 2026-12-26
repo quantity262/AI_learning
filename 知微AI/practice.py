@@ -115,4 +115,6 @@ def similarity(query, document):
 
 docs = ["答疑地点在教学楼二楼。", "课程作业每人可以提交两次。"]
 print("08 双字检索", [similarity("答疑地点", d) for d in docs])
-assert similarity("答疑地点", docs[0]) > 0
+print("换个问法", [similarity("在哪里提问", d) for d in docs])
+assert round(similarity("答疑地点", docs[0]), 3) == 0.548
+assert similarity("在哪里提问", docs[0]) == 0

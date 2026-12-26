@@ -736,10 +736,10 @@ const result=(visual,summary,why,metrics,detail='')=>({visual,summary,why,metric
 function rankText(question,docs){
  const grams=str=>new Set(Array.from({length:str.length-1},(_,i)=>str.slice(i,i+2)))
  const a=grams(question)
- return docs.map((doc,i)=>{const b=grams(doc),hit=[...a].filter(x=>b.has(x));return {doc,id:i+1,hit,score:hit.length/Math.sqrt(a.size*b.size)}}).sort((x,y)=>y.score-x.score)
+ return docs.map((doc,i)=>{const b=grams(doc),hit=[...a].filter(x=>b.has(x));return {doc,id:i+1,hit,querySize:a.size,docSize:b.size,score:a.size&&b.size?hit.length/Math.sqrt(a.size*b.size):0}}).sort((x,y)=>y.score-x.score)
 }
 const docs=['课程答疑时间为每周三下午三点。','作业提交截止时间为周五十八点前。','课程录像在课后两天内发布。','答疑地点在教学楼二楼。','周五开放实验室，需提前一天预约。','课程作业每人可以提交两次。','实验报告需要包含一张图。','报名截止时间为九月一日。']
-const queries=['课程答疑时间和答疑地点是什么？','作业提交截止时间是什么时候？','课程作业能交几次？','课程现在还有几个名额？','课程教材多少钱？']
+const queries=['课程答疑时间和答疑地点是什么？','作业提交截止时间是什么时候？','课程作业能交几次？','课程现在还有几个名额？','课程教材多少钱？','答疑地点','在哪里提问']
 const labs=[
 {
  prompt:'把提醒阈值从 0.50 提高到 0.75，哪几条提醒会消失？还会漏掉谁？',
@@ -855,9 +855,11 @@ const labs=[
  controls:[['问题',0,queries],['Top-K',1,1,8,1]],
  run([id,k]){
  const matches=rankText(queries[id],docs).slice(0,k).filter(x=>x.score>0)
- const gold=[[1,4],[2],[6],[],[]][id],missing=gold.filter(n=>!matches.some(e=>e.id===n))
- const answer=id===3?'需要查询实时余位，当前无工具连接。':id===4?'教材价格未知，手册中没有依据。':missing.length?'证据不足，缺少 R'+missing.join('、R')+'。':['每周三下午三点 [R1]，教学楼二楼 [R4]。','周五十八点前 [R2]。','每人可以提交两次 [R6]。'][id]
- return result(matches.map(e=>'<div class="match"><b>R'+e.id+' · '+fixed(e.score,3)+'</b> '+e.doc+'<small>双字重合　'+e.hit.join(' / ')+'</small></div>').join('')+'<details><summary>查阅全部 8 条虚构资料</summary>'+docs.map((d,j)=>'<p>R'+(j+1)+'　'+d+'</p>').join('')+'</details>','示例回答　'+answer,'现场计算双字集合的余弦相似度，只保留正分候选。回答由预设证据规则选择。相似不等于有依据。',
+ const gold=[[1,4],[2],[6],[],[],[4],[4]][id],missing=gold.filter(n=>!matches.some(e=>e.id===n))
+ const answer=id===3?'需要查询实时余位，当前无工具连接。':id===4?'教材价格未知，手册中没有依据。':id>=5&&!missing.length?'教学楼二楼 [R4]。':missing.length?'证据不足，缺少 R'+missing.join('、R')+'。':['每周三下午三点 [R1]，教学楼二楼 [R4]。','周五十八点前 [R2]。','每人可以提交两次 [R6]。'][id]
+ const hint=id>=5?'假设两种问法都在问答疑地点。R4 写了地点，但“在哪里提问”与 R4 没有共同双字。试着切换两种问法，看看增加 K 能否补救。':''
+ const empty='<p class="hint">没有正分候选。检索没有命中，不代表手册没有答案。展开资料核对 R4。</p>'
+ return result((matches.length?matches.map(e=>'<div class="match"><b>R'+e.id+' · '+fixed(e.score,3)+'</b> '+e.doc+'<small>双字重合　'+e.hit.join(' / ')+'<br>相似度 = '+e.hit.length+' ÷ √('+e.querySize+' × '+e.docSize+')</small></div>').join(''):empty)+'<details><summary>查阅全部 8 条虚构资料</summary>'+docs.map((d,j)=>'<p>R'+(j+1)+'　'+d+'</p>').join('')+'</details>','示例回答　'+answer,hint+'每次取相邻两个字符，标点也算，重复的只算一次。重合数除以两个集合大小乘积的平方根，得到余弦相似度。只取正分候选，回答由预设证据规则选择。',
    [['正分候选',matches.length,'段'],['命中所需证据',gold.length?(gold.length-missing.length)+' / '+gold.length:'手册无答案'],['示例回答',answer]])
  }}
 ]
@@ -872,7 +874,7 @@ const examples = [
   "# 阶段 06 · 对数计数经过温度缩放后再归一化\ndef distribution(temperature):\n    # exp(log(c) / T) 等于 c 的 1/T 次方\n    weights = [c ** (1 / temperature) for c in [6, 3, 1]]\n    return [w / sum(weights) for w in weights]\n\n\nprint(\"06 下一个词的概率\", distribution(0.5))\nassert distribution(1) == [0.6, 0.3, 0.1]",
   "# 阶段 07 · 单头注意力，试着开关因果掩码\nimport math\n\n\ndef attend(index, causal=True, query=None):\n    keys = [(1, 0), (0, 1), (1, 2)]\n    q = keys[index] if query is None else query\n    weights = []\n    for j, k in enumerate(keys):\n        dot = q[0] * k[0] + q[1] * k[1]\n        blocked = causal and j > index\n        weights.append(0 if blocked else math.exp(dot / math.sqrt(2)))\n    probs = [w / sum(weights) for w in weights]\n    output = sum(p * v for p, v in zip(probs, [2, 4, 8]))\n    return probs, output\n\n\nprint(\"07 注意力权重和输出\", attend(1))\nprint(\"只改变查询向量\", attend(1, query=(1, 0)))\nassert attend(1)[0][2] == 0\nassert round(attend(1)[1], 4) == 3.3395\nassert round(attend(1, query=(1, 0))[1], 2) == 2.66\nassert round(attend(1, causal=False)[1], 4) == 6.0238",
   "# 阶段 08 · 比较模型给目标词的不同概率\nfrom math import log\n\n\ndef token_loss(p):\n    return -log(p)\n\n\nprint(\"08 目标词损失\", token_loss(0.1), token_loss(0.5))\nassert token_loss(0.5) < token_loss(0.1)",
-  "# 阶段 10 · 尝试把“答疑地点”改为“在哪里提问”\ndef grams(text):\n    return {text[i:i+2] for i in range(len(text) - 1)}\n\n\ndef similarity(query, document):\n    a, b = grams(query), grams(document)\n    if not a or not b:\n        return 0\n    return len(a & b) / (len(a) * len(b)) ** 0.5\n\n\ndocs = [\"答疑地点在教学楼二楼。\", \"课程作业每人可以提交两次。\"]\nprint(\"10 双字检索\", [similarity(\"答疑地点\", d) for d in docs])\nassert similarity(\"答疑地点\", docs[0]) > 0",
+  "# 阶段 10 · 尝试把“答疑地点”改为“在哪里提问”\ndef grams(text):\n    return {text[i:i+2] for i in range(len(text) - 1)}\n\n\ndef similarity(query, document):\n    a, b = grams(query), grams(document)\n    if not a or not b:\n        return 0\n    return len(a & b) / (len(a) * len(b)) ** 0.5\n\n\ndocs = [\"答疑地点在教学楼二楼。\", \"课程作业每人可以提交两次。\"]\nprint(\"10 双字检索\", [similarity(\"答疑地点\", d) for d in docs])\nprint(\"换个问法\", [similarity(\"在哪里提问\", d) for d in docs])\nassert round(similarity(\"答疑地点\", docs[0]), 3) == 0.548\nassert similarity(\"在哪里提问\", docs[0]) == 0",
   "# 阶段 03 · 批量点积和均方误差\ndef batch(x, weights, bias):\n    if any(len(row) != len(weights) for row in x):\n        raise ValueError(\"样本特征数与权重维度不一致\")\n    return [sum(a * b for a, b in zip(row, weights)) + bias for row in x]\n\n\ndata = [[2, 3], [1, 4], [3, 2]]\ntruth = [10.5, 7, 14]\npred = batch(data, [4, 0.5], 1)\nmse = sum((y - t) ** 2 for y, t in zip(pred, truth)) / len(data)\nprint(\"预测与损失\", pred, mse)\nassert pred == truth and mse == 0",
   "# 阶段 09 · 为历史消息预留完整的轮次\ndef plan_request(window, history, first_ms=400, gap_ms=120):\n    available = window - 224 - 300 - 200\n    if available < 0:\n        return None\n    keep = min(history, available // 160)\n    return keep, [first_ms + i * gap_ms for i in range(6)]\n\n\nprint(\"可保留轮数与到达时刻\", plan_request(1024, 4))\nassert plan_request(1024, 4) == (1, [400, 520, 640, 760, 880, 1000])\nassert plan_request(640, 0) is None",
   "# 阶段 11 · 只读工具模拟。None 表示超时，0 表示有效查询结果\ndef lookup(course, replies, budget):\n    if course not in (\"A\", \"B\"):\n        return \"参数错误\", 0\n    count = 0\n    for response in replies[:budget]:\n        count += 1\n        if response is not None:\n            return response, count\n    return \"未知\", count\n\n\nprint(\"余位和调用次数\", lookup(\"A\", [None, 2], 2))\nprint(\"重试后已满\", lookup(\"A\", [None, 0], 2))\nprint(\"两次超时\", lookup(\"A\", [None, None], 2))\nassert lookup(\"A\", [None, None], 2) == (\"未知\", 2)\nassert lookup(\"A\", [None, 0], 2) == (0, 2)\nassert lookup(\"A\", [None, 2], 1) == (\"未知\", 1)\nassert lookup(\"X\", [3], 1) == (\"参数错误\", 0)",
@@ -1701,7 +1703,7 @@ units.push(
  lessons:[
  ["一条消息怎样变成请求","课程助手收到“上次那门课何时交作业”。模型只有拿到必要的上下文，才知道用户在说哪门课。先把一轮对话拆成应用控制的规则、可用资料、历史与当前问题。","你看见的输入框和聊天内容属于前端。后台程序叫后端，负责检查请求、找出相关对话和资料，再交给模型。调用模型需要的服务凭据好比通行证，留在后端保管。先用固定回复代替模型，也能检查界面能否正确处理空回复和超时。","规则　只按给出的资料回答。\n历史　上次讨论的是数学课。\n资料 R1　数学作业周五提交。\n问题　什么时候交作业？\n可核对的回答　数学作业周五提交（R1）。","只给模型发送“什么时候交作业”会怎样？","若上下文没有课程名称，同一个问题可指向多门课。先澄清或读取当前页面选中的课程，再查询有效资料。"],
  ["流式输出与首段延迟","两次回答总共都花了 3 秒。一次在第 0.4 秒开始显示，另一次在第 2.8 秒才出现。用户等待第一段的体验完全不同。","把回答分成小段，收到一段就显示一段，这叫流式输出。记录发出请求、看见第一段和收到最后一段的时间。第一段出现得早，整篇未必更快。一个片段甚至可能只含半个字段，所以要把片段拼完整，再按约定的格式检查。","首段到达 400 ms，共 6 段，后续间隔 120 ms。最后到达是 400 + 5×120 = 1000 ms。假设服务端在最后一段后立刻结束，这就是完成时间。","只收到了前 3 段就断线，可以把它保存为完整答案吗？","应标为中断，明确提示内容不完整。重试时分辨同一回合，避免把两次输出直接拼到一起。"],
- ["输出校验与对话预算","让程序读懂回答，可以把内容按字段写成 JSON，例如 {\"answer\":\"周五\",\"ref\":\"R1\"}。左边的名字说明右边的值是什么。程序能读出这两个字段，仍要核对 R1 里是否真写着周五。","先检查格式，再看字段是否齐全、类型是否正确，最后对照本次提供的资料核实内容。模型一次能处理的 Token 数有限。先给回答留空间，再放规则、问题和证据，剩余空间才用来放最近的完整对话。","窗口 1024，规则和问题 224，证据 300，输出预留 200。历史最多能用 300 个 Token。最近一轮需要 180，再前一轮需要 160。保留最新一轮后还剩 120，放不下完整的前一轮。","若规则和问题本身已经超出预算，还能靠删历史解决吗？","不能。需要缩短当前输入、请求澄清或改用允许更长上下文的配置。删掉必要约束会改变任务。"]
+ ["输出校验与对话预算","让程序读懂回答，可以把内容按字段写成 JSON，例如 {\"answer\":\"周五\",\"ref\":\"R1\"}。左边的名字说明右边的值是什么。程序能读出这两个字段，仍要核对 R1 里是否真写着周五。","先检查格式，再看字段是否齐全、类型是否正确，最后对照本次提供的资料核实内容。模型一次能处理的 Token 数有限。先给回答留空间，再放规则、问题和证据，剩余空间才用来放最近的完整对话。","窗口 1024，规则和问题 224，证据 300，输出预留 200。历史最多能用 300 个 Token。最近一轮需要 180，再前一轮需要 160。保留最新一轮后还剩 120，放不下完整的前一轮。\n实验为了方便比较，把每轮都固定为 160。此时同样保留一轮，但剩下的是 300 − 160 = 140。","若规则和问题本身已经超出预算，还能靠删历史解决吗？","不能。需要缩短当前输入、请求澄清或改用允许更长上下文的配置。删掉必要约束会改变任务。"]
  ],
  quiz:[
  '哪一层适合保管模型服务凭据？|静态网页|*应用后端|公开示例文件|调用凭据应由服务端管理。',

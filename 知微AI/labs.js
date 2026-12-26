@@ -14,10 +14,10 @@ const result=(visual,summary,why,metrics,detail='')=>({visual,summary,why,metric
 function rankText(question,docs){
  const grams=str=>new Set(Array.from({length:str.length-1},(_,i)=>str.slice(i,i+2)))
  const a=grams(question)
- return docs.map((doc,i)=>{const b=grams(doc),hit=[...a].filter(x=>b.has(x));return {doc,id:i+1,hit,score:hit.length/Math.sqrt(a.size*b.size)}}).sort((x,y)=>y.score-x.score)
+ return docs.map((doc,i)=>{const b=grams(doc),hit=[...a].filter(x=>b.has(x));return {doc,id:i+1,hit,querySize:a.size,docSize:b.size,score:a.size&&b.size?hit.length/Math.sqrt(a.size*b.size):0}}).sort((x,y)=>y.score-x.score)
 }
 const docs=['课程答疑时间为每周三下午三点。','作业提交截止时间为周五十八点前。','课程录像在课后两天内发布。','答疑地点在教学楼二楼。','周五开放实验室，需提前一天预约。','课程作业每人可以提交两次。','实验报告需要包含一张图。','报名截止时间为九月一日。']
-const queries=['课程答疑时间和答疑地点是什么？','作业提交截止时间是什么时候？','课程作业能交几次？','课程现在还有几个名额？','课程教材多少钱？']
+const queries=['课程答疑时间和答疑地点是什么？','作业提交截止时间是什么时候？','课程作业能交几次？','课程现在还有几个名额？','课程教材多少钱？','答疑地点','在哪里提问']
 const labs=[
 {
  prompt:'把提醒阈值从 0.50 提高到 0.75，哪几条提醒会消失？还会漏掉谁？',
@@ -133,9 +133,11 @@ const labs=[
  controls:[['问题',0,queries],['Top-K',1,1,8,1]],
  run([id,k]){
  const matches=rankText(queries[id],docs).slice(0,k).filter(x=>x.score>0)
- const gold=[[1,4],[2],[6],[],[]][id],missing=gold.filter(n=>!matches.some(e=>e.id===n))
- const answer=id===3?'需要查询实时余位，当前无工具连接。':id===4?'教材价格未知，手册中没有依据。':missing.length?'证据不足，缺少 R'+missing.join('、R')+'。':['每周三下午三点 [R1]，教学楼二楼 [R4]。','周五十八点前 [R2]。','每人可以提交两次 [R6]。'][id]
- return result(matches.map(e=>'<div class="match"><b>R'+e.id+' · '+fixed(e.score,3)+'</b> '+e.doc+'<small>双字重合　'+e.hit.join(' / ')+'</small></div>').join('')+'<details><summary>查阅全部 8 条虚构资料</summary>'+docs.map((d,j)=>'<p>R'+(j+1)+'　'+d+'</p>').join('')+'</details>','示例回答　'+answer,'现场计算双字集合的余弦相似度，只保留正分候选。回答由预设证据规则选择。相似不等于有依据。',
+ const gold=[[1,4],[2],[6],[],[],[4],[4]][id],missing=gold.filter(n=>!matches.some(e=>e.id===n))
+ const answer=id===3?'需要查询实时余位，当前无工具连接。':id===4?'教材价格未知，手册中没有依据。':id>=5&&!missing.length?'教学楼二楼 [R4]。':missing.length?'证据不足，缺少 R'+missing.join('、R')+'。':['每周三下午三点 [R1]，教学楼二楼 [R4]。','周五十八点前 [R2]。','每人可以提交两次 [R6]。'][id]
+ const hint=id>=5?'假设两种问法都在问答疑地点。R4 写了地点，但“在哪里提问”与 R4 没有共同双字。试着切换两种问法，看看增加 K 能否补救。':''
+ const empty='<p class="hint">没有正分候选。检索没有命中，不代表手册没有答案。展开资料核对 R4。</p>'
+ return result((matches.length?matches.map(e=>'<div class="match"><b>R'+e.id+' · '+fixed(e.score,3)+'</b> '+e.doc+'<small>双字重合　'+e.hit.join(' / ')+'<br>相似度 = '+e.hit.length+' ÷ √('+e.querySize+' × '+e.docSize+')</small></div>').join(''):empty)+'<details><summary>查阅全部 8 条虚构资料</summary>'+docs.map((d,j)=>'<p>R'+(j+1)+'　'+d+'</p>').join('')+'</details>','示例回答　'+answer,hint+'每次取相邻两个字符，标点也算，重复的只算一次。重合数除以两个集合大小乘积的平方根，得到余弦相似度。只取正分候选，回答由预设证据规则选择。',
    [['正分候选',matches.length,'段'],['命中所需证据',gold.length?(gold.length-missing.length)+' / '+gold.length:'手册无答案'],['示例回答',answer]])
  }}
 ]
