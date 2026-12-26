@@ -1,6 +1,12 @@
 // 每个实验提供初始值、控制项、预测问题与纯计算函数。绘图来自当前参数。
 const fixed=(x,n=2)=>Number(x.toFixed(n))
-const pct=x=>Number.isFinite(x)?fixed(x*100,1)+'%':'无定义'
+function pct(x){
+ if(!Number.isFinite(x))return '无定义'
+ const rounded=fixed(x*100,1)
+ if(x>0&&rounded===0)return '＜0.05%'
+ if(x<1&&rounded===100)return '＞99.95%'
+ return rounded+'%'
+}
 const bars=(labels,values,c='#8160ed')=>values.map((x,i)=>`<div class="bar"><b>${labels[i]}</b><div><span style="width:${Number.isFinite(x)?Math.min(100,Math.max(0,x*100)):0}%;background:${c}"></span></div><strong>${pct(x)}</strong></div>`).join('')
 const softmax=arr=>{const m=Math.max(...arr),ex=arr.map(x=>Math.exp(x-m)),sum=ex.reduce((a,b)=>a+b);return ex.map(e=>e/sum)}
 // 对照图与原实验共用一次计算。每项依次是名称、数值或文字、可选单位。
@@ -25,7 +31,7 @@ const labs=[
  return `<div class="sample ${real===send?'good':'bad'}"><strong>${'ABCDEFGH'[i]} · ${(s/100).toFixed(2)}</strong><small>实际${real?'求助':'无需求'}</small><b>${label}</b></div>`
  }).join('')
  return result('<div class="samples">'+visual+'</div>'+bars(['精确率','召回率'],[tp/(tp+fp),tp/(tp+fn)]),'阈值 '+(t/100).toFixed(2)+'　命中 '+tp+' · 误报 '+fp+' · 漏报 '+fn+' · 正确忽略 '+tn,'分数达到阈值就提醒。'+(tp+fp?'共提醒 '+(tp+fp)+' 条，其中 '+tp+' 条真求助。4 条真求助中找到了 '+tp+' 条。':'没有发出提醒，精确率的分母为 0。'),
-   [['命中',tp,'条'],['误报',fp,'条'],['漏报',fn,'条']])
+   [['命中',tp,'条'],['误报',fp,'条'],['漏报',fn,'条'],['精确率',tp+fp?fixed(100*tp/(tp+fp),1):'无定义','%'],['召回率',100*tp/(tp+fn),'%']])
  }},
 {
  prompt:'固定起点 w = 1。学习率 0.10 和 0.45，哪个会更快接近最低点？',
@@ -85,7 +91,7 @@ const labs=[
  const count=[10,50,100,500][which],words=['数学','编程','英语'],probs=softmax([6,3,1].map(c=>Math.log(c)/(temp/10)))
  let state=seed,ns=[0,0,0],out=[]
  for(let i=0;i<count;i++){state=(Math.imul(1664525,state)+1013904223)>>>0;let u=state/4294967296;let id=u<probs[0]?0:u<probs[0]+probs[1]?1:2;ns[id]++;if(i<10)out.push(words[id])}
- return result('<h4>理论概率 · 相邻词计数 6 / 3 / 1</h4>'+bars(words,probs)+'<h4>抽样频率</h4>'+bars(words,ns.map(n=>n/count),'#2ba88e')+'<div class="math">'+out.join(' · ')+'</div>','T = '+temp/10+'　'+count+' 次中“数学”出现 '+ns[0]+' 次','每次从同一个前缀“学习”独立抽取一个后继词。下方列出前十次结果。这里只使用相邻词统计。',
+ return result('<h4>理论概率 · 相邻词计数 6 / 3 / 1</h4>'+bars(words,probs)+'<h4>抽样频率</h4>'+bars(words,ns.map(n=>n/count),'#2ba88e')+'<div class="math">'+out.join(' · ')+'</div>','T = '+temp/10+'　'+count+' 次中“数学”出现 '+ns[0]+' 次','每次从同一个前缀“学习”独立抽取一个后继词。上方列出前十次结果。这里只使用相邻词统计。'+(ns.includes(0)?'某个词这次没有被抽到，它的理论概率仍大于零。':'')+'',
    [['“数学”理论概率',fixed(100*probs[0],1),'%'],['“数学”抽样频率',fixed(100*ns[0]/count,1),'%']])
  }},
 {
@@ -96,7 +102,7 @@ const labs=[
  const vec=[[1,0],[0,1],[1,2]],values=[2,4,8],names=['我','学','AI']
  const scores=vec.map(([x,y],j)=>mask&&j>q?-Infinity:(x*vec[q][0]+y*vec[q][1])/Math.sqrt(2))
  const p=softmax(scores),output=fixed(p.reduce((s,x,i)=>s+x*values[i],0),4)
- return result('<div class="math">Q = ['+vec[q]+']　　K = [1,0]、[0,1]、[1,2]<br>点积 ÷ √2 后应用掩码　→　'+scores.map(x=>isFinite(x)?fixed(x,3):'−∞').join('　')+'</div><h4>Softmax 后的权重</h4>'+bars(names,p)+'<div class="math">'+p.map((a,i)=>fixed(a,3)+' × '+values[i]).join(' + ')+'</div>','“'+names[q]+'” 的加权输出 ≈ '+output,'这里 Q 与 K 共用三组教学向量，V 简化为标量 2、4、8。'+(mask?'未来位置被排除，剩下的权重之和仍为 1。':'允许访问所有位置，观察未来信息如何改变结果。'),
+ return result('<div class="math">Q = ['+vec[q]+']　　K = [1,0]、[0,1]、[1,2]<br>点积 ÷ √2 后应用掩码　→　'+scores.map(x=>isFinite(x)?fixed(x,3):'−∞').join('　')+'</div><h4>Softmax 后的权重</h4>'+bars(names,p)+'<div class="math">'+p.map((a,i)=>fixed(a,3)+' × '+values[i]).join(' + ')+'</div>','“'+names[q]+'” 的加权输出 ≈ '+output,'这里 Q 与 K 共用三组教学向量，V 简化为标量 2、4、8。'+(q===2?'当前已是最后一个位置，没有未来词可排除。开关掩码不会改变这行的权重。':mask?'未来位置被排除，剩下的权重之和仍为 1。':'允许访问所有位置，观察未来信息如何改变结果。'),
    [['“AI”的权重',fixed(p[2]*100,1),'%'],['加权输出',output]])
  }},
 {

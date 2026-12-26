@@ -111,8 +111,23 @@ assert.ok(bridges.valid(undefined)&&bridges.valid({})&&bridges.valid({0:2,11:0})
 for(const invalid of [null,[],false,{'01':2},{12:0},{2:3},{2:1.5},{2:'1'},{1:-1}])assert.ok(!bridges.valid(invalid))
 // 对照实验必须只改变一个可操作的参数，核对讲解中的两组结果。
 const {LabStudy,labGuides}=vm.runInContext('({LabStudy,labGuides})',context)
+for(let t=0;t<=100;t++){
+  const values=api.labs[0].run([t]).metrics.map(m=>m[1])
+  const hits=[90,82,64,43].filter(s=>s>=t).length
+  const sent=hits+[73,56,32,15].filter(s=>s>=t).length
+  assert.equal(values[3],sent?Number((100*hits/sent).toFixed(1)):'无定义')
+  assert.equal(values[4],25*hits)
+}
+for(let t=1;t<=25;t++){
+  const view=api.labs[4].run([t,42,0]).visual.split('<h4>抽样频率')[0]
+  assert.doesNotMatch(view,/<strong>0%/)
+}
+for(let q=0;q<3;q++){
+ const a=api.labs[5].run([q,0]),b=api.labs[5].run([q,1])
+ assert.equal(a.metrics[1][1]===b.metrics[1][1],q===2)
+}
 const pairChecks=[
-  [[3,2,1],[2,0,2]], [[1,2.5],[2.5,15.625]],
+  [[3,2,1,60,75],[2,0,2,100,50]], [[1,2.5],[2.5,15.625]],
   [[8.5,6,11,4.667],[10.5,7,14,0]], [[100,50],[87.5,100]],
   [[4,0,0.125],[3,1.875,0.125]], [[78.3,73],[47.3,48]],
   [[0,3.3395],[57.6,6.0238]], [[/全天都能交/,/没有说全天/],[/19 点已经超时/,/保留/]],
