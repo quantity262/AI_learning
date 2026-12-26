@@ -58,6 +58,23 @@ async function labChecks(page,go){
   await click('removeGroup:0:1')
   assert.deepEqual(await page.evaluate(()=>state.records[0][0].samples),[[50],[75]])
   assert.deepEqual(await page.evaluate(()=>state.labDrafts[0].samples),[[50]])
+  await go('lab/1')
+  await click('removeGroup:1:1')
+  await click('reset:1')
+  const change=async(j,v)=>page.locator('input[data-j="'+j+'"]').evaluate((el,value)=>{
+    el.value=value
+    el.dispatchEvent(new Event('input',{bubbles:true}))
+  },v)
+  await change(0,20)
+  await change(1,2)
+  await click('snap:1')
+  const trialsUI=page.locator('#compare .lg-trial')
+  assert.equal(await trialsUI.count(),2)
+  const before=await page.evaluate(()=>JSON.stringify(state.labDrafts[1]))
+  await trialsUI.first().locator('summary').click()
+  assert.match(await trialsUI.first().innerText(),/学习率 η.*0\.20/)
+  assert.deepEqual(await trialsUI.first().locator('.lg-line:nth-child(3) span').allTextContents(),['0','0'])
+  assert.equal(await page.evaluate(()=>JSON.stringify(state.labDrafts[1])),before)
   console.log('12 个阶段实验预测、错题回看、草稿恢复和已保存对照复现通过')
 }
 

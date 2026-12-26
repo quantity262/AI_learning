@@ -5452,21 +5452,30 @@ const LabStudy=(()=>{
   }
 
   // 同一单位共用刻度，无单位的指标逐项比较。文字结果或未发送的请求直接展示，避免用 0 代替未知。
-  function comparison(id,samples){
+  function comparison(id,samples,second='B'){
     const [a,b]=samples,cs=labs[id].controls
     const changes=cs.flatMap((c,k)=>a[k]===b[k]?[]:[c[0]+' '+label(c,a[k])+' → '+label(c,b[k])])
+    // 每个预览只替换一项，因此不会再产生嵌套预览。
+    const previews=changes.length<2?'':cs.map(([name],j)=>{
+      if(a[j]===b[j])return ''
+      const trial=a.slice()
+      trial[j]=b[j]
+      return '<details class="lg-trial"><summary>只改'+name+'</summary>'+
+        comparison(id,[a,trial],'试')+'</details>'
+    }).join('')
     const [one,two]=samples.map(p=>labs[id].run(p).metrics)
     return `<div class="lg-diff"><b>${changes.join('　·　')}</b>
-      ${changes.length>1?'<p>这两组同时改变了 '+changes.length+' 个条件。可以保留一组，每次只改一项再记录，才能分清各项的影响。</p>':''}</div>
+      ${changes.length>1?'<p>这两组同时改变了 '+changes.length+' 个条件。下方可从 A 出发，每次只换成 B 的一个条件，查看单项影响。</p>':''}</div>
       ${one.map(([title,x,unit=''],j)=>{
         const y=two[j][1],numeric=Number.isFinite(x)&&Number.isFinite(y)
         const max=unit==='%'?100:unit?Math.max(1,...one.concat(two).filter(([,v,u])=>u===unit&&Number.isFinite(v)).map(([,v])=>v)):Math.max(x,y)||1
         const format=v=>typeof v==='number'?v+(unit==='%'?'%':unit?' '+unit:''):v
         return `<div class="lg-metric"><div>${title}${numeric&&x===y?' · 不变':''}</div>
-          ${[x,y].map((v,k)=>`<div class="lg-line"><b>${'AB'[k]}</b>
+          ${[x,y].map((v,k)=>`<div class="lg-line"><b>${k?second:'A'}</b>
             ${numeric?`<div class="lg-track" aria-hidden="true"><i style="width:${v/max*100}%"></i></div>`:''}
             <span>${esc(format(v))}</span></div>`).join('')}</div>`
-      }).join('')}`
+      }).join('')}
+      ${previews?'<p class="hint">试算沿用 A 的其他条件，保留原记录。各项影响不一定能直接相加。</p>'+previews:''}`
   }
   let params=[],samples=[]
   function records(id){
