@@ -87,7 +87,7 @@ function lesson(i,j){
 }
 function item(i,j,review=false){
  const k=i+'-'+j,q=question(i,j),a=state.answers[k],answered=a!=null
- return `<section class="q" tabindex="-1" aria-labelledby="ask-${k}" id="q${k}"><small>${review?units[i].tag+' · ':''}${j===4?'迁移题':'第 '+(j+1)+' 题'}</small><h3 id="ask-${k}">${q.ask}</h3>${q.opts.map((v,n)=>btn('answer:'+i+':'+j+':'+n,'<span>'+('ABC'[n])+'</span>'+v,'option '+(answered&&n===q.correct?'yes':n===a?'no':''),answered)).join('')}${answered?'<div class="feedback" tabindex="-1"><b>'+(a===q.correct?'答对了':'你选了 '+ 'ABC'[a]+'，正确答案是 '+'ABC'[q.correct])+'</b>　'+q.explain+' '+(a===q.correct?'':btn('retry:'+i+':'+j,'重新作答','plain')+Guide.recall(i,j,review))+'</div>':''}</section>`
+ return `<section class="q" tabindex="-1" aria-labelledby="ask-${k}" id="q${k}"><small>${review?units[i].tag+' · ':''}${j===4?'迁移题':'第 '+(j+1)+' 题'}</small><h3 id="ask-${k}">${q.ask}</h3>${q.opts.map((v,n)=>btn('answer:'+i+':'+j+':'+n,'<span>'+('ABC'[n])+'</span>'+v,'option '+(answered&&n===q.correct?'yes':n===a?'no':''),answered)).join('')}${answered?'<div class="feedback" tabindex="-1"><b>'+(a===q.correct?'答对了':'你选了 '+ 'ABC'[a]+'，正确答案是 '+'ABC'[q.correct])+'</b>　'+q.explain+' '+(a===q.correct?'':btn('retry:'+i+':'+j,'重新作答','plain')+Guide.recall(i,j,review)+(j===4?Guide.transferHint(i,q.opts[a]):''))+'</div>':''}</section>`
 }
 function quizSummary(i){
  const indexes=[0,1,2,3,4],done=indexes.filter(j=>state.answers[i+'-'+j]!=null).length

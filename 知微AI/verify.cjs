@@ -57,6 +57,12 @@ for(const [n,group] of api.lessonCases.entries()){
 assert.equal(titles.size,36)
 console.log('36 个案例、108 条选项解析与答题记录校验通过')
 assert.equal(api.Guide.stages.length,12)
+for(const id of api.pathOrder){
+  const [,a,b,c]=api.units[id].quiz[4].split('|')
+  const hints=[a,b,c].filter(s=>!s.startsWith('*')).map(s=>api.Guide.transferHint(id,s))
+  assert.equal(new Set(hints).size,2)
+  for(const html of hints)assert.match(html,/transfer-hint.*换个条件再试.*核对推理/)
+}
 assert.equal(api.Guide.deepNotes.length,8)
 assert.equal(api.Guide.bases.length,12)
 for(const [n,s] of api.Guide.stages.entries()){

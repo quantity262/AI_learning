@@ -330,6 +330,37 @@ async function check(page){
   assert.match(await page.locator('#out').innerText(),/剩余 0 个.*实际调用 2 次/)
   await page.locator('select[data-j="1"]').selectOption('3')
   assert.match(await page.locator('#out').innerText(),/暂时无法确认.*实际调用 2 次/)
+  const diagnostics=await page.evaluate(()=>{
+    const original=state
+    state=fresh()
+    const result=[]
+    try{
+      for(const id of pathOrder){
+        const key=id+'-4',q=question(id,4)
+        state.wrong[key]=true
+        for(let n=0;n<3;n++){
+          state.answers[key]=n
+          const panel=document.createElement('div')
+          panel.innerHTML=item(id,4)
+          if(n===q.correct){
+            if(panel.querySelector('.transfer-hint'))throw Error('正确答案误显示诊断')
+          }else{
+            const text=panel.querySelector('.transfer-hint').textContent
+            if(!review().includes(text))throw Error('错题回看缺少提示')
+            result.push(text)
+          }
+        }
+      }
+    }finally{state=original}
+    return result
+  })
+  assert.equal(new Set(diagnostics).size,24)
+  await go('quiz/0')
+  await page.locator('[data-do="answer:0:4:0"]').click()
+  const follow=page.locator('#q0-4 .feedback')
+  await follow.locator('summary').first().click()
+  await follow.locator('summary').last().click()
+  assert.match(await follow.innerText(),/误报 0\.51/)
   await checkDownloads(page,go)
   await page.setViewportSize({width:320,height:740})
   await go('home')
