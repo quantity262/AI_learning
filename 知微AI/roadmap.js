@@ -94,7 +94,12 @@ const Roadmap=(()=>{
        selected=+raw;slide=0;variant=0
        document.querySelectorAll('.pathnode').forEach((el,i)=>el.setAttribute('aria-pressed',selected===i))
        $('#routeview').innerHTML=pane(selected)
-       if(innerWidth<=930)$('#routeview').scrollIntoView({block:'start'})
+       if(innerWidth<=930||e.detail===0){
+         const heading=$('#routeview h2')
+         heading.tabIndex=-1
+         heading.focus({preventScroll:true})
+         $('#routeview').scrollIntoView({block:'start'})
+       }
      }
      if(cmd==='prev')slide--
      if(cmd==='next')slide++

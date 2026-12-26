@@ -141,7 +141,7 @@ const Workshop=(()=>{
     if(s===7)return '<p>最后一次归一化后，用 6 × 10 的词表矩阵为每个位置计算十个分数。预测接下来的词只读取最后一行。训练时也只对这一行与正确目标之间的交叉熵求梯度。</p>'+matrix('最终归一化',f.final,names(ids()),last)+weight('vocab','词表投影矩阵')+formula('最后位置的分数 '+val(f.logits))+'<h4>温度为 1 的原始分布</h4>'+bars(words,f.probs)+(extra.length?'':text('本条损失','−ln P('+words[activeSample().target]+') = '+fmt(f.loss)+'。提高目标概率会让损失下降。'))
     const sampled=T.sample(f.logits,temp,k,u)
     return '<p>保留分数最高的 K 个候选，除以温度后做 Softmax。按词表顺序累计概率，用抽样点选择区间。你可以追加预测词，再从头检查这一轮的输入。模型只训练过第四个词，后续续写仅用于观察机制。</p>'+
-      '<div class="wrow setup">'+select('temp','温度',[.5,1,1.5,2],[.5,1,1.5,2].indexOf(temp))+select('k','Top-K',[1,3,5,10],[1,3,5,10].indexOf(k))+'<label>抽样点 <output id="wu">'+u+'</output><input type="range" data-point min="0" max="99" value="'+Math.round(u*100)+'"></label></div><div id="wdistribution">'+samplePanel(sampled)+'</div>'
+      '<div class="wrow setup">'+select('temp','温度',[.5,1,1.5,2],[.5,1,1.5,2].indexOf(temp))+select('k','Top-K',[1,3,5,10],[1,3,5,10].indexOf(k))+'<label for="sample-point">抽样点 <output id="wu">'+u+'</output><input type="range" id="sample-point" aria-label="抽样点" aria-valuetext="'+u+'" data-point min="0" max="99" value="'+Math.round(u*100)+'"></label></div><div id="wdistribution">'+samplePanel(sampled)+'</div>'
   }
   function samplePanel(sampled){
     return bars(words,sampled.probs)+'<div class="wrow">'+formulaResult(sampled.choice)+action('append','追加到输入','btn primary',extra.length>=3)+'</div>'+(extra.length?'<div class="wrow">'+action('clear','恢复三个初始词','plain')+'<small>已续写 '+extra.length+' / 3 个词</small></div>':'')
@@ -179,6 +179,7 @@ const Workshop=(()=>{
       if(el.hasAttribute('data-point')){
         stop();u=el.value/100
         $('#wu').textContent=u
+        el.setAttribute('aria-valuetext',u)
         $('#wdistribution').innerHTML=samplePanel(T.sample(T.forward(model.weights,ids()).logits,temp,k,u))
       }
     })

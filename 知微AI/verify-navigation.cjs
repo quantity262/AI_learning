@@ -321,6 +321,19 @@ async function check(page){
   assert.match(await page.locator('#out').innerText(),/＜0.05%/)
   await checkDownloads(page,go)
   await page.setViewportSize({width:320,height:740})
+  await go('home')
+  await page.locator('[data-map="stage:2"]').press('Enter')
+  assert.ok(await page.evaluate(()=>document.activeElement===document.querySelector('#routeview h2')))
+  await page.keyboard.press('Tab')
+  assert.ok(await page.evaluate(()=>!!document.activeElement.closest('#routeview')))
+  await go('transformer')
+  await page.locator('[data-work="tab:1"]').click()
+  await page.locator('[data-work="step:8"]').click()
+  await page.locator('[data-point]').press('End')
+  assert.equal(await page.locator('[data-point]').getAttribute('aria-valuetext'),'0.99')
+  await go('advance/1/0')
+  await page.locator('[data-ap="0"]').press('Home')
+  assert.equal(await page.locator('[data-ap="0"]').getAttribute('aria-valuetext'),'0.01')
   const audit=await page.evaluate(()=>{
     const links=new Set(['home']),issues=[]
     let sliders=0

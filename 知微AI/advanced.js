@@ -66,7 +66,7 @@ const Expansion=(()=>{
      const [name,init,min,max,step]=c,v=values[i]
      return '<label>'+name+(Array.isArray(min)?
        `<select data-ap="${i}">${min.map((s,k)=>'<option value="'+k+'" '+(v===k?'selected':'')+'>'+s+'</option>').join('')}</select>`:
-       `<output>${label(c,v)}</output><input aria-label="${name}" data-ap="${i}" type="range" value="${v}" min="${min}" max="${max}" step="${step}">`)+'</label>'
+       `<output>${label(c,v)}</output><input aria-label="${name}" aria-valuetext="${label(c,v)}" data-ap="${i}" type="range" value="${v}" min="${min}" max="${max}" step="${step}">`)+'</label>'
    }).join('')
  }
  function graph(n,values){
@@ -125,7 +125,11 @@ const Expansion=(()=>{
      }
      if(!el.matches('[data-ap]'))return
      const n=current()
-     if(el.type==='range')el.previousElementSibling.textContent=label(Applied.controls[n][el.dataset.ap],+el.value)
+     if(el.type==='range'){
+       const value=label(Applied.controls[n][el.dataset.ap],+el.value)
+       el.previousElementSibling.textContent=value
+       el.setAttribute('aria-valuetext',value)
+     }
      $('.apresult').innerHTML=graph(n,values())
    })
    app.addEventListener('click',e=>{
