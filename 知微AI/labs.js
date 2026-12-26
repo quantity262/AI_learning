@@ -91,7 +91,7 @@ const labs=[
  const count=[10,50,100,500][which],words=['数学','编程','英语'],probs=softmax([6,3,1].map(c=>Math.log(c)/(temp/10)))
  let state=seed,ns=[0,0,0],out=[]
  for(let i=0;i<count;i++){state=(Math.imul(1664525,state)+1013904223)>>>0;let u=state/4294967296;let id=u<probs[0]?0:u<probs[0]+probs[1]?1:2;ns[id]++;if(i<10)out.push(words[id])}
- return result('<h4>理论概率 · 相邻词计数 6 / 3 / 1</h4>'+bars(words,probs)+'<h4>抽样频率</h4>'+bars(words,ns.map(n=>n/count),'#2ba88e')+'<div class="math">'+out.join(' · ')+'</div>','T = '+temp/10+'　'+count+' 次中“数学”出现 '+ns[0]+' 次','每次从同一个前缀“学习”独立抽取一个后继词。上方列出前十次结果。这里只使用相邻词统计。'+(ns.includes(0)?'某个词这次没有被抽到，它的理论概率仍大于零。':'')+'',
+ return result('<h4>理论概率 · 相邻词计数 6 / 3 / 1</h4>'+bars(words,probs)+'<h4>抽样频率</h4>'+bars(words,ns.map(n=>n/count),'#2ba88e')+'<div class="math">'+out.join(' · ')+'</div>','T = '+temp/10+'　'+count+' 次中“数学”出现 '+ns[0]+' 次','每次从同一个前缀“学习”独立抽取一个后继词。上方列出前十次结果。这里只使用相邻词统计。'+(ns.includes(0)?'某个词这次没有被抽到，它的理论概率仍大于零。':''),
    [['“数学”理论概率',fixed(100*probs[0],1),'%'],['“数学”抽样频率',fixed(100*ns[0]/count,1),'%']])
  }},
 {
