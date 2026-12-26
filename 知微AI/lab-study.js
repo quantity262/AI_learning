@@ -127,7 +127,12 @@ const LabStudy=(()=>{
   function mount(id){
     draw(id)
     if(location.hash.endsWith('/predict'))$('#lg-predict').focus()
-    if(location.hash.endsWith('/replay'))$('#compare').scrollIntoView({block:'start'})
+    if(location.hash.endsWith('/replay')){
+      const comparison=$('#compare')
+      comparison.tabIndex=-1
+      comparison.focus({preventScroll:true})
+      comparison.scrollIntoView({block:'start'})
+    }
   }
   function stash(id){
     const note=$('#note').value

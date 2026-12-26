@@ -180,7 +180,7 @@ function profile(){
  const records=units.flatMap((u,i)=>(state.records[i]||[]).map((r,index)=>({...r,i,index}))).reverse()
  return '<div class="narrow">'+pageTitle('学习档案','进度保存在当前浏览器，换设备或移动文件之前请导出备份。')+'<div class="paper"><div class="stats">'+[[units.reduce((n,u,i)=>n+[0,1,2].filter(j=>read(i,j)).length,0)+ '/36','阶段课程'],[units.filter((u,i)=>logged(i)).length+'/12','阶段实验'],[units.reduce((n,u,i)=>n+score(i),0)+'/60','阶段答题']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>精讲计算题　'+allSolved()+' / 16　 ·　'+link('library','笔记 '+Object.keys(study().notes).length+' 篇 · 收藏 '+Object.keys(study().stars).length+' 节','plain')+'</p>'+LabStudy.progress()+Connections.progress()+Tutorials.progress()+Casebook.progress()+Expansion.progress()+Interview.start()+'<div class="actions">'+(blocked&&typeof stored==='string'?btn('original','下载原始进度'):'')+btn('import','导入备份')+'<input id="file" hidden type="file" accept=".json">'+btn('export',icon('down')+'导出进度','btn primary')+'</div></div>'+(drafts?'<h2>实验草稿</h2><div class="paper">'+drafts+'</div>':'')+'<h2>实验记录</h2>'+(records.length?records.map(r=>'<article class="paper"><small>'+esc(r.date)+'</small><h3>'+units[r.i].lab+'</h3><div class="math">'+textBlock(r.summary)+'</div><p>'+textBlock(r.text)+'</p>'+(r.samples?btn('replay:'+r.i+':'+r.index,'复现这两组 →','plain'):link('lab/'+r.i,'重做实验 →','plain'))+'</article>').join(''):'<div class="paper">还没有保存实验。 '+link('labs','挑一个实验 →','plain')+'</div>')+'</div>'
 }
-function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
+function route(keep=false,navigated=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  const [p,si,sj]=location.hash.slice(1).split('/'),i=+si,j=+sj
  let page=['home','lesson','labs','lab','quiz','profile','review','challenge','library','deep','transformer','gallery','visual','advance','academy','project','interview','casebook','tutorial'].includes(p)?p:'home'
  if(['lab','quiz','lesson'].includes(page)){
@@ -195,9 +195,11 @@ function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  if(page==='interview'&&!/^(?:[0-9]|1[01])$/.test(si))page='academy'
  if(page==='tutorial'&&!TutorialLabs.carried(location.hash)&&(!Tutorials.has(si)||!/^#tutorial\/\d+(?:\/(?:lab|quiz|notes|chapter-[0-4]|recall\/[0-2]))?$/.test(location.hash)))page='library'
  header(page)
+ $('#header a.active')?.setAttribute('aria-current','page')
  app.className='wrap '+page
  app.innerHTML=({home,library,tutorial:()=>Tutorials.page(i),casebook:Casebook.directory,academy:Expansion.hub,interview:()=>Interview.page(i),advance:()=>Expansion.page(i,j),project:()=>Expansion.project(i),gallery:Comparison.gallery,visual:()=>Comparison.page(i-1),transformer:Workshop.page,deep:()=>deep(i),lesson:()=>lesson(i,j),labs:()=>pageTitle('互动实验','任选一个问题动手验证。改变一个条件，比较两次结果，再写下你的发现。')+link('gallery','查看 12 组动态对照图解 →','btn light')+Tutorials.strip(true)+Workshop.banner()+Expansion.labLinks()+'<div class="sectionhead"><h2>阶段实验</h2></div><div class="grid labgrid">'+cards()+'</div><div class="sectionhead"><h2>精讲中的互动推导</h2></div><div class="grid">'+deepTopics.map((t,n)=>link('deep/'+n,'<small>精讲 '+num(n)+'</small><h3>'+t.short+'</h3><p>'+t.aim+'</p>','card cardbody')).join('')+'</div>',lab:()=>LabStudy.page(i),quiz:()=>quiz(i),review,challenge,profile})[page]()
- const heading=app.querySelector('h1')?.textContent.trim()
+ const titleNode=app.querySelector('h1')
+ const heading=titleNode?.textContent.trim()
  document.title=(heading||'互动学习实验室')+' · 知微 AI'
  Roadmap.mount(page);if(page==='visual')Comparison.draw()
  const selected=$('.side .current')
@@ -216,7 +218,15 @@ function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  if(!keep){
    Guide.resume();Casebook.resume()
    if(page==='quiz'&&sj==='connect')Connections.focus(i)
-   if(page==='advance'&&location.hash.endsWith('/review'))$('.apcheck')?.scrollIntoView({block:'center'})
+   if(page==='advance'&&location.hash.endsWith('/review')){
+     $('.apcheck input')?.focus({preventScroll:true})
+     $('.apcheck')?.scrollIntoView({block:'center'})
+   }
+   // 先让小节、错题和笔记恢复焦点，普通切页才定位到标题。
+   if(navigated&&titleNode&&!app.contains(document.activeElement)){
+     titleNode.tabIndex=-1
+     titleNode.focus({preventScroll:true})
+   }
  }
 }
 function download(name,text,type='text/plain'){
@@ -310,5 +320,5 @@ app.addEventListener('click',e=>{
  }
 })
 installStudyEvents();Workshop.install();Roadmap.install();Comparison.install();Expansion.install();Interview.install();Casebook.install();Tutorials.install();Connections.install()
-window.addEventListener('hashchange',()=>route())
+window.addEventListener('hashchange',()=>route(false,true))
 route()

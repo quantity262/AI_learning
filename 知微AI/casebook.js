@@ -58,7 +58,12 @@ const Casebook=(()=>{
    })
  }
  function resume(){
-   if(/\/case(?:\/review)?$/.test(location.hash))document.getElementById('worked')?.scrollIntoView({block:'start'})
+   const section=document.getElementById('worked')
+   if(section&&/\/case(?:\/review)?$/.test(location.hash)){
+     section.tabIndex=-1
+     section.focus({preventScroll:true})
+     section.scrollIntoView({block:'start'})
+   }
  }
  return {get,valid,progress,directory,lesson,mistakes,install,resume,review:()=>mistakes().map(row=>item(row,true)).join('')}
 })()
