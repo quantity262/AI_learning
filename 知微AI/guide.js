@@ -101,7 +101,9 @@ const Guide=(()=>{
    const [page,id,question]=location.hash.slice(1).split('/')
    const q=page==='review'?id:question,unit=page==='review'?question:id
    if((page==='review'||page==='quiz')&&/^[0-4]$/.test(q)&&/^(?:[0-9]|1[01])$/.test(unit)){
-     document.getElementById('q'+unit+'-'+q)?.scrollIntoView({block:'center'})
+     const row=document.getElementById('q'+unit+'-'+q)
+     row?.focus({preventScroll:true})
+     row?.scrollIntoView({block:'center'})
    }
  }
  function advance(n,j){

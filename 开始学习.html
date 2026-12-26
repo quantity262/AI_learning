@@ -2856,7 +2856,9 @@ const Guide=(()=>{
    const [page,id,question]=location.hash.slice(1).split('/')
    const q=page==='review'?id:question,unit=page==='review'?question:id
    if((page==='review'||page==='quiz')&&/^[0-4]$/.test(q)&&/^(?:[0-9]|1[01])$/.test(unit)){
-     document.getElementById('q'+unit+'-'+q)?.scrollIntoView({block:'center'})
+     const row=document.getElementById('q'+unit+'-'+q)
+     row?.focus({preventScroll:true})
+     row?.scrollIntoView({block:'center'})
    }
  }
  function advance(n,j){
@@ -5639,7 +5641,7 @@ function save(){
 }
 const num=i=>String(i+1).padStart(2,'0')
 const link=(href,label,cls='')=>`<a href="#${href}" class="${cls}">${label}</a>`
-const btn=(action,label,cls='btn')=>`<button type="button" class="${cls}" data-do="${action}">${label}</button>`
+const btn=(action,label,cls='btn',disabled=false)=>`<button type="button"${disabled?' disabled':''} class="${cls}" data-do="${action}">${label}</button>`
 const progress=p=>`<div class="meter"><i style="width:${p}%"></i></div><small>${p}%</small>`
 const back=(to='home',title='学习地图')=>link(to,icon('back',17)+title,'back')
 const question=(i,j)=>{const [ask,...parts]=units[i].quiz[j].split('|'),explain=parts.pop(),correct=parts.findIndex(o=>o.startsWith('*'));return {ask,opts:parts.map(s=>s.replace(/^\*/,'')),correct,explain}}
@@ -5675,7 +5677,7 @@ function lesson(i,j){
 }
 function item(i,j,review=false){
  const k=i+'-'+j,q=question(i,j),a=state.answers[k],answered=a!=null
- return `<section class="q" id="q${k}"><small>${review?units[i].tag+' · ':''}${j===4?'迁移题':'第 '+(j+1)+' 题'}</small><h3>${q.ask}</h3>${q.opts.map((v,n)=>btn('answer:'+i+':'+j+':'+n,'<span>'+('ABC'[n])+'</span>'+v,'option '+(answered&&n===q.correct?'yes':n===a?'no':''))).join('')}${answered?'<div class="feedback"><b>'+(a===q.correct?'答对了':'再想一想')+'</b>　'+q.explain+' '+(a===q.correct?'':btn('retry:'+i+':'+j,'重新作答','plain')+Guide.recall(i,j,review))+'</div>':''}</section>`
+ return `<section class="q" tabindex="-1" aria-labelledby="ask-${k}" id="q${k}"><small>${review?units[i].tag+' · ':''}${j===4?'迁移题':'第 '+(j+1)+' 题'}</small><h3 id="ask-${k}">${q.ask}</h3>${q.opts.map((v,n)=>btn('answer:'+i+':'+j+':'+n,'<span>'+('ABC'[n])+'</span>'+v,'option '+(answered&&n===q.correct?'yes':n===a?'no':''),answered)).join('')}${answered?'<div class="feedback" tabindex="-1"><b>'+(a===q.correct?'答对了':'你选了 '+ 'ABC'[a]+'，正确答案是 '+'ABC'[q.correct])+'</b>　'+q.explain+' '+(a===q.correct?'':btn('retry:'+i+':'+j,'重新作答','plain')+Guide.recall(i,j,review))+'</div>':''}</section>`
 }
 function quizSummary(i){
  const indexes=[0,1,2,3,4],done=indexes.filter(j=>state.answers[i+'-'+j]!=null).length
@@ -5789,7 +5791,22 @@ app.addEventListener('click',e=>{
  case 'answer':if(state.answers[k]!=null)break
  state.answers[k]=+z
  if(scored(i,j))delete state.wrong[k];else state.wrong[k]=true
- save();route(true);if(location.hash==='#review'&&scored(i,j))flash('答对了，已移出错题本');break
+ save()
+ {
+  const rows=[...app.querySelectorAll('.q')]
+  const index=rows.indexOf(b.closest('.q'))
+  route(true)
+  let target=document.getElementById('q'+k)?.querySelector('.feedback')
+  if(!target&&location.hash.split('/')[0]==='#review'&&scored(i,j)){
+   flash('答对了，已移出错题本')
+   const remaining=app.querySelectorAll('.q')
+   target=remaining[index]||remaining[index-1]||app.querySelector('h1')
+   target.tabIndex=-1
+  }
+  target?.focus({preventScroll:true})
+  target?.scrollIntoView({block:'nearest'})
+ }
+ break
  case 'focusq':
  case 'retry':{
   if(!scored(i,j)&&state.answers[k]!=null){delete state.answers[k];save();route(true)}
