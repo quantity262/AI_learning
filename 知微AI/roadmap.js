@@ -45,7 +45,8 @@ const Roadmap=(()=>{
  function pane(n){
    const id=pathOrder[n],u=units[id],p=percent(id)
    const current=state.last&&Number(state.last.split('/')[1])===id&&p<100
-   const dest=current&&!(state.last.startsWith('quiz/')&&passed(id))?state.last:start(id)
+   const resume=current&&!(state.last.startsWith('quiz/')&&passed(id))&&!(state.last.startsWith('lab/')&&logged(id))
+   const dest=resume?state.last:start(id)
    return '<div class="pathhead"><span>阶段 '+num(n)+'</span><h2>'+stageNames[n]+'</h2><b>'+p+'%</b></div>'+
      movie(n)+'<div class="pathbuttons">'+link(dest,(p===100?'重新学习':current||p?'继续学习':'开始学习')+icon('arrow',17),'btn primary')+link('lab/'+id,icon('lab',17)+'动手实验','btn')+'</div>'+
      '<div class="pathparts">'+u.lessons.map(([name],j)=>link('lesson/'+id+'/'+j,'<span>'+(read(id,j)?'✓':num(j))+'</span>'+name+icon('arrow',15))).join('')+

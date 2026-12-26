@@ -38,12 +38,31 @@ const Tutorials=(()=>{
   }
   function related(id,j){
     const i=list.findIndex(t=>pathOrder[t.stage]===id&&t.base===j)
-    return i<0?'':link(key(i),'专题长课 · '+list[i].title+icon('arrow',16),'tt-more')
+    // 整批训练还需要第 5 阶段的梯度知识，由“一次参数更新”引入。
+    return i<0||i===8?'':link(key(i),'专题长课 · '+list[i].title+icon('arrow',16),'tt-more')
   }
   function progress(){
     const solved=list.reduce((sum,_,i)=>sum+score(i),0)
     const next=list.findIndex((t,i)=>score(i)<t.quiz.length)
     return `<p>专题长课　已答对 ${solved} / ${count}　${link(key(Math.max(next,0)),next<0?'回看课程 →':'继续学习 · '+list[next].short+' →','plain')}</p>`
+  }
+  // 每题回看所需的推导小节。索引与对应专题的章节顺序一致，从 0 开始。
+  const reviewSections=[
+    [1,2,3], [2,3,4], [1,2,4], [1,2,0], [1,3,3],
+    [0,2,4], [1,2,3], [2,4,4], [0,3,2], [3,2,4]
+  ]
+  function recall(i,j){
+    const n=reviewSections[i][j],label='回看第 '+(n+1)+' 节 · '+list[i].chapters[n][0]+' →'
+    return app.classList.contains('review')?link(key(i)+'/recall/'+j,label,'plain tt-recall'):
+      `<button class="plain tt-recall" data-tt-recall="${i}-${j}">${label}</button>`
+  }
+  function revisit(i,j){
+    const part='chapter-'+reviewSections[i][j],section=$('#tt-'+part)
+    app.querySelectorAll('.tt-return').forEach(b=>b.remove())
+    const back=`<button class="plain tt-return" data-tt-go="question-${i}-${j}">回到随堂练习第 ${j+1} 题 →</button>`
+    section.querySelector('h2').insertAdjacentHTML('afterend',back)
+    section.insertAdjacentHTML('beforeend',back)
+    jump(part)
   }
   function question(i,j){
     const [ask,options,correct,why]=list[i].quiz[j]
@@ -51,7 +70,8 @@ const Tutorials=(()=>{
     return `<div class="tt-question" id="tt-question-${i}-${j}">
       <b>${j+1}. ${ask}</b>${options.map((option,n)=>`<button data-tt-answer="${i}-${j}-${n}"
        aria-pressed="${choice===n}" ${ok?'disabled':''}>${String.fromCharCode(65+n)}　${option}</button>`).join('')}
-      <div role="status" class="${ok?'tt-right':'tt-wrong'}">${choice===undefined?'':(ok?'答对了。':'再试一次。')+why}</div></div>`
+      <div role="status" class="${ok?'tt-right':'tt-wrong'}">${choice===undefined?'':(ok?'答对了。':'再试一次。')+why}</div>
+      ${choice!==undefined&&!ok?recall(i,j):''}</div>`
   }
   function review(){
     return mistakes().map(([i,j])=>link(key(i)+'/quiz','专题长课 · '+list[i].short+' →','plain')+question(i,j)).join('')
@@ -60,6 +80,12 @@ const Tutorials=(()=>{
     return `<section class="tt-lab" id="tt-experiment"><div class="actions"><h3>动手验证</h3>
       <button class="btn" id="tt-reset">复位</button></div><p>${t.task}</p>
       <div id="tt-lab" data-lesson="${i}">${TutorialLabs.draw(i)}</div></section>`
+  }
+  function prerequisites(i,base,series){
+    const t=list[i],prior=series?.[series.indexOf(i)-1]
+    const previous=prior===undefined?'':link(key(prior),'建议先学 · '+list[prior].short+' →','plain')+'　'
+    const stage=link('lesson/'+base+'/'+t.base,(previous?'回顾':'先修课')+' · 阶段 '+num(t.stage)+' · '+units[base].lessons[t.base][0]+' →','plain')
+    return previous+stage
   }
   function page(i){
     const t=list[i],base=pathOrder[t.stage],series=trackOf(i)?.ids
@@ -72,7 +98,7 @@ const Tutorials=(()=>{
       <article class="paper tt-article"><div class="kicker">专题长课 ${num(i)}　·　${trackOf(i)?.name||("阶段 "+num(t.stage)+" 选学")}</div>
       <h1>${t.title}</h1>${toolsForLesson(key(i))}${sequence(i)}<p class="lead">${t.intro}</p>
       <div class="readgoal"><b>学习目标</b>${t.aim}</div>
-      <p>${link('lesson/'+base+'/'+t.base,'先修课 · 阶段 '+num(t.stage)+' · '+units[base].lessons[t.base][0]+' →','plain')}</p>
+      <p>${prerequisites(i,base,series)}</p>
       ${t.chapters.map(([title,a,b,c,example],j)=>`<section id="tt-chapter-${j}">
         <h2><span>${num(j)}</span>${title}</h2><p>${a}</p><p>${b}</p><p>${c}</p>
         <div class="tt-math">${esc(example)}</div></section>${j===t.labAt?lab(t,i):''}`).join('')}
@@ -97,7 +123,8 @@ const Tutorials=(()=>{
   function mount(part){
     TutorialLabs.install()
     $('#tt-jump').onchange=e=>{jump(e.target.value);e.target.value=''}
-    if(part)jump(part==='lab'?'experiment':'quiz')
+    if(part==='recall')revisit(+$('#tt-lab').dataset.lesson,Number(location.hash.split('/').at(-1)))
+    else if(part)jump(part==='lab'?'experiment':'quiz')
   }
   function install(){
     app.addEventListener('click',event=>{
@@ -105,6 +132,7 @@ const Tutorials=(()=>{
       if(!b)return
       const {ttGo,ttDownload,ttAnswer,ttRedo}=b.dataset
       if(ttGo)jump(ttGo)
+      if(b.dataset.ttRecall)revisit(...b.dataset.ttRecall.split('-').map(Number))
       if(ttDownload!==undefined){
         const {file}=list[ttDownload]
         download(file,tutorialCode[file])
@@ -140,5 +168,5 @@ const Tutorials=(()=>{
       focus.focus({preventScroll:true})
     })
   }
-  return {has,valid,listing,strip,related,page,progress,review,mistakes,install,mount}
+  return {has,valid,reviewSections,listing,strip,related,page,progress,review,mistakes,install,mount}
 })()

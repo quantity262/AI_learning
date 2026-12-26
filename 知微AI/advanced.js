@@ -31,29 +31,32 @@ const Expansion=(()=>{
  const count=o=>Object.keys(o).length
  const key=(i,j)=>'advance/'+i+'/'+j
  const solved=(n,j)=>!!data().solved[n+'-'+j]
+ const pending=(n,j)=>!!data().wrong[n+'-'+j]
+ const status=(n,j)=>pending(n,j)?(solved(n,j)?'曾答对 · 待复习':'待复习'):solved(n,j)?'已答对':'按题面数值计算'
  function listing(){
    return advancedContent.flatMap((t,n)=>t.lessons.map((l,j)=>({
      key:key(n,j),label:'进阶 '+num(n)+' · '+t.name,title:l[0],search:[t.lab,t.challenge,Explanations.search(key(n,j)),Guide.outline(n,t.lab+l.join(" ")),...l].join(' ')
    })))
  }
- const progress=()=>link('academy','进阶计算题 '+count(data().solved)+' / 24　·　实验对照 '+count(data().pins)+' / 12　·　项目自评 '+count(data().projects)+' / 4 →','plain')
+ const progress=()=>link('academy','进阶计算题曾答对 '+count(data().solved)+' / 24　·　待复习 '+count(data().wrong)+'　·　实验对照 '+count(data().pins)+' / 12　·　项目自评 '+count(data().projects)+' / 4 →','plain')
  function review(){
    return Object.keys(data().wrong).map(k=>{
      const [n,j]=k.split('-').map(Number)
-     return link(key(n,j),'<span><small>进阶 '+num(n)+' · '+advancedContent[n].name+'</small><b>'+advancedContent[n].lessons[j][5]+'</b></span>'+icon('arrow'),'librow')
+     return link(key(n,j)+'/review','<span><small>进阶 '+num(n)+' · '+advancedContent[n].name+'</small><b>'+advancedContent[n].lessons[j][5]+'</b></span>'+icon('arrow'),'librow')
    }).join('')
  }
  const labLinks=()=>'<div class="sectionhead"><h2>进阶实验</h2>'+link('academy','全部进阶课 →','plain')+'</div><div class="aplinks">'+advancedContent.map((a,n)=>link(key(n,0),num(n)+'　'+a.lab+icon('arrow',15))).join('')+'</div>'
  function hub(){
-   const todo=advancedContent.flatMap((a,n)=>a.lessons.map((_,j)=>solved(n,j)?null:key(n,j))).find(Boolean)
+   const first=Object.keys(data().wrong)[0]
+   const todo=first?key(...first.split('-'))+'/review':advancedContent.flatMap((a,n)=>a.lessons.map((_,j)=>solved(n,j)?null:key(n,j))).find(Boolean)
    return `<section class="apintro"><div><h1>进阶实战</h1><p>每个阶段有两节进阶课，共用一个实验。改变一个条件，再用计算题验证你的判断。</p>
-   ${link(todo||key(0,0),(todo?count(data().solved)?'继续学习':'开始进阶':'回顾课程')+icon('arrow'),'btn')}${Interview.start()}</div>
-   <div class="apdial" style="--p:${count(data().solved)/24*100}%"><b>${count(data().solved)} / 24<small>已解题目</small></b></div></section>
+   ${link(todo||key(0,0),(first?'复习错题':todo?count(data().solved)?'继续学习':'开始进阶':'回顾课程')+icon('arrow'),'btn')}${Interview.start()}</div>
+   <div class="apdial" style="--p:${count(data().solved)/24*100}%"><b>${count(data().solved)} / 24<small>曾答对</small></b></div></section>
    <div class="sectionhead"><h2>编程项目</h2><small>本地运行 · 已自评通过 ${count(data().projects)} / 4</small></div>
    <div class="apcards">${projects.map((o,i)=>link('project/'+i,`<small>${data().projects[i]?'✓ 已通过':num(i)}　${i===3?'Java':'Python'}${icon('arrow',17)}</small><h3>${o.title}</h3><p>${o.goal}</p>`)).join('')}</div>
    <div class="sectionhead"><h2>进阶课程</h2><small>已保存 ${count(data().pins)} / 12 组实验对照</small></div>
    <div class="aplist">${advancedContent.map((a,n)=>`<section><div><small>阶段 ${num(n)}　·　${a.name}</small><h3>${a.lab}</h3></div>
-   ${a.lessons.map(([t],j)=>link(key(n,j),'<span>'+(solved(n,j)?'✓':num(j))+'</span>'+t+icon('arrow',15),solved(n,j)?'done':'')).join('')}</section>`).join('')}</div>`
+   ${a.lessons.map(([t],j)=>link(key(n,j),'<span>'+(pending(n,j)?'↺':solved(n,j)?'✓':num(j))+'</span>'+(pending(n,j)?'待复习 · ':'')+t+icon('arrow',15),!pending(n,j)&&solved(n,j)?'done':'')).join('')}</section>`).join('')}</div>`
  }
  const defaults=n=>Applied.controls[n].map(c=>c[1])
  const label=([name,init,min,max,step,scale],v)=>Array.isArray(min)?min[v]:v/(scale||1)
@@ -85,7 +88,7 @@ const Expansion=(()=>{
     ${data().pins[n]?'<small id="aprestore">本次进入时已载入保存的参数。点击「恢复默认」可回到初始设置。</small>':''}
     <div class="apbody"><div><div class="apfields">${fields(n,v)}</div><div class="apbuttons"><button class="btn" data-action="pin">保存对照</button><button class="plain" data-action="reset">恢复默认</button></div></div>
     <div class="apresult" aria-live="polite">${graph(n,v)}</div></div><div id="apbase">${pin(n)}</div></section>
-    <form class="apcheck" data-index="${j}"><h3>随堂计算 <small>${solved(n,j)?'已答对':data().wrong[n+'-'+j]?'待复习':'按题面数值计算'}</small></h3><p>${l[5]}</p>
+    <form class="apcheck" data-index="${j}"><h3>随堂计算 <small>${status(n,j)}</small></h3><p>${l[5]}</p>
     <input aria-label="计算结果" type="number" step="any" inputmode="decimal" placeholder="填入数字" required><button class="btn primary">核对答案</button>
     <div role="status"></div></form>
     ${pr<0?'':link('project/'+pr,'关联项目　'+projects[pr].title+' →','plain')}
@@ -152,7 +155,7 @@ const Expansion=(()=>{
      if(ok){data().solved[k]=true;delete data().wrong[k]}
      else data().wrong[k]=true
      save()
-     f.querySelector('small').textContent=ok?'已答对':'待复习'
+     f.querySelector('small').textContent=status(n,j)
      const r=f.querySelector('[role=status]')
      r.className=ok?'right':'retry'
      r.textContent=(ok?'答对了。':'已加入错题本，请再算一次。')+l[7]

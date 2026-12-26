@@ -1,0 +1,118 @@
+// 可选浏览器回归检查。使用独立的临时浏览器上下文，不读写日常学习档案。
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const path=require('node:path')
+const assert=require('node:assert/strict')
+
+async function check(page){
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.setDefaultTimeout(5000)
+  await page.goto(pathToFileURL(path.resolve(__dirname,'../开始学习.html')).href)
+  const go=hash=>page.evaluate(hash=>{history.replaceState({},'','#'+hash);route()},hash)
+  const count=await page.evaluate(()=>{
+    const template=document.createElement('template')
+    let total=0
+    for(const [n,id] of pathOrder.entries()){
+      // 三进制每一位依次表示一道题未答、答错、答对。
+      for(let mask=0;mask<3**5;mask++){
+        const marks=Array.from({length:5},(_,j)=>Math.floor(mask/3**j)%3)
+        state=fresh()
+        state.connectionAnswers={[id]:Connections.get(id).answer}
+        marks.forEach((v,j)=>{
+          if(v)state.answers[id+'-'+j]=(question(id,j).correct+(v===1?1:0))%3
+        })
+        const pass=marks[4]===2&&marks.filter(v=>v===2).length>=4
+        if(passed(id)!==pass||percent(id)!==(pass?20:0))throw Error('判分错误 '+id+' '+marks)
+        const expect=target=>{
+          template.innerHTML=quizSummary(id)
+          const b=template.content.querySelector('.primary')
+          if((b.dataset.do||b.getAttribute('href'))!==target)throw Error('应前往 '+target+'，作答 '+marks)
+        }
+        if(!pass){
+          const j=marks.includes(0)?marks.indexOf(0):marks[4]===1?4:marks.indexOf(1)
+          expect('focusq:'+id+':'+j)
+        }else{
+          for(let j=0;j<3;j++){
+            expect('#lesson/'+id+'/'+j)
+            state.read[id+'-'+j]=true
+          }
+          expect('#lab/'+id)
+          state.records[id]=[{text:'ok',summary:'ok',date:'today'}]
+          if(percent(id)!==100)throw Error('完成度错误 '+id+' '+marks)
+          expect(n===11?'#challenge':'#lesson/'+pathOrder[n+1]+'/0')
+        }
+        total++
+      }
+    }
+    state=fresh()
+    save()
+    return total
+  })
+  assert.equal(count,2916)
+
+  // 通过实际按钮触发事件，确认串讲题与案例题各自记录答案。
+  await go('lesson/0/0')
+  await page.locator('[data-case] [data-choice]').first().click()
+  const initial=await page.evaluate(()=>state.caseAnswers)
+  assert.equal(Object.keys(initial).length,1)
+  const stages=await page.evaluate(()=>pathOrder.map(id=>[id,Connections.get(id).answer]))
+  const choose=(id,n)=>page.locator('[data-connect="'+id+'"][data-cn-choice="'+n+'"]').click()
+  for(const [id,a] of stages){
+    await go('quiz/'+id+'/connect')
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'connect-'+id)
+    await choose(id,(a+1)%3)
+    assert.equal(await page.evaluate(id=>percent(id),id),0)
+  }
+  await page.reload()
+  await go('review')
+  assert.equal(await page.locator('.cn-card').count(),12)
+  for(const [id,a] of stages)await choose(id,a)
+  assert.equal(await page.locator('.cn-card').count(),0)
+  assert.deepEqual(await page.evaluate(()=>state.caseAnswers),initial)
+
+  const recalls=await page.evaluate(()=>{
+    for(const [i,t] of tutorialContent.entries()){
+      history.replaceState({},'','#tutorial/'+i+'/quiz')
+      route()
+      for(const [j,q] of t.quiz.entries()){
+        const id='tt-question-'+i+'-'+j,lab=document.querySelector('#tt-lab')
+        document.querySelector('[data-tt-answer="'+i+'-'+j+'-'+((q[2]+1)%3)+'"]').click()
+        document.querySelector('#'+id+' .tt-recall').click()
+        const chapter='tt-chapter-'+Tutorials.reviewSections[i][j]
+        if(document.activeElement.id!==chapter)throw Error('错位 '+id)
+        document.querySelector('#'+chapter+' .tt-return').click()
+        if(document.activeElement.id!==id||document.querySelector('#tt-lab')!==lab)throw Error('回看后状态丢失 '+id)
+      }
+    }
+    return Tutorials.mistakes().length
+  })
+  assert.equal(recalls,30)
+  await go('review')
+  await page.locator('[href="#tutorial/8/recall/1"]').click()
+  await page.waitForFunction(()=>document.activeElement.id==='tt-chapter-3')
+  await page.locator('.tt-return').first().click()
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'tt-question-8-1')
+  await go('advance/0/0')
+  const answer=await page.evaluate(()=>advancedContent[0].lessons[0][6])
+  for(const value of [answer,answer+1]){
+    await page.locator('.apcheck input').fill(String(value))
+    await page.locator('.apcheck button').click()
+  }
+  await page.reload()
+  assert.match(await page.locator('.apcheck small').innerText(),/曾答对 · 待复习/)
+  await go('academy')
+  await page.locator('.apintro a[href="#advance/0/0/review"]').click()
+  await page.locator('.apcheck input').fill(String(answer))
+  await page.locator('.apcheck button').click()
+  assert.equal(await page.locator('.apcheck small').innerText(),'已答对')
+  assert.deepEqual(errors,[])
+  console.log(count+' 种测验状态、12 道串讲题、30 道专题题回看和进阶复习通过')
+}
+
+async function main(){
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||undefined,headless:true})
+  try{await check(await browser.newPage())}
+  finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 const vm = require('node:vm')
-const scripts = ['content','language','art','labs','examples','extensions','deep-content','deep-labs','study','curriculum','applied-labs','visuals','advanced-content','advanced-labs','project-files','advanced','interview','guide','lesson-cases','casebook','explanations','tutorial-content','tutorial-code','card-model','tutorial-labs','tutorials']
+const scripts = ['content','language','art','labs','examples','extensions','deep-content','deep-labs','study','curriculum','applied-labs','visuals','advanced-content','advanced-labs','project-files','advanced','interview','guide','connections','lesson-cases','casebook','explanations','tutorial-content','tutorial-code','card-model','tutorial-labs','tutorials']
 const context = vm.createContext({})
 for(const name of scripts){
   const file=path.join(__dirname,name+'.js')
@@ -76,6 +76,24 @@ assert.equal(api.transfer.length,36)
 assert.equal(api.labs.length,12)
 assert.equal(api.Scenes.data.length,12)
 assert.equal(new Set(api.pathOrder).size,12)
+// 串讲按地图顺序编排，存储仍用旧阶段 ID。避免 03、09、10 等阶段错位。
+assert.deepEqual([...api.pathOrder],[0,1,8,2,3,4,5,6,9,7,10,11])
+const bridges=vm.runInContext('Connections',context)
+assert.equal(bridges.lessons.length,12)
+assert.equal(new Set(bridges.lessons.map(t=>t.title)).size,12)
+const bridgeKeys=[1,2,0,0,2,1,2,1,0,1,0,2]
+for(const [n,id] of api.pathOrder.entries()){
+  const t=bridges.get(id)
+  assert.equal(t,bridges.lessons[n])
+  assert.equal(t.answer,bridgeKeys[n])
+  assert.ok(t.story&&t.ask&&t.next)
+  assert.equal(t.options.length,3)
+  assert.equal(new Set(t.options.map(([option])=>option)).size,3)
+  assert.equal(new Set(t.options.map(([,why])=>why)).size,3)
+  assert.ok(t.options.every(([option,why])=>option&&why))
+}
+assert.ok(bridges.valid(undefined)&&bridges.valid({})&&bridges.valid({0:2,11:0}))
+for(const invalid of [null,[],false,{'01':2},{12:0},{2:3},{2:1.5},{2:'1'},{1:-1}])assert.ok(!bridges.valid(invalid))
 assert.equal(api.stageNo(7),'10')
 assert.equal(api.stageNo(8),'03')
 for(const [stage,id] of api.pathOrder.entries()){
@@ -215,6 +233,13 @@ for(const [i,{file,solution,starter}] of projectFiles.entries()){
 }
 const {tutorialContent,tutorialCode,TutorialLabs,Tutorials}=vm.runInContext('({tutorialContent,tutorialCode,TutorialLabs,Tutorials})',context)
 assert.equal(tutorialContent.length,10)
+assert.equal(Tutorials.reviewSections.length,tutorialContent.length)
+assert.equal(Tutorials.related(api.pathOrder[2],1),'') // 矩阵课尚未引入反向传播
+for(const [i,sections] of Tutorials.reviewSections.entries()){
+  const t=tutorialContent[i]
+  assert.equal(sections.length,t.quiz.length)
+  assert.ok(sections.every(n=>Number.isInteger(n)&&t.chapters[n]?.[0]))
+}
 assert.deepEqual([...new Set(tutorialContent.map(t=>t.file))].sort(),Object.keys(tutorialCode).sort())
 assert.equal(new Set(tutorialContent.map(t=>t.stage+'-'+t.base)).size,tutorialContent.length)
 assert.equal(Object.keys(lessonBody).length+tutorialContent.length,78)
@@ -279,4 +304,4 @@ for(const [r,changed,correct,flips] of [[0,1,18,2],[0,9,2,2],[1,5,20,0],[2,5,20,
 assert.equal(model.audit(.4,1,0,8,5).flips,1)
 assert.equal(model.audit(.4,2,0,0,5).correct,10)
 console.log('专题长课正文字符数',bodySizes,'合计',bodySizes.reduce((a,b)=>a+b))
-console.log('通过 60 道题回顾映射、12 阶段、78 节课程、12 组图解、42 个实验与推导、4 套项目文件、12 个面试案例、采样与存储结构')
+console.log('通过 60 道阶段题和 30 道专题题回顾映射、12 道串讲题、12 阶段、78 节课程、12 组图解、42 个实验与推导、4 套项目文件、12 个面试案例、采样与存储结构')

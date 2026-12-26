@@ -115,3 +115,6 @@ details .tt-chips,.tt-mask{margin-top:12px}
  .tt-scores>div:first-child{font-size:12px}
  .tt-series>*{font-size:12px}.tt-track>div{padding:13px}.tt-track>div b{font-size:16px}
 }
+.tt-question{scroll-margin-top:72px}
+.tt-question .tt-recall{justify-self:start;padding:4px 0;white-space:normal;text-align:left;border:0}
+.tt-return{margin:8px 0 12px;white-space:normal}

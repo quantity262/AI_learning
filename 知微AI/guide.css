@@ -16,3 +16,25 @@
 .paper .concept h3,.paper .concept h3:first-child{margin:0 0 8px;font-size:18px;line-height:1.55;color:#272745}
 .paper .concept p{margin:0;line-height:2;text-wrap:pretty}
 @media(max-width:600px){.paper .concept{margin-block:20px}.paper .concept h3{font-size:17px}.paper .concept p{line-height:1.95}}
+.cn-card{margin:32px 0 10px;padding:22px 24px;border:1px solid #cddfdc;border-top:4px solid #16756b;border-radius:12px;scroll-margin-top:18px;background:#f8fbfa}
+.cn-card:focus,.cn-card [role=status]:focus{outline:0}
+.cn-mark{color:#12685b;font-size:14px;font-weight:bold}
+.paper .cn-card h3{margin-top:10px}
+.cn-options{display:grid;gap:9px;margin:14px 0}
+.cn-options button{display:flex;align-items:baseline;gap:12px;border-radius:9px;background:#fff;border:1px solid #dce6e5;padding:11px 14px;text-align:left}
+.cn-options button span{font-weight:650;color:#17645b}
+.cn-options button:enabled:hover{border-color:#147f70}
+.cn-options button[aria-pressed=true]{border-color:#b45d2a;background:#fff5eb}
+.cn-options button:disabled{cursor:default}
+.cn-options button:disabled[aria-pressed=true]{border-color:#17745c;background:#e4f6ed}
+.cn-card [role=status]:not(:empty){line-height:1.85;margin-bottom:14px}
+.cn-pass{color:#115f47}.cn-retry{color:#954320}
+.cn-card .readgoal{background:#e6f3ee}
+.cn-card summary{font-size:15px}
+.cn-card small{color:#5c6867}
+.quiz .score .actions{gap:12px;flex-wrap:wrap}
+@media(max-width:550px){
+ .cn-card{padding:16px 12px;margin-inline:-6px}
+ .cn-options button{font-size:15px;padding:10px;gap:8px}
+ .quiz .score .actions{align-items:flex-start;flex-direction:column}
+}
