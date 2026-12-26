@@ -8,18 +8,36 @@ function valid(x){
  if(!Connections.valid(x?.connectionAnswers)||!Tutorials.valid(x?.tutorialAnswers)||!Casebook.valid(x?.caseAnswers)||!Interview.valid(x?.interview)||!Expansion.valid(x?.extra)||!Workshop.valid(x?.workshop)||!safeStudy(x?.study))return false
  if(!x||x.version!==1||!['read','answers','records','wrong','final'].every(k=>x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k])))return false
  if(!LabStudy.valid(x))return false
+ if(![...Object.values(x.read),...Object.values(x.wrong)].every(v=>typeof v==='boolean'))return false
  const questionKey=/^(?:[0-9]|1[01])-[0-4]$/
  if(!Object.keys(x.answers).every(k=>questionKey.test(k))||
     !Object.keys(x.final).every(k=>/^[0-9]$/.test(k))||
     !Object.keys(x.read).every(k=>/^(?:[0-9]|1[01])-[0-2]$/.test(k)))return false
  return Object.keys(x.wrong).every(k=>/^(?:[0-9]|1[01])-[0-4]$/.test(k))&&Object.values(x.answers).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&Object.values(x.final).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&typeof x.reflection==='string'&&typeof x.last==='string'&&(!x.last||/^(lesson\/(?:[0-9]|1[01])\/[0-2]|lab\/(?:[0-9]|1[01])|quiz\/(?:[0-9]|1[01]))$/.test(x.last))
 }
+function parseProgress(raw){
+ const data=JSON.parse(raw)
+ // 旧记录可以只有答案。清除答错选项等待重答时，独立索引仍需保留。
+ if(data?.version===1&&data.wrong===undefined)data.wrong={}
+ if(!valid(data))return null
+ for(const k of Object.keys(data.wrong))if(!data.wrong[k])delete data.wrong[k]
+ for(const [k,v] of Object.entries(data.answers)){
+  if(question(...k.split('-').map(Number)).correct===v)delete data.wrong[k]
+  else data.wrong[k]=true
+ }
+ return data
+}
+function describeProgress(data){
+ const lessons=Object.values(data.read).filter(Boolean).length
+ const records=Object.values(data.records).reduce((sum,a)=>sum+a.length,0)
+ return '已读 '+lessons+' 节阶段课，实验记录 '+records+' 条，实验草稿 '+Object.keys(data.labDrafts||{}).length+' 份，随课笔记 '+Object.keys(data.study?.notes||{}).length+' 篇'
+}
 let stored,blocked=''
 try{
  stored=localStorage.getItem(key)
  if(stored!==null){
-  const cached=JSON.parse(stored)
-  if(valid(cached))state=cached
+  const cached=parseProgress(stored)
+  if(cached)state=cached
   else blocked='原进度格式无法识别'
  }
 }catch{blocked=stored===undefined?'无法读取浏览器存储':'原进度无法解析'}
@@ -54,7 +72,7 @@ const link=(href,label,cls='')=>`<a href="#${href}" class="${cls}">${label}</a>`
 const btn=(action,label,cls='btn',disabled=false)=>`<button type="button"${disabled?' disabled':''} class="${cls}" data-do="${action}">${label}</button>`
 const progress=p=>`<div class="meter"><i style="width:${p}%"></i></div><small>${p}%</small>`
 const back=(to='home',title='学习地图')=>link(to,icon('back',17)+title,'back')
-const question=(i,j)=>{const [ask,...parts]=units[i].quiz[j].split('|'),explain=parts.pop(),correct=parts.findIndex(o=>o.startsWith('*'));return {ask,opts:parts.map(s=>s.replace(/^\*/,'')),correct,explain}}
+function question(i,j){const [ask,...parts]=units[i].quiz[j].split('|'),explain=parts.pop(),correct=parts.findIndex(o=>o.startsWith('*'));return {ask,opts:parts.map(s=>s.replace(/^\*/,'')),correct,explain}}
 const scored=(i,j)=>state.answers[i+'-'+j]===question(i,j).correct
 const score=i=>units[i].quiz.filter((_,j)=>scored(i,j)).length
 const passed=i=>score(i)>=4&&scored(i,4)
@@ -202,8 +220,24 @@ app.addEventListener('input',e=>{
 })
 app.addEventListener('change',async e=>{
  if(e.target.id!=='file'||!e.target.files.length)return
- try{const data=JSON.parse(await e.target.files[0].text());if(!valid(data))throw Error()
- if(confirm('用此备份覆盖当前学习进度？')){state=data;save(true);route();flash(memoryOnly?'进度仅在本次打开时有效，请保留备份':'进度已恢复')}}catch{flash('备份格式不正确，未更改原记录')}e.target.value=''
+ const file=e.target.files[0]
+ e.target.value=''
+ let data
+ try{data=parseProgress(await file.text())}catch{}
+ if(!data){flash('备份格式不正确，未更改原记录');return}
+ try{
+  if(localStorage.getItem(key)!==stored){
+   blocked='其他页面的进度已变化，已暂停保存'
+   showStorageStatus()
+   flash('请先导出当前进度并刷新，再导入备份')
+   return
+  }
+ }catch{} // 仍允许在禁用存储时临时使用备份。
+ if(!confirm('当前页面：'+describeProgress(state)+'\n导入备份：'+describeProgress(data)+'\n导入将覆盖全部进度，不会合并。是否继续？'))return
+ state=data
+ save(true)
+ route()
+ flash(memoryOnly?'进度仅在本次打开时有效，请保留备份':'进度已恢复')
 })
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');if(!b)return
