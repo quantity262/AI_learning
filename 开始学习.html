@@ -1480,7 +1480,16 @@ const Workshop=(()=>{
       '<div id="wboard">'+board()+'</div><div class="wfoot"><h3>实验复盘</h3><p>换掉时间和人名分别测试一次。模型依赖哪一个词？你的证据是什么？</p><textarea rows="3" id="wnote" aria-label="实验复盘" placeholder="我的预测、观察和解释……">'+esc(record.note)+'</textarea><div class="wrow">'+action('export',icon('down')+'导出模型与报告','btn light')+link('deep/5','复习注意力原理 →','plain')+'</div><small>训练进度和复盘随学习档案备份。留出集只做课堂对照，9 条虚构样本无法代表真实语言能力。</small><details><summary>用 Python 重算本次预测</summary><p>先导出模型与报告，再下载验证脚本。把两份文件放在同一目录，打开终端运行下方命令，将“报告.json”换成导出的文件名。需 Python 3.10 或更高版本。脚本根据权重独立重算 9 条样本，检查预测、概率与损失。</p><pre>python -X utf8 replay_transformer.py 报告.json</pre>'+action('replay','下载验证脚本','btn')+'</details></div>'
   }
   function repaint(){
-    $('#wboard').innerHTML=board()
+    const panel=$('#wboard'),focused=document.activeElement
+    const attr=panel.contains(focused)&&['data-work','data-work-choice','data-point'].find(a=>focused.hasAttribute(a))
+    const value=attr&&focused.getAttribute(attr)
+    panel.innerHTML=board()
+    if(attr){
+      const same=Array.from(panel.querySelectorAll('['+attr+']')).find(el=>el.getAttribute(attr)===value&&!el.disabled)
+      const target=same||panel.querySelector('.wsteps .won,[data-work="reset"]')
+      target?.focus({preventScroll:true})
+      if(!same)target?.scrollIntoView({block:'nearest'})
+    }
     document.querySelectorAll('.wbar button').forEach((b,j)=>b.classList.toggle('won',tab===j))
     const active=$('.wsteps .won')
     if(active&&innerWidth<=940)active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.offsetLeft-8
