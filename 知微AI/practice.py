@@ -68,9 +68,9 @@ assert distribution(1) == [0.6, 0.3, 0.1]
 import math
 
 
-def attend(index, causal=True):
+def attend(index, causal=True, query=None):
     keys = [(1, 0), (0, 1), (1, 2)]
-    q = keys[index]
+    q = keys[index] if query is None else query
     weights = []
     for j, k in enumerate(keys):
         dot = q[0] * k[0] + q[1] * k[1]
@@ -82,7 +82,11 @@ def attend(index, causal=True):
 
 
 print("06 注意力权重和输出", attend(1))
+print("只改变查询向量", attend(1, query=(1, 0)))
 assert attend(1)[0][2] == 0
+assert round(attend(1)[1], 4) == 3.3395
+assert round(attend(1, query=(1, 0))[1], 2) == 2.66
+assert round(attend(1, causal=False)[1], 4) == 6.0238
 
 
 # 单元 07 · 比较模型给目标词的不同概率
