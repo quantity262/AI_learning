@@ -8,17 +8,46 @@ function valid(x){
  if(!Connections.valid(x?.connectionAnswers)||!Tutorials.valid(x?.tutorialAnswers)||!Casebook.valid(x?.caseAnswers)||!Interview.valid(x?.interview)||!Expansion.valid(x?.extra)||!Workshop.valid(x?.workshop)||!safeStudy(x?.study))return false
  if(!x||x.version!==1||!['read','answers','records','wrong','final'].every(k=>x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k])))return false
  if(!LabStudy.valid(x))return false
+ const questionKey=/^(?:[0-9]|1[01])-[0-4]$/
+ if(!Object.keys(x.answers).every(k=>questionKey.test(k))||
+    !Object.keys(x.final).every(k=>/^[0-9]$/.test(k))||
+    !Object.keys(x.read).every(k=>/^(?:[0-9]|1[01])-[0-2]$/.test(k)))return false
  return Object.keys(x.wrong).every(k=>/^(?:[0-9]|1[01])-[0-4]$/.test(k))&&Object.values(x.answers).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&Object.values(x.final).every(n=>Number.isInteger(n)&&n>=0&&n<3)&&typeof x.reflection==='string'&&typeof x.last==='string'&&(!x.last||/^(lesson\/(?:[0-9]|1[01])\/[0-2]|lab\/(?:[0-9]|1[01])|quiz\/(?:[0-9]|1[01]))$/.test(x.last))
 }
-try{let cached=JSON.parse(localStorage.getItem(key));if(valid(cached))state=cached}catch{memoryOnly=true}
+let stored,blocked=''
+try{
+ stored=localStorage.getItem(key)
+ if(stored!==null){
+  const cached=JSON.parse(stored)
+  if(valid(cached))state=cached
+  else blocked='原进度格式无法识别'
+ }
+}catch{blocked=stored===undefined?'无法读取浏览器存储':'原进度无法解析'}
 function flash(msg){$('#toast').textContent=msg;$('#toast').className='on';clearTimeout(flashTimer);flashTimer=setTimeout(()=>$('#toast').className='',2600)}
 const footerText=$('footer').textContent
-function save(){
- const wasMemoryOnly=memoryOnly
- try{localStorage.setItem(key,JSON.stringify(state));memoryOnly=false}
- catch{memoryOnly=true}
- if(memoryOnly)$('footer').textContent='当前无法持久保存。请在学习档案中导出备份。'
- else if(wasMemoryOnly)$('footer').textContent=footerText
+const storageNotice=document.createElement('div')
+storageNotice.className='wrap paper'
+storageNotice.setAttribute('role','alert')
+app.before(storageNotice)
+function showStorageStatus(){
+ memoryOnly=!!blocked
+ storageNotice.hidden=!memoryOnly
+ storageNotice.textContent=memoryOnly?blocked+'。当前更改仅本次有效。请到学习档案导出进度，再刷新或导入备份。':''
+ $('footer').textContent=memoryOnly?'当前无法持久保存。请在学习档案中导出备份。':footerText
+}
+showStorageStatus()
+function save(replace=false){
+ try{
+  const current=localStorage.getItem(key)
+  if(replace!==true&&current!==stored)blocked='其他页面的进度已变化，已暂停保存'
+  else if(replace===true||!blocked||blocked==='写入失败'){
+   const next=JSON.stringify(state)
+   localStorage.setItem(key,next)
+   stored=next
+   blocked=''
+  }
+ }catch{if(!blocked)blocked='写入失败'}
+ showStorageStatus()
 }
 const num=i=>String(i+1).padStart(2,'0')
 const link=(href,label,cls='')=>`<a href="#${href}" class="${cls}">${label}</a>`
@@ -115,7 +144,7 @@ function challenge(){
 function profile(){
  const drafts=LabStudy.drafts()
  const records=units.flatMap((u,i)=>(state.records[i]||[]).map((r,index)=>({...r,i,index}))).reverse()
- return '<div class="narrow">'+pageTitle('学习档案','进度保存在当前浏览器，换设备或移动文件之前请导出备份。')+'<div class="paper"><div class="stats">'+[[units.reduce((n,u,i)=>n+[0,1,2].filter(j=>read(i,j)).length,0)+ '/36','阶段课程'],[units.filter((u,i)=>logged(i)).length+'/12','阶段实验'],[units.reduce((n,u,i)=>n+score(i),0)+'/60','阶段答题']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>精讲计算题　'+allSolved()+' / 16　 ·　'+link('library','笔记 '+Object.keys(study().notes).length+' 篇 · 收藏 '+Object.keys(study().stars).length+' 节','plain')+'</p>'+LabStudy.progress()+Connections.progress()+Tutorials.progress()+Casebook.progress()+Expansion.progress()+Interview.start()+'<div class="actions">'+btn('import','导入备份')+'<input id="file" hidden type="file" accept=".json">'+btn('export',icon('down')+'导出进度','btn primary')+'</div></div>'+(drafts?'<h2>实验草稿</h2><div class="paper">'+drafts+'</div>':'')+'<h2>实验记录</h2>'+(records.length?records.map(r=>'<article class="paper"><small>'+esc(r.date)+'</small><h3>'+units[r.i].lab+'</h3><div class="math">'+textBlock(r.summary)+'</div><p>'+textBlock(r.text)+'</p>'+(r.samples?btn('replay:'+r.i+':'+r.index,'复现这两组 →','plain'):link('lab/'+r.i,'重做实验 →','plain'))+'</article>').join(''):'<div class="paper">还没有保存实验。 '+link('labs','挑一个实验 →','plain')+'</div>')+'</div>'
+ return '<div class="narrow">'+pageTitle('学习档案','进度保存在当前浏览器，换设备或移动文件之前请导出备份。')+'<div class="paper"><div class="stats">'+[[units.reduce((n,u,i)=>n+[0,1,2].filter(j=>read(i,j)).length,0)+ '/36','阶段课程'],[units.filter((u,i)=>logged(i)).length+'/12','阶段实验'],[units.reduce((n,u,i)=>n+score(i),0)+'/60','阶段答题']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')+'</div><p>精讲计算题　'+allSolved()+' / 16　 ·　'+link('library','笔记 '+Object.keys(study().notes).length+' 篇 · 收藏 '+Object.keys(study().stars).length+' 节','plain')+'</p>'+LabStudy.progress()+Connections.progress()+Tutorials.progress()+Casebook.progress()+Expansion.progress()+Interview.start()+'<div class="actions">'+(blocked&&typeof stored==='string'?btn('original','下载原始进度'):'')+btn('import','导入备份')+'<input id="file" hidden type="file" accept=".json">'+btn('export',icon('down')+'导出进度','btn primary')+'</div></div>'+(drafts?'<h2>实验草稿</h2><div class="paper">'+drafts+'</div>':'')+'<h2>实验记录</h2>'+(records.length?records.map(r=>'<article class="paper"><small>'+esc(r.date)+'</small><h3>'+units[r.i].lab+'</h3><div class="math">'+textBlock(r.summary)+'</div><p>'+textBlock(r.text)+'</p>'+(r.samples?btn('replay:'+r.i+':'+r.index,'复现这两组 →','plain'):link('lab/'+r.i,'重做实验 →','plain'))+'</article>').join(''):'<div class="paper">还没有保存实验。 '+link('labs','挑一个实验 →','plain')+'</div>')+'</div>'
 }
 function route(keep=false){Workshop.stop();Roadmap.stop();Comparison.stop()
  const [p,si,sj]=location.hash.slice(1).split('/'),i=+si,j=+sj
@@ -158,7 +187,7 @@ app.addEventListener('input',e=>{
 app.addEventListener('change',async e=>{
  if(e.target.id!=='file'||!e.target.files.length)return
  try{const data=JSON.parse(await e.target.files[0].text());if(!valid(data))throw Error()
- if(confirm('用此备份覆盖当前学习进度？')){state=data;save();route();flash(memoryOnly?'进度仅在本次打开时有效，请保留备份':'进度已恢复')}}catch{flash('备份格式不正确，未更改原记录')}e.target.value=''
+ if(confirm('用此备份覆盖当前学习进度？')){state=data;save(true);route();flash(memoryOnly?'进度仅在本次打开时有效，请保留备份':'进度已恢复')}}catch{flash('备份格式不正确，未更改原记录')}e.target.value=''
 })
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');if(!b)return
@@ -199,6 +228,7 @@ app.addEventListener('click',e=>{
  case 'redo':for(let n=0;n<5;n++)delete state.answers[i+'-'+n];save();route();break
  case 'case':if(Object.keys(state.final).length===10)break;state.final[i]=j;save();route(true);break
  case 'recase':state.final={};save();route();break
+ case 'original':download('知微AI-原始进度.txt',stored);break
  case 'export':download('知微AI-学习备份.json',JSON.stringify(state,null,2),'application/json');break
  case 'python':download('practice-'+stageNo(i)+'.py',examples[i]+'\n');break
  case 'import':$('#file').click();break

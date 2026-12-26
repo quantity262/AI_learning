@@ -251,13 +251,37 @@ async function check(page){
   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H1')
   console.log('键盘作答、错题回看、返回原题与清空错题本通过')
   await labChecks(page,go)
+  const validSave=await page.evaluate(()=>JSON.stringify(state))
+  assert.equal(await page.evaluate(()=>valid({...fresh(),final:{10:1}})),false)
+  await page.evaluate(()=>localStorage.setItem(key,'{broken'))
+  await page.reload()
+  await go('lesson/0/0')
+  assert.equal(await page.evaluate(()=>localStorage.getItem(key)),'{broken')
+  assert.match(await page.locator('[role=alert]').first().innerText(),/无法解析/)
+  await go('profile')
+  const original=page.waitForEvent('download')
+  await page.locator('[data-do=original]').click()
+  const parts=[]
+  for await(const part of await (await original).createReadStream())parts.push(part)
+  assert.equal(Buffer.concat(parts).toString(),'{broken')
+  page.once('dialog',dialog=>dialog.accept())
+  await page.locator('#file').setInputFiles({name:'progress.json',mimeType:'application/json',buffer:Buffer.from(validSave)})
+  await page.waitForFunction(v=>localStorage.getItem(key)===v,validSave)
+  const other=await page.context().newPage()
+  await other.goto(page.url())
+  await go('lesson/1/2')
+  await other.evaluate(()=>{state.reflection='旧页面';save()})
+  assert.equal(await other.evaluate(()=>memoryOnly),true)
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(key)).last),'lesson/1/2')
+  await other.close()
+  console.log('异常缓存保留、原文下载、备份恢复及跨页写入保护通过')
   assert.deepEqual(errors,[])
   console.log(count+' 种测验状态、12 道串讲题、30 道专题题回看和进阶复习通过')
 }
 
 async function main(){
   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||undefined,headless:true})
-  try{await check(await browser.newPage())}
+  try{const context=await browser.newContext();await check(await context.newPage())}
   finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
