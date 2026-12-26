@@ -42,6 +42,9 @@ def lookup(course, replies, budget):
 
 
 print("余位和调用次数", lookup("A", [None, 2], 2))
+print("重试后已满", lookup("A", [None, 0], 2))
+print("两次超时", lookup("A", [None, None], 2))
+assert lookup("A", [None, None], 2) == ("未知", 2)
 assert lookup("A", [None, 0], 2) == (0, 2)
 assert lookup("A", [None, 2], 1) == ("未知", 1)
 assert lookup("X", [3], 1) == ("参数错误", 0)
@@ -51,11 +54,15 @@ assert lookup("X", [3], 1) == ("参数错误", 0)
 from math import ceil
 
 
-def queue(slots, interval):
+def queue(slots, interval, cache=False):
     free = [0] * slots
     latency = []
     for i in range(6):
         arrival = i * interval
+        # 第 2、5 条命中缓存，只花 20 毫秒，不占工作槽。
+        if cache and i in (1, 4):
+            latency.append(20)
+            continue
         slot = free.index(min(free))
         free[slot] = max(arrival, free[slot]) + 200
         latency.append(free[slot] - arrival)
@@ -67,3 +74,5 @@ print("两槽延迟与 P95", queue(2, 50))
 assert queue(1, 0)[1] == 1200
 assert queue(2, 0)[1] == 600
 assert queue(2, 50)[1] == 400
+print("两槽开启缓存", queue(2, 50, cache=True))
+assert queue(2, 50, cache=True) == ([200, 20, 200, 250, 20, 250], 250)

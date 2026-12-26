@@ -16,7 +16,7 @@ function requestTrace(windowSize,turns,first,interval){
 function toolTrace(course,scenario,budget){
  const log=[['发现','tools/list → lookupSeats'],['校验','courseId = '+course]]
  if(!['A','B'].includes(course))return {log:[...log,['终止','课程编号无效']],calls:0,status:'参数错误'}
- const outcomes=[['3'],['0'],['超时','2'],['超时','超时','超时']][scenario]
+ const outcomes=[['3'],['0'],['超时','2'],['超时','超时','超时'],['超时','0']][scenario]
  for(let i=0;i<budget;i++){
    const v=outcomes[i]
    log.push(['调用 '+(i+1),'tools/call → '+(v==='超时'?v:v+' 个余位')])
@@ -66,11 +66,11 @@ labs.push(
  },
  {
   prompt:'当只读查询返回 0 和超时两种结果，程序应该分别做什么？',
-  task:'选择“先超时后成功”，比较不同调用上限。再用无效参数试一次，检查实际调用次数。',
-  controls:[['课程',0,['A','B','无效编号']],['模拟响应',2,['剩余 3 个','已满','先超时后成功','持续超时']],['调用上限',1,1,3,1]],
+  task:'选择“先超时后成功”，比较不同调用上限。再固定上限为 2，对比“先超时后返回 0”和“持续超时”。哪一种能确认已满？最后用无效编号检查调用次数。',
+  controls:[['课程',0,['A','B','无效编号']],['模拟响应',2,['剩余 3 个','已满','先超时后成功','持续超时','先超时后返回 0']],['调用上限',1,1,3,1]],
   run([course,scenario,budget]){
     const {log,calls,status}=toolTrace(['A','B','X'][course],scenario,budget)
-    return result(compactTable(['步骤','模拟事件'],log),status+' · 实际调用 '+calls+' 次','只把查询动作计入上限。发现与本地校验不计入。响应由选定情境给出，本实验未连接真实 MCP 服务。',
+    return result(compactTable(['步骤','模拟事件'],log),status+' · 实际调用 '+calls+' 次',(calls===0?'编号无效，在本地就停止了。':status==='剩余 0 个'?'查询成功，0 是有效数量，可以判断已满。':status==='暂时无法确认'?'没有收到有效数量，不能把未知当成已满。':'成功拿到数量后立即停止，即使还有调用额度。')+'仅查询动作计入上限。这是离线模拟。',
       [['实际调用',calls,'次'],['查询结果',status]])
   }
  },

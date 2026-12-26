@@ -39,6 +39,34 @@ for(const source of vm.runInContext('[...examples,...deepExamples]',ctx)){
   if(/^\d{2} /.test(out))assert.equal(out.slice(0,2),source.match(/^# 阶段 (\d+)/)[1])
 }
 console.log('20 个阶段及精讲练习独立运行通过')
+// 用实际下载的函数重放窗口预算、查询重试和排队事件。
+for(const name of ['labs','applied-labs'])vm.runInContext(fs.readFileSync(path.join(__dirname,name+'.js'),'utf8'),ctx)
+const {requestTrace,toolTrace,queueTrace,examples}=vm.runInContext('({requestTrace,toolTrace,queueTrace,examples})',ctx)
+const replay=python(['-c',examples.slice(9).join('\n')+`
+import json
+responses = [[3], [0], [None, 2], [None]*3, [None, 0]]
+print(json.dumps([
+ [[w,h,plan_request(w,h)] for w in range(640,2049,64) for h in range(9)],
+ [[c,j,b,lookup(c,r,b)] for c in 'ABX' for j,r in enumerate(responses) for b in range(1,4)],
+ [[s,i,k,queue(s,i,k)] for s in range(1,5) for i in range(0,251,25) for k in [False,True]]
+]))
+`])
+const [windows,queries,queues]=JSON.parse(replay.trim().split('\n').at(-1))
+for(const [w,h,plan] of windows){
+  const {retained,timings}=requestTrace(w,h,400,120)
+  assert.deepEqual(timings.length?[retained,[...timings]]:null,plan)
+}
+for(const [c,j,b,[v,n]] of queries){
+  const {status,calls}=toolTrace(c,j,b)
+  assert.equal(calls,n)
+  assert.equal(status,typeof v==='number'?'剩余 '+v+' 个':v==='未知'?'暂时无法确认':v)
+}
+for(const [s,i,k,[latency,tail]] of queues){
+  const {rows,p95}=queueTrace(s,i,k)
+  assert.deepEqual(Array.from(rows,r=>r.latency),latency)
+  assert.equal(p95,tail)
+}
+console.log(windows.length+queries.length+queues.length+' 组网页与下载脚本交叉复算通过')
 // 每个实验都用 Python 独立复算，覆盖网页的全部参数组合。
 vm.runInContext(fs.readFileSync(path.join(__dirname,'card-model.js'),'utf8'),ctx)
 const cardModel=vm.runInContext('CardModel',ctx)
