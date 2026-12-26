@@ -157,6 +157,8 @@ print(round(score(3, 1, 30, 0), 4))
 
 共有 30 段可下载的 Python 示例。阶段实验有 8 段在 practice.py，4 段在 engineering.py，精讲 8 段在 deep_practice.py，10 段专题示例放在 tutorials 目录的 8 个文件里。可分别用 `python -X utf8 文件名.py` 运行。程序只使用标准库。示例简化了部分数据与算法，便于手算和修改。
 
+在课程库搜索「短回答最怕」，点击结果即可到达专题第 4 节。刷新页面仍会回到该节。
+
 ## 修改项目
 
 - connections.js 按地图顺序保存 12 道串讲题，作答记录使用原始阶段编号。专题题的回看小节由 tutorials.js 中的 reviewSections 指定。

@@ -124,6 +124,7 @@ const Tutorials=(()=>{
     TutorialLabs.install()
     $('#tt-jump').onchange=e=>{jump(e.target.value);e.target.value=''}
     if(part==='recall')revisit(+$('#tt-lab').dataset.lesson,Number(location.hash.split('/').at(-1)))
+    else if(part?.startsWith('chapter-'))jump(part)
     else if(part)jump(part==='lab'?'experiment':'quiz')
   }
   function install(){

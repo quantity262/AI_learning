@@ -34,16 +34,34 @@ function contents(){
  const topics=deepTopics.map((t,i)=>({key:'deep/'+i,label:'精讲 '+num(i)+' · '+t.short,title:t.title,search:[t.tags,t.aim,Explanations.search("deep/"+i),Guide.deepNotes[i],t.intro,t.steps.flat().join(' '),t.trap].join(' ')}))
  return [...courses,...topics,...Expansion.listing(),...Tutorials.listing()]
 }
+function searchRow(e,q){
+ const note=study().notes[e.key]||''
+ let href=e.key,label=e.label,text=note
+ if(q&&e.key.startsWith('tutorial/')&&!e.title.toLowerCase().includes(q)){
+   const chapters=tutorialContent[Number(e.key.slice(9))].chapters
+   const j=chapters.findIndex(parts=>parts.some(s=>s.toLowerCase().includes(q)))
+   if(j>=0){
+     href+='/chapter-'+j
+     label+=' · 第 '+(j+1)+' 节'
+     text=chapters[j].find(s=>s.toLowerCase().includes(q))
+   }
+ }
+ const at=q?text.toLowerCase().indexOf(q):-1
+ const start=Math.max(0,at-20),end=Math.max(85,at+q.length+40)
+ const snippet=at<0?esc(text.slice(0,100)):esc(text.slice(start,at))+'<mark>'+esc(text.slice(at,at+q.length))+'</mark>'+esc(text.slice(at+q.length,end))
+ const preview=text?'<span class="preview">'+(start?'…':'')+snippet+(text.length>(at<0?100:end)?'…':'')+'</span>':''
+ return link(href,'<span><small>'+label+(study().stars[e.key]?'　★ 已收藏':'')+'</small><b>'+e.title+'</b>'+preview+'</span>'+icon('arrow'),'librow')
+}
 function libraryList(){
  let q=libraryQuery.trim().toLowerCase(),rows=contents().filter(e=>{
  const note=study().notes[e.key]||''
  const mode=[true,e.key.startsWith('lesson/'),e.key.startsWith('deep/'),!!study().stars[e.key],!!note.trim(),e.key.startsWith('advance/'),e.key.startsWith('tutorial/')][libraryFilter]
  return mode&&[e.title,e.label,e.search,note].join(' ').toLowerCase().includes(q)
  })
- return '<p class="hint">找到 '+rows.length+' 节课</p>'+rows.map(e=>link(e.key,'<span><small>'+e.label+(study().stars[e.key]?'　★ 已收藏':'')+'</small><b>'+e.title+'</b>'+(study().notes[e.key]?'<span class="preview">'+esc(study().notes[e.key])+'</span>':'')+'</span>'+icon('arrow'),'librow')).join('')+(rows.length?'':'<p>没有匹配的课程。可以更换关键词或切换分类。</p>')
+ return '<p class="hint" role="status">找到 '+rows.length+' 节课</p>'+rows.map(e=>searchRow(e,q)).join('')+(rows.length?'':'<p>没有匹配的课程。可以更换关键词或切换分类。</p>')
 }
 function library(){
- return '<div class="narrow">'+pageTitle('课程与笔记','搜索 36 节阶段课、8 节精讲、24 节进阶课、'+tutorialContent.length+' 节专题长课和自己的笔记。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','阶段课','精讲','收藏','笔记','进阶','专题长课'].map((t,i)=>btn('view:'+i,t,i===libraryFilter?'chosen':'')).join('')+ '</div>'+Casebook.progress()+'<div id="found">'+libraryList()+'</div></div></div>'
+ return '<div class="narrow">'+pageTitle('课程与笔记','搜索 36 节阶段课、8 节精讲、24 节进阶课、'+tutorialContent.length+' 节专题长课和自己的笔记。')+'<div class="paper library"><input type="search" id="search" aria-label="搜索课程和笔记" placeholder="试试 Attention、梯度或矩阵" value="'+esc(libraryQuery)+'"><div class="filters">'+['全部','阶段课','精讲','收藏','笔记','进阶','专题长课'].map((t,i)=>'<button type="button" data-do="view:'+i+'" aria-pressed="'+(i===libraryFilter)+'" class="'+(i===libraryFilter?'chosen':'')+'">'+t+'</button>').join('')+ '</div>'+Casebook.progress()+'<div id="found">'+libraryList()+'</div></div></div>'
 }
 let deepParams=[]
 function deepControls(i){
@@ -116,7 +134,14 @@ function installStudyEvents(){
  if(stars[key])delete stars[key];else stars[key]=true
  save();b.innerHTML=icon('star',17)+(stars[key]?'已收藏':'收藏本课')
  }
- if(action==='view'){libraryFilter=i;route(true)}
+ if(action==='view'){
+   libraryFilter=i
+   app.querySelectorAll('.filters button').forEach((el,j)=>{
+     el.classList.toggle('chosen',j===i)
+     el.setAttribute('aria-pressed',String(j===i))
+   })
+   $('#found').innerHTML=libraryList()
+ }
  if(action==='practice')download('deep-'+num(i)+'.py',deepExamples[i]+'\n')
  })
 }
