@@ -12,7 +12,14 @@ function valid(x){
 }
 try{let cached=JSON.parse(localStorage.getItem(key));if(valid(cached))state=cached}catch{memoryOnly=true}
 function flash(msg){$('#toast').textContent=msg;$('#toast').className='on';clearTimeout(flashTimer);flashTimer=setTimeout(()=>$('#toast').className='',2600)}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{memoryOnly=true}if(memoryOnly)$('footer').textContent='当前无法持久保存。请在学习档案中导出备份。'}
+const footerText=$('footer').textContent
+function save(){
+ const wasMemoryOnly=memoryOnly
+ try{localStorage.setItem(key,JSON.stringify(state));memoryOnly=false}
+ catch{memoryOnly=true}
+ if(memoryOnly)$('footer').textContent='当前无法持久保存。请在学习档案中导出备份。'
+ else if(wasMemoryOnly)$('footer').textContent=footerText
+}
 const num=i=>String(i+1).padStart(2,'0')
 const link=(href,label,cls='')=>`<a href="#${href}" class="${cls}">${label}</a>`
 const btn=(action,label,cls='btn')=>`<button type="button" class="${cls}" data-do="${action}">${label}</button>`
@@ -151,7 +158,7 @@ app.addEventListener('input',e=>{
 app.addEventListener('change',async e=>{
  if(e.target.id!=='file'||!e.target.files.length)return
  try{const data=JSON.parse(await e.target.files[0].text());if(!valid(data))throw Error()
- if(confirm('用此备份覆盖当前学习进度？')){state=data;save();route();flash('进度已恢复')}}catch{flash('备份格式不正确，未更改原记录')}e.target.value=''
+ if(confirm('用此备份覆盖当前学习进度？')){state=data;save();route();flash(memoryOnly?'进度仅在本次打开时有效，请保留备份':'进度已恢复')}}catch{flash('备份格式不正确，未更改原记录')}e.target.value=''
 })
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');if(!b)return
